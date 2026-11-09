@@ -1,17 +1,19 @@
 # Bitácora de desarrollo de OpenIRP
 
-**Fecha de corte:** 2026-10-27, America/Santiago.
+**Fecha de corte:** 2026-11-06, America/Santiago.
 **Workspace:** D:\Desarrollos\OpenIRP.
 **Rama:** feature/paso26-identidad-organizaciones.
-**Estado:** desarrollo local verificado hasta Iteración 33: EXPLAIN_STEP con qwen3:4b-instruct sin thinking, contexto mínimo y evaluaciones auditables. Base habitual con 27 migraciones, respaldo restaurado y datos conservados. IA requiere activación explícita; revisión humana definitiva y propuestas siguen pendientes.
+**Estado:** MVP funcional local de la API cerrado en Iteraciones38–40: conversión PRIVATE supervisada, suite global 1426/1426 por motor PostgreSQL17/18 y entrega operativa local. Base habitual33 migraciones tras respaldo restaurado/ensayo, datos previos conservados. Producción/validación empírica se mantienen como etapa separada documentada.
 
 Este archivo conserva el estado del trabajo y permite retomarlo sin depender del chat. Resume entregas y decisiones; los contratos detallados y sus evidencias están en las guías enlazadas. Los resultados describen las verificaciones indicadas, no garantizan que servicios o procesos sigan ejecutándose después.
 
 ## 1. Punto de reanudación
 
-La última entrega es **IA local EXPLAIN_STEP (Iteración 33)**: solo qwen3:4b-instruct, think=false y /no_think; sin alternativa al modelo base y con rechazo de thinking. Contexto mínimo por tarea, JSON acotado, revalidación tras inferir y evaluaciones inmutables, sin guardar respuesta original. [Contrato, activación y evidencias](Iteracion33_Asistencia_Local_Explicacion_Pasos.md). Final relacionado 259/259 por motor, incluidos 55 casos nuevos; consulta real sintética VALID en 2506 ms. No es una nueva ejecución global completa. Próximo: decisión humana definitiva por evaluación y posteriores tipos de asistencia/propuestas, sin ejecución automática.
+Último avance: **[cierre de API — Iteraciones38–40](Cierre_API_Iteraciones38_40.md)**. Conversión PRIVATE ORG_ADMIN transaccional con decisión única, contenido/procedencia intactos, contexto vigente y auditoría; publicación ordinaria posterior. Release0/0, suite global final **1426/1426 PG17.11 y 1426/1426 PG18.6**, sin fallidas/omitidas e incluidos32 nuevos. EF sin cambios pendientes. Base habitual33 migraciones, respaldo restaurado/ensayado y datos conservados; HTTPS/Swagger y diagnóstico comprobados. [Arranque y pruebas](API_MVP_Entrega_Local.md). Frontend/README y eliminación deClass1.cs preservados, sin commit/push/merge.
 
-La **evaluación y aceptación de riesgo en todos los cierres (Iteración 26)** continúa obligatoria. ORG_ADMIN registra evaluación y aceptación/rechazo con revisión y contexto; solo una aceptación vigente permite cerrar o solicitar/aprobar cierre. Historial inmutable, supersesión sin borrado y guards SQL. La solicitud de aprobación no invalida por sí misma la evaluación, pero cambios de contexto o reapertura sí requieren nueva evaluación. HIGH/CRITICAL mantiene su aprobación adicional. Base local: 27 migraciones, incluida LocalAssistanceAssessments después de las entregas previas a IA. Iteración 27: regresión relacionada 187/187 por motor, incluidas 31 nuevas; sin nueva suite global completa. Verificaciones de Iteración 26: 285/285 por motor; global inicial 957/958 y cobertura combinada de 958 IDs aprobados por motor, sin afirmar una ejecución global final de 958/958.
+La entrega histórica de Iteración36 fue **SUMMARIZE_INCIDENT estructurado sin razonamiento (Iteración 36)**: estado/códigos/desconocidos y conteos, sin textos libres/personas/activos/evidencias. Solo administrador local o analista asignado al incidente completo; historial y decisión humana únicos por evaluación, contexto exacto y auditoría atómica, sin autorizar ejecución/cierre. [Contrato y evidencias](Iteracion36_Resumen_Local_Incidentes.md). **396/396 por motor** PG17.11/PG18.6, incluidos **59 nuevos**, sin nueva suite global. Real sintética VALID sin razonamiento en **12796 ms**, medición puntual. Base habitual a **30 migraciones**, con respaldo restaurado y ensayo; Swagger/HTTPS comprobados en 7743. Frontend intacto. Próximo: PROPOSE_PLAYBOOK y conversión PRIVATE supervisados.
+
+La **evaluación y aceptación de riesgo en todos los cierres (Iteración 26)** continúa obligatoria. ORG_ADMIN registra evaluación y aceptación/rechazo con revisión y contexto; solo una aceptación vigente permite cerrar o solicitar/aprobar cierre. Historial inmutable, supersesión sin borrado y guards SQL. La solicitud de aprobación no invalida por sí misma la evaluación, pero cambios de contexto o reapertura sí requieren nueva evaluación. HIGH/CRITICAL mantiene su aprobación adicional. El corte histórico de Iteración 33 tenía 27 migraciones; el estado habitual actual está en §6. Iteración 27: regresión relacionada 187/187 por motor, incluidas 31 nuevas; sin nueva suite global completa. Verificaciones de Iteración 26: 285/285 por motor; global inicial 957/958 y cobertura combinada de 958 IDs aprobados por motor, sin afirmar una ejecución global final de 958/958.
 
 La cobertura declarada de capacidades (Iteración 19) permanece informativa: RequiresHumanReview=true. El usuario aprobó PDF/PNG/JPEG/TXT hasta 10 MB y conservar retiradas sin purga automática. Las iteraciones 28–32 incorporan verificación humana de alternativas/evidencias, propagación y diagnóstico de archivos sin purga. No calculan equivalencia técnica ni certificación automática. Leer guías 16–32 y §11 del plan maestro.
 El código de API de las iteraciones 7–17 se publicó en 9cec6a075c918ca88bf02fdda6b8ad750c8cf4a3.
@@ -64,13 +66,11 @@ El avance de API de las iteraciones 18–33 y Swagger se incluye en la publicaci
 | Iteración 31 | RESTRICTED exclusivo de ORG_ADMIN local para TEXT/REFERENCE/FILE, con filtro y control al completar. | [Guía 31](Iteracion31_Evidencias_RESTRICTED.md) |
 | Iteración 32 | Verificación administrativa auditable y diagnóstico acotado sin purga ni liberación automática de cuarentena. | [Guía 32](Iteracion32_Diagnostico_Archivos_Privados.md) |
 | Iteración 33 | EXPLAIN_STEP local sin thinking; contexto mínimo, validación estricta, evaluación/auditoría atómicas y operación manual intacta. | [Guía 33](Iteracion33_Asistencia_Local_Explicacion_Pasos.md) |
+| Iteración 34 | Revisión humana ACCEPTED/REJECTED única, vigencia explícita, contexto actual, aislamiento y auditoría atómica; sin autorizar ejecución. | [Guía 34](Iteracion34_Revision_Humana_Asistencia.md) |
+| Iteración 35 | ADAPT_STEP local sin thinking, capacidades efectivas e incertidumbres, revisión humana y controles originales intactos. | [Guía 35](Iteracion35_Adaptacion_Local_Pasos.md) |
+| Iteración 36 | Resumen estructurado del incidente, minimización, asignación completa, contexto exacto y revisión humana; sin ejecutar ni autorizar cierre. | [Guía 36](Iteracion36_Resumen_Local_Incidentes.md) |
 
-La existencia de estos módulos no equivale a que la API del MVP esté terminada. Las partes pendientes se detallan más abajo.
-
-### Frontend existente
-
-
-No representa todavía la interfaz completa de administración, incidentes, playbooks, ejecuciones, aprobaciones, evidencias o IA. Los archivos de apps/web, su guía y ci/Start-LocalWeb.ps1 se preservaron durante el desarrollo de la API. No se repitieron sus pruebas ni su validación visual para crear esta bitácora; consultar sus resultados y límites en su propia guía.
+El cierre funcional local y sus evidencias están en [Iteraciones38–40](Cierre_API_Iteraciones38_40.md). Los límites de producción se detallan más abajo.
 
 ## 4. Decisiones y reglas que deben conservarse
 
@@ -120,18 +120,16 @@ La regla exacta y sus umbrales están en [Propuesta_Regla_Severidad_v1.md](Propu
 - La aprobación sobrevive a bloqueo/reanudación sin reasignación; se vuelven a comprobar los controles operativos.
 - STEP_APPROVAL es independiente de omisión, evidencia, aceptación de IA y cierre del incidente.
 
-## 5. Pendientes para completar la API
+## 5. Cierre funcional y etapa productiva posterior
 
-El orden siguiente es una propuesta de continuación técnica, no una promesa de fechas ni una autorización para relajar reglas.
+El alcance funcional del MVP local está completo y verificado en [Iteraciones38–40](Cierre_API_Iteraciones38_40.md). EXPLAIN_STEP, ADAPT_STEP, SUMMARIZE_INCIDENT, revisión humana, PROPOSE_PLAYBOOK y conversión PRIVATE están implementados; no volver a registrarlos como pendientes. Los siguientes trabajos pertenecen a una entrega productiva/evaluación definida, sin promesa de fechas:
 
-| Prioridad | Bloque | Trabajo pendiente / condición de terminación |
-|---|---|---|
-| 1 | IA local supervisada | EXPLAIN_STEP implementado (33). Pendientes aceptación/rechazo humano definitivo con decisión única por evaluación y contexto actual, ADAPT_STEP/SUMMARIZE_INCIDENT y evaluación empírica de pertinencia. Mantener modo sin thinking y operación manual. |
-| 1 | Propuestas de IA a borradores | Propuesta pendiente, decisión humana y conversión autorizada a PRIVATE; publicación por el flujo ordinario sin degradar flags/dependencias. |
-| 1 | Respuestas originales de IA | Definir retención, claves externas, cifrado, límites, acceso, expiración y respaldos antes de habilitar almacenamiento persistente real. |
-| 2 | Endurecimiento y operación | RLS, separación operativa propietario/migrador/runtime, secretos, despliegue, auditoría operacional integral y recuperación reproducible. La cuenta runtime limitada y guards actuales no sustituyen ese trabajo. |
-| 2 | Políticas productivas de archivos | Mantener conservación sin purga aprobada. Para ampliar: plazos/eliminación y respaldos, conciliación con intervención controlada, motor antimalware y liberación de cuarentenas bajo política explícita. Verificación/diagnóstico sin borrado ya implementados. |
-| 2 | Validación final del MVP | Escenarios completos de extremo a extremo, evaluación empírica de severidad y pertinencia con casos reales/simulados y entrega reproducible. |
+| Bloque | Trabajo posterior |
+|---|---|
+|Aislamiento/credenciales|RLS y separación operativa efectiva propietario/migrador/runtime, secretos/TLS y custodia. La cuenta SQL limitada de pruebas y guards no sustituyen su despliegue.|
+|Archivos/recuperación|Antimalware real, política de cuarentena/retención, copias coordinadas metadatos/bytes y recuperación operada. Conservar retirados sin purga hasta decisión explícita.|
+|Originales IA|Almacenamiento sigue deshabilitado. Definir claves/cifrado/acceso/retención antes de plantear habilitarlo.|
+|Validación empírica/operación|Pertinencia/severidad con casos reales, observabilidad y objetivos de carga/latencia en entorno definido. La regresión funcional global local sí está cerrada.|
 
 ### Límites y decisiones vigentes
 
@@ -150,9 +148,9 @@ El orden siguiente es una propuesta de continuación técnica, no una promesa de
 | Solución | apps/api/OpenIRP.slnx: Domain, Application, Infrastructure, Api e IntegrationTests. |
 | SDK utilizado | .NET 10.0.403; compilación Release sin errores ni advertencias en la última comprobación. |
 | PostgreSQL habitual | Contenedor openirp-postgres; PostgreSQL 17.11, 127.0.0.1:5433; base openirp_dev, propietario openirp. |
-| PostgreSQL de pruebas | Iteración 33: 259/259 por motor, incluidos 55 casos nuevos; selección relacionada, sin nueva suite global. Caso real sintético 1/1 con qwen3:4b-instruct sin thinking. Evidencias globales históricas conservadas. |
+| PostgreSQL de pruebas | Iteración39: suite global completa 1426/1426 PG17.11 y 1426/1426 PG18.6, sin fallidas/omitidas, incluidos32 nuevos. |
 | Ollama habitual | Contenedor openirp-ollama, puerto local 11435 en el último cierre. |
-| Migraciones habituales | 27; última: 20261027235738_LocalAssistanceAssessments. |
+| Migraciones habituales | 33; última:20261030210850_PlaybookProposalConversions. |
 | Datos de referencia | Ocho capacidades y tres categorías de incidente. |
 | Identidad y negocio | Tablas vacías en el último cierre: usuarios, organizaciones, membresías, auditoría, inventario, incidentes, playbooks, ejecuciones, aprobaciones, evidencias y sus historiales. |
 | Procesos temporales | API de smoke y contenedores/clústeres propios de pruebas/restauración detenidos. |
@@ -189,6 +187,12 @@ No se fabricaron cuentas ni datos de negocio en la base habitual. Las pruebas au
 25. 20261027193519_RestrictedEvidence
 26. 20261027193702_DerivedSecurityAlerts
 27. 20261027235738_LocalAssistanceAssessments
+28. 20261028015408_HumanAssistanceReviews
+29. 20261029152711_StepAdaptationAssistance
+30. 20261029164137_IncidentSummaryAssistance
+31. 20261030173101_PlaybookProposalAssessments
+32. 20261030203356_PlaybookProposalRejections
+33. 20261030210850_PlaybookProposalConversions
 
 No volver a tratar StepApprovals, IncidentTextReferenceEvidence, PrivateEvidenceFiles ni SkipAuthorizations ni DependencyExceptions ni DependencyExceptionRevocations como pendientes ni ejecutar downgrade para reanudar. Cualquier nueva migración debe revisar destino, historial y respaldo restaurado antes de aplicarse a la base habitual.
 
@@ -284,6 +288,7 @@ docker ps --format '{{.Names}} {{.Ports}}'
 
 # Arranque manual local, cuando corresponda:
 ./ci/Start-LocalApi.ps1
+./ci/Start-LocalWeb.ps1
 ```
 
 No ejecutar las pruebas integradas sobre la base habitual. El arranque de API no aplica migraciones ni crea cuentas automáticamente. Revisar los parámetros y prerrequisitos de las guías antes de usar los scripts.
@@ -721,3 +726,90 @@ El usuario autorizó commit y push de todo el avance, excluyendo frontend hasta 
 Quedan fuera apps/web/, ci/Start-LocalWeb.ps1, OpenIRP_Documentacion/Frontend_Local.md y la sección de frontend del README. Se conservan localmente sin sobrescribir sus archivos; tampoco se incluyen secretos, almacenamiento privado, respaldos, resultados generados o grafos locales ignorados. Las menciones históricas al frontend en la bitácora no publican su implementación.
 
 Validación de API reutilizada: código idéntico al snapshot verificado de Iteración 33; 259/259 casos relacionados en PostgreSQL 17 y 18.3 (55 nuevos incluidos), caso real sintético sin thinking aprobado, Release sin errores/advertencias. No hay una nueva ejecución global completa. El commit se realiza después de comprobar alcance del índice, secretos y espacios; el resultado del push debe verificarse contra la referencia remota, sin force ni merge.
+
+
+## 27. Iteración 34 — Revisión humana de asistencia (2026-10-27)
+
+[Guía de reanudación](Iteracion34_Revision_Humana_Asistencia.md). Implementada y verificada localmente. ACCEPTED/REJECTED única por evaluación válida, motivo obligatorio, autorización vigente de administrador local o analista asignado, precondiciones de revisión explícitas y auditoría atómica. Aceptar exige recomendación vigente; rechazar admite antiguas. El historial conserva la decisión sin conceder ejecución ni aprobación, y muestra si la aceptación sigue vigente. IA sin thinking intacta; revisar no llama al modelo y funciona con IA deshabilitada.
+
+Respaldo openirp_dev de 27 migraciones restaurado y ensayo a 28 con conteos/funciones previas conservados. Aplicada posteriormente a openirp_dev local (127.0.0.1:5433, propietario openirp), tras matriz y hashes validados y comprobar que no cambió desde el respaldo. Resultado idéntico al ensayo: 28 migraciones, conteos y funciones anteriores conservados, ocho capacidades/tres categorías, nueva tabla vacía y sin usuarios/datos de negocio fabricados. Evidencias en artifacts/ai-review. Frontend e instrucciones locales preservados. El commit anterior 85ec1ad se publicó según solicitud expresa; no supone publicación automática de esta iteración.
+
+Verificación de Iteración 34: Release final cero errores/advertencias; EF sin diferencias pendientes en ambos motores. Relacionadas 296/296 PG17 y PG18.6, más 2/2 adicionales por motor: 298 IDs distintos aprobados, incluidos 39 nuevos, sin nueva suite global completa. Los ensamblados de negocio permanecieron idénticos por hash al compilar los dos fixtures adicionales. Matriz [validation.json](../artifacts/ai-review/validation.json); conservación [dev-preserved.txt](../artifacts/ai-review/dev-preserved.txt). HTTPS health/OpenAPI/Swagger 200, rutas nuevas 401 anónimas, contratos requeridos; autenticación/CSRF en bases temporales. La guía registra la corrección del lanzador nativo PG18 y del namespace de un fixture adicional. No hubo cambios de negocio posteriores a las regresiones ni nueva inferencia real. MCP y Graphify AST/HTML actualizados sin IA externa. Sin commit/push/merge de esta iteración; temporales propios cerrados y servicios habituales conservados. Próximo: ADAPT_STEP y posteriores asistencias/propuestas supervisadas; cifrado/retención de originales, RLS/separación y evaluación empírica siguen pendientes.
+
+
+## 28. Iteración 35 — ADAPT_STEP local supervisado (2026-10-29)
+
+[Guía y pendientes](Iteracion35_Adaptacion_Local_Pasos.md). Adaptación de orientación según capacidades efectivas y desconocidos, con prompt propio y modelo qwen3:4b-instruct sin razonamiento. El esquema acotado no admite pasos/flags/DAG de reemplazo y la API no cambia esos datos; la corrección del texto requiere revisión humana. Historial y decisiones independientes por evaluación, aceptación vigente/rechazo histórico autorizado, revalidación tras inferir y auditoría atómica. No se ejecutan acciones ni se sustituyen aprobación/riesgo de cierre.
+
+Release cero errores/advertencias, EF sin diferencias pendientes; **337/337 por motor**, incluidos **39 nuevos**, sin fallidas/omitidas y sin nueva suite global. Enfocadas 39/39 y real sintética 1/1 se solapan con la selección y no se suman. Real VALID sin thinking en **12963 ms**, medida puntual. [Matriz](../artifacts/adapt-step/validation.json). Runtime limitado guarda/revisa ambos tipos; pruebas incluyen aislamiento, revocaciones, contexto cambiante, JSON estructural/razonamiento rechazados, cancelación/slot común, rollback y downgrade protegido.
+
+Respaldo completo de 28 migraciones restaurado y ensayado a 29, SHA256 D77466A0D984CBC59504A1312AEF8922E03186FC909785EAECCBB17B73EF6E85. Aplicación solo a openirp_dev local 127.0.0.1:5433, propietario openirp, tras verificar estado sin cambios desde respaldo, pruebas y hashes. **29 migraciones**, conteos e IDs previos conservados; ocho capacidades/tres categorías, cero adaptaciones y sin cuentas/negocio creados. Cambian únicamente constraint de tipos y dos guards de asistencia; todas las demás funciones conservadas y resultado igual al ensayo restaurado. [Conservación](../artifacts/adapt-step/dev-preserved.txt).
+
+Windows reserva hoy 7113/7443 (IPv4/IPv6, error10013); se verificaron HTTPS/Swagger/OpenAPI y rutas anónimas en 7743. ci/Start-LocalApi.ps1 agrega HttpsUrl opcional validada, sin modificar frontend. Se verificaron parser/validador; los ensamblados .NET siguen idénticos a las regresiones. Artefactos en artifacts/adapt-step; inventario respecto del estado previo incluye Iteración34 preservada, sin atribuirla a esta entrega. MCP/Graphify AST/HTML actualizados sin IA externa. Temporales propios cerrados; servicios habituales conservados. Sin commit/push/merge; HEAD85ec1ad. Próximo: SUMMARIZE_INCIDENT/PROPOSE_PLAYBOOK y conversión PRIVATE supervisada, políticas de originales, RLS/separación y evaluación empírica.
+
+
+## 29. Iteración 36 — SUMMARIZE_INCIDENT (2026-10-29)
+
+[Contrato](Iteracion36_Resumen_Local_Incidentes.md). Resumen de estado estructurado y conteos, excluyendo textos libres, personas, activos y evidencias. Autorización exige administrador local o analista asignado al incidente completo, sin permisos implícitos por tarea/PLATFORM_ADMIN. Nuevas evaluaciones y revisiones append-only con contexto exacto, decisión única y auditoría atómica. No cambia estados/revisiones ni autoriza ejecución o cierre. Transporte local sin razonamiento compartido con EXPLAIN/ADAPT.
+
+Implementada y verificada. Release final cero errores/advertencias, EF sin diferencias pendientes; **396/396 por motor** (PG17.11/PG18.6), incluidos **59 nuevos**, sin fallidas/omitidas ni nueva suite global. Enfocadas59/59 iniciales y real1/1 se solapan con selección, no se suman. Real VALID en **12796 ms** sin razonamiento, medida puntual. HTTPS/Swagger/OpenAPI y cinco operaciones nuevas verificadas en7743. Respaldo29 restaurado y ensayo30 con conteos/IDs/funciones anteriores conservados; aplicado después solo a openirp_dev local127.0.0.1:5433 propietarioopenirp tras matriz/hashes/ausencia de cambios desde respaldo. **30 migraciones**, ocho capacidades/tres categorías, dos tablas nuevas vacías y sin cuentas/negocio fabricados; resultado igual al ensayo. Artefactos en artifacts/incident-summary. Generación de pruebas dividida por límite Windows; fixtures corregidos antes de probar. Fuentes/ensamblados finales congelados tras ajuste del guard EF para no descartar cambios pendientes. Frontend, README y migraciones previas preservados; sin commit/push/merge. Matriz [validation.json](../artifacts/incident-summary/validation.json), conservación [dev-preserved.txt](../artifacts/incident-summary/dev-preserved.txt). MCP4566/14463 y Graphify AST3782/10963/277 actualizados sin IA externa. Servidores/API propios de prueba cerrados y servicios habituales conservados. Próximo: PROPOSE_PLAYBOOK y conversión supervisada a PRIVATE; retención/cifrado, RLS/separación, archivos productivos y validación empírica pendientes.
+
+
+## 30. Iteración37A — contrato determinista de propuestas (2026-10-30)
+
+[Alcance y pendientes](Iteracion37_Propuestas_Playbooks.md). PlaybookProposalCompiler admite solo anotaciones por código existente, conserva instrucciones originales y copia estructura/control desde la plantilla. Política estructural compartida con borradores manuales mediante PlaybookDraftValidator. No autoriza, llama al modelo, publica ni guarda propuestas. El texto sigue requiriendo criterio humano; generación e integración transaccional todavía pendientes.
+
+Release con SDK10.0.403: cero errores y advertencias. Selección relacionada **95/95 en PostgreSQL18.6**, incluidos **51 casos nuevos** del compilador, sin fallidas ni omitidas. No es una ejecución global ni una prueba del transporte futuro. EF sin diferencias pendientes de modelo. Migraciones y bootstrap verificados únicamente en base temporal, cuyo servidor se detuvo después. No se repitió PG17 porque Docker estaba detenido. MCP4636 nodos/14652 relaciones; Graphify AST/HTML3840/11094/280 comunidades, sin IA externa.
+
+No hubo nueva migración, endpoint, inferencia real, commit/push/merge ni cambio al frontend. Base habitual no abierta, sin afirmar comprobación nueva de sus conteos; el estado30migraciones corresponde a Iteración36. Evidencias artifacts/playbook-proposal-contract.
+
+
+## 31. Iteración37B — contexto autorizado y transporte de propuestas (2026-10-30)
+
+[Contrato y pendientes](Iteracion37_Propuestas_Playbooks.md). GET playbook-proposal-context en ámbito de organización/incidente, solo ORG_ADMIN local activo. Acepta fuente PUBLIC o PRIVATE propia publicada vigente, con categoría/capacidades activas y sin retirada de seguridad efectiva. Instantánea RepeatableRead y huella proposal-v1 vinculada a revisiones/risk-v1/hashes. La entrada no envía IDs/personas/narrativas/evidencias ni títulos/objetivos/instrucciones generales; sí instrucciones originales de pasos. Requisitos no prueban disponibilidad. Transporte local qwen3:4b-instruct sin thinking, slot común y Parse estricto compartido con Compile.
+
+Release final con SDK10.0.403: cero errores y advertencias. Selección relacionada **292/292 PostgreSQL17 y 292/292 PostgreSQL18.6**, con **54 casos nuevos** incluidos por motor, sin fallidas/omitidas. No es una nueva suite global. Los mismos nombres de casos se aprobaron en ambos motores. EF sin diferencias pendientes en ambos. Prueba real sintética **1/1**, VALID con qwen3:4b-instruct sin razonamiento en **14706ms**, medición puntual sin garantía de latencia; es un caso ya incluido con transporte simulado en la selección y no se suma como caso distinto. MCP4739 nodos/15129 relaciones y Graphify AST/HTML3929/11358/283 comunidades actualizados sin IA externa.
+
+No se habilitó POST, persistencia PENDING, decisión o conversión: continúan como siguiente desarrollo. Sin nueva migración ni apertura/cambios en base habitual; frontend y avance anterior preservados, sin commit/push/merge. Bases/servidores propios temporales cerrados; servicios habituales conservados. Evidencias artifacts/playbook-proposal-transport y hashes de fuentes/ensamblados/TRX.
+
+
+## 32. Iteración37C — generación HTTP e historial de propuestas (2026-10-30)
+
+[Guía y pendientes](Iteracion37_Propuestas_Playbooks.md). Generación ORG_ADMIN local con contexto/precondiciones y CSRF, modelo local no-thinking fuera de transacciones, validación de notas/plantilla y revalidación después de inferir bajo gate común. Evaluación y auditoría atómicas; VALID/PENDING sin autorizar ejecución/publicación, errores y STALE sin notas; revocación deniega guardar. Historial/detalle con vigencia por lote. Nueva tabla26columnas, FK/índices/checks, inmutabilidad EF/SQL, actor/ámbito/fuente exactos y auditoría diferida. Snapshot completo de plantilla separado del Input mínimo; no se guarda respuesta original del proveedor. Decisión/conversión aún pendientes.
+
+Release final: **0 errores y advertencias**, SDK10.0.403; EF sin diferencias pendientes en los dos motores. Regresión relacionada inicial: **456/457 PostgreSQL17.11 y 456/457 PostgreSQL18.6**, con un único fallo por motor en el fixture antiguo de TRUNCATE, cuya lista omitía la nueva tabla referenciada. Tras corregir solo ese fixture: **6/6 por motor**; ensamblados de negocio idénticos por hash. Unión de casos/parametrizaciones TRX: **457 casos distintos aprobados por motor**, incluidos **40 nuevos**, sin una nueva ejecución final única de457/457 ni una suite global completa. La primera prueba enfocada fue25/38: los13 fallos de lectura provenían del alias is_current y se corrigieron antes de la regresión. No se ocultan ni suman ejecuciones solapadas.
+
+Prueba sintética integrada real **1/1**, VALID con qwen3:4b-instruct sin razonamiento aceptado en **13148ms** de inferencia, medición puntual sin garantía de latencia. El caso se solapa con la selección y no se suma a457. Digest observado 0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0, sin atestación. HTTPS7743 real: health/OpenAPI/Swagger200, cuatro operaciones401 anónimas, campos de precondición obligatorios y payloads internos excluidos del esquema público; autenticación/CSRF comprobados además en base temporal. No es una prueba de todos los endpoints.
+
+Respaldo completo de openirp_dev de30 migraciones restaurado y ensayado a31; SHA256 **6A76217B67F1F59142F4C6174AD355EEBB79628EA6AC81B014AA9044E77FA1B9**. Aplicación posterior solo al contenedor local openirp-postgres, openirp_dev propietarioopenirp, 127.0.0.1:5433, tras validar pruebas/hashes/HEAD/rama y ausencia de cambios desde el respaldo. **31 migraciones**, conteos e IDs anteriores y todas sus funciones conservados; resultado idéntico al ensayo. Ocho capacidades/tres categorías; historial nuevo vacío y sin usuarios/negocio fabricados en la base habitual. Las pruebas y datos sintéticos estuvieron aislados. MCP4893 nodos/15684 relaciones y Graphify AST/HTML4041/11716/298 comunidades actualizados sin IA externa.
+
+Matriz artifacts/playbook-proposal-persistence/validation.json y conservación dev-preserved.txt. Frontend y trabajo anterior preservados; sin commit/push/merge, HEAD85ec1ad. Servidores/API temporales propios cerrados y servicios habituales conservados.
+
+
+Al cierre se detectó y el usuario confirmó la eliminación de apps/api/OpenIRP.Application/Class1.cs, una clase vacía de plantilla sin referencias. Se preservó esa decisión. La compilación posterior del árbol actual pasó con cero errores/advertencias; no se repitieron pruebas funcionales por retirar ese tipo vacío. Los457 casos y la prueba real corresponden a los ensamblados previos a esa eliminación. Se mantienen sus hashes históricos y se registra por separado el árbol/ensamblados actuales en working-tree-source.json y working-tree-assemblies.json, con concurrent-changes.json. Grafos finales tras la eliminación: MCP4892/15683; Graphify AST/HTML4041/11717/285.
+
+
+## 33. Iteración37D — rechazo definitivo de propuestas (2026-10-30)
+
+[Contrato y siguiente conversión](Iteracion37_Propuestas_Playbooks.md). POST reject exige ORG_ADMIN local activo y revisión/risk-v1 actuales; Cookie/CSRF/no-store y JSON sin campos desconocidos. Solo evaluaciones VALID no decididas, con rechazo histórico autorizado y vigencia observada. Una decisión REJECTED por evaluación, historial append-only y auditoría atómica; errores de sink revierten y permiten nuevo intento. DTO incluye Decision/DecisionContext y estado REJECTED sin autorización de ejecución/publicación; IsCurrent sigue indicando contexto. Sin cambios al incidente/plantilla ni inferencia. Nueva tabla12columnas, dos FK, cuatro índices, tres triggers y un checker nuevo; protector anterior reutilizado, funciones previas conservadas.
+
+Release: **0 errores y advertencias**, SDK10.0.403; EF sin diferencias pendientes. Selección relacionada final **143/143 PostgreSQL17 y 143/143 PostgreSQL18.6**, sin fallidas/omitidas, incluidos **34 nuevos** casos de rechazo. No es una nueva suite global. Cubre decisión única secuencial/concurrente, contexto obsoleto, rechazo histórico, cuentas/membresías/roles/organización actuales, aislamiento, inmutabilidad EF/SQL, auditoría y rollback/reintento, SQL limitado, downgrade protegido y HTTP/CSRF/JSON estricto. Se actualizaron los fixtures de TRUNCATE para incluir la nueva dependencia antes de ejecutar la selección. No cambió código después de la verificación.
+
+Respaldo completo de31 migraciones restaurado y ensayo a32, SHA256 **CDB9A3B9FA7ED1F6422197C690B92A46EF9800569FBD75F56E0A4041BFF37C92**. Aplicación posterior solo a openirp_dev local propietarioopenirp en127.0.0.1:5433, tras verificar pruebas/hashes/rama/HEAD y ausencia de cambios desde el respaldo. **32 migraciones**, conteos e IDs previos y todas las funciones anteriores conservados; resultado idéntico al ensayo. Ocho capacidades/tres categorías, tabla nueva vacía y sin usuarios/negocio fabricados habituales. HTTPS7743 real: health/OpenAPI/Swagger200, cinco operaciones de propuestas401 anónimas y schemas de rechazo/decisión presentes. Autenticación/CSRF y respuestas de negocio en bases temporales. No hubo nueva inferencia real; el rechazo no la utiliza. MCP4968 nodos/16081 relaciones y Graphify AST/HTML4099/11940/288 comunidades actualizados sin IA externa.
+
+Evidencias artifacts/playbook-proposal-rejection. Frontend, trabajo previo y eliminación confirmada deClass1.cs preservados; sin commit/push/merge, HEAD85ec1ad. Temporales propios cerrados y servicios habituales conservados. Sigue conversión PRIVATE, procedencia/avisos heredados y validación integral; RLS/separación y pendientes operativos de producción permanecen.
+
+
+## 34. Iteraciones38–40 — cierre funcional de la API (2026-10-30)
+
+Compilación Release con .NET10.0.403: **0 errores y advertencias**. Selección enfocada corregida **32/32** PG17; posteriormente **suite global completa 1426/1426 en PostgreSQL17.11 y 1426/1426 en PostgreSQL18.6**, sin fallidas ni omitidas, mismos IDs únicos de casos/parametrizaciones y los32 nuevos incluidos. Los32 enfocados se solapan y no se suman al total. EF sin diferencias pendientes en ambos motores. Sin cambios de fuentes C# ni ensamblados después de compilar y ejecutar; el único cambio posterior al manifiesto inicial fue el diagnóstico PowerShell, registrado aparte y comprobado por parser/ejecución local.
+
+Cobertura nueva: contenido/espacios/procedencia exactos, UUID nuevos, fuente PUBLIC/PRIVATE propia, permisos y precondiciones, cambios de contexto/fuente/seguridad/evidencia, carreras conversión/conversión y conversión/rechazo, rollback de ambas auditorías y reintento, escrituras SQL fraudulentas, rol SQL limitado, HTTP/CSRF/contrato estricto y downgrade protegido. El borrador no inicia ejecución sin publicar; tras publicación ordinaria hereda la retirada del origen y bloquea el inicio.
+
+Respaldo SHA256 **C5409A20EA19E277E9F5855CF82A3B2AB668790A77906CC565CD740BCF94CE9F**, restaurado y ensayado de32 a33 migraciones antes de aplicar. Destino habitual exclusivo openirp_dev, propietarioopenirp, contenedor localopenirp-postgres en127.0.0.1:5433. Aplicación condicionada a hashes/pruebas/HEAD/rama y ausencia de cambios desde el respaldo. Conteos e IDs previos conservados; solo cambia la función de validación de decisiones prevista y se agrega el compilador SQL. Resultado idéntico al ensayo restaurado, ocho capacidades/tres categorías, sin usuarios ni negocio fabricados.
+
+HTTPS7743: health/OpenAPI/Swagger200, seis operaciones de propuestas401 anónimas, contrato de conversión y resultados presentes. Autenticación/CSRF y comportamiento de negocio comprobados en bases temporales. Diagnóstico de solo lectura confirma33 migraciones y modelo local aprobado disponible, sin inferencia. No se almacenaron respuestas originales ni hubo descarga/fallback/purga. El diagnóstico no certifica producción.
+
+[Matriz y hashes](../artifacts/playbook-proposal-conversion/validation.json), [conservación local](../artifacts/playbook-proposal-conversion/dev-preserved.txt), [inventario de archivos](../artifacts/playbook-proposal-conversion/edited-files.json).
+
+[Alcance aceptado y etapa productiva separada](Cierre_API_Iteraciones38_40.md). Diagnóstico y runbook reproducibles,32 casos de conversión incluidos en la regresión global. La cuenta local privilegiada se informa; no se certifican RLS/antimalware/retención/pertinencia empírica. Sin nuevas inferencias en conversión, sin originales persistidos, sin purga ni fallback. No se modificó frontend/README ni se repusoClass1.cs; sin commit/push/merge.

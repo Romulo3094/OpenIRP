@@ -138,6 +138,17 @@ public sealed class IdentityAdministration(OpenIrpDbContext db, UserManager<Appl
         return View(org);
     }, ct);
 
+    public async Task<AdministrationContext> AdministrationContextAsync(Guid actor, CancellationToken ct = default)
+    {
+        await RequireActiveAsync(actor, ct);
+        var canCreate = await db.PlatformAdministrators.AnyAsync(p => p.UserId == actor && p.RevokedAt == null, ct);
+        var managed = await db.OrganizationMemberships.AsNoTracking()
+            .Where(m => m.UserId == actor && m.Status == MembershipStatus.Active && m.Role == OrganizationRole.OrgAdmin
+                && db.Organizations.Any(o => o.Id == m.OrganizationId && o.Status == OrganizationStatus.Active))
+            .Select(m => m.OrganizationId).ToListAsync(ct);
+        return new AdministrationContext(actor, canCreate, managed);
+    }
+
     public async Task<IReadOnlyList<OrganizationView>> ListOrganizationsAsync(Guid actor, CancellationToken ct = default)
     {
         await RequireActiveAsync(actor, ct);
@@ -155,8 +166,13 @@ public sealed class IdentityAdministration(OpenIrpDbContext db, UserManager<Appl
             await recorder.RejectedAsync(new("membership.list", actor, null, "membership"), e);
             throw;
         }
-        return await db.OrganizationMemberships.AsNoTracking().Where(m => m.OrganizationId == organization)
-            .Select(m => new MembershipView(m.Id, m.OrganizationId, m.UserId, m.Role, m.Status, m.UpdatedAt)).ToListAsync(ct);
+        return await (from member in db.OrganizationMemberships.AsNoTracking()
+            join user in db.Users.AsNoTracking() on member.UserId equals user.Id
+            where member.OrganizationId == organization
+            select new MembershipView(member.Id, member.OrganizationId, member.UserId, member.Role, member.Status, member.UpdatedAt)
+            {
+                Email = user.Email
+            }).ToListAsync(ct);
     }
 
     public Task<MembershipView> AddMemberAsync(Guid actor, Guid organization, AddMember request, CancellationToken ct = default) => WriteAsync(new("membership.add", actor, organization, "membership"), async () =>

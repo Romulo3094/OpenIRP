@@ -38,11 +38,15 @@ public sealed class AuthenticationController(SignInManager<ApplicationUser> sign
 
 [Authorize, ApiController]
 [Route("api/organizations")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class OrganizationsController(IIdentityAdministration administration) : ControllerBase
 {
     private Guid Actor => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     [HttpGet]
     public async Task<IActionResult> List(CancellationToken ct) => Ok(await administration.ListOrganizationsAsync(Actor, ct));
+    [HttpGet("administration-context")]
+    public async Task<ActionResult<AdministrationContext>> Context(CancellationToken ct) =>
+        Ok(await administration.AdministrationContextAsync(Actor, ct));
     [HttpPost]
     public async Task<IActionResult> Create(CreateOrganization request, CancellationToken ct)
     {

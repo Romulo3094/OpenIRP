@@ -377,6 +377,9 @@ namespace OpenIRP.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_assistance_assessments");
 
+                    b.HasAlternateKey("OrganizationId", "IncidentId", "ExecutionId", "TaskId", "Id")
+                        .HasName("ak_assistance_assessments_organization_id_incident_id_executio");
+
                     b.HasIndex("ActorUserId")
                         .HasDatabaseName("ix_assistance_assessments_actor_user_id");
 
@@ -392,7 +395,94 @@ namespace OpenIRP.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_assistance_outcome", "(outcome='VALID' AND error_code IS NULL AND recommendation_json IS NOT NULL AND jsonb_typeof(recommendation_json::jsonb)='object' AND octet_length(recommendation_json)<=16384) OR (outcome IN ('INVALID','UNAVAILABLE','STALE') AND error_code IS NOT NULL AND recommendation_json IS NULL)");
 
-                            t.HasCheckConstraint("ck_assistance_values", "kind='EXPLAIN_STEP' AND schema_version='openirp-assistance-v1' AND prompt_version='openirp-explain-step-v1' AND incident_revision>0 AND execution_revision>0 AND duration_ms BETWEEN 0 AND 600000 AND context_token ~ '^risk-v1:[0-9a-f]{64}$' AND input_hash ~ '^[0-9a-f]{64}$' AND (model_digest IS NULL OR model_digest ~ '^[0-9a-f]{64}$')");
+                            t.HasCheckConstraint("ck_assistance_values", "((kind='EXPLAIN_STEP' AND prompt_version='openirp-explain-step-v1') OR (kind='ADAPT_STEP' AND prompt_version='openirp-adapt-step-v1')) AND schema_version='openirp-assistance-v1' AND incident_revision>0 AND execution_revision>0 AND duration_ms BETWEEN 0 AND 600000 AND context_token ~ '^risk-v1:[0-9a-f]{64}$' AND input_hash ~ '^[0-9a-f]{64}$' AND (model_digest IS NULL OR model_digest ~ '^[0-9a-f]{64}$')");
+                        });
+                });
+
+            modelBuilder.Entity("OpenIRP.Domain.Entities.AssistanceReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assessment_id");
+
+                    b.Property<bool>("AssessmentWasCurrent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("assessment_was_current");
+
+                    b.Property<string>("ContextToken")
+                        .IsRequired()
+                        .HasMaxLength(72)
+                        .HasColumnType("character varying(72)")
+                        .HasColumnName("context_token");
+
+                    b.Property<Guid>("CorrelationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("decision");
+
+                    b.Property<Guid>("ExecutionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("execution_id");
+
+                    b.Property<long>("ExecutionRevision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("execution_revision");
+
+                    b.Property<Guid>("IncidentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("incident_id");
+
+                    b.Property<long>("IncidentRevision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("incident_revision");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("task_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_assistance_reviews");
+
+                    b.HasIndex("ActorUserId")
+                        .HasDatabaseName("ix_assistance_reviews_actor_user_id");
+
+                    b.HasIndex("AssessmentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_assistance_reviews_assessment_id");
+
+                    b.HasIndex("OrganizationId", "IncidentId", "ExecutionId", "TaskId", "AssessmentId")
+                        .HasDatabaseName("ix_assistance_reviews_organization_id_incident_id_execution_id");
+
+                    b.ToTable("assistance_reviews", "app", t =>
+                        {
+                            t.HasCheckConstraint("ck_assistance_review_values", "decision IN ('ACCEPTED','REJECTED') AND incident_revision>0 AND execution_revision>0 AND context_token ~ '^risk-v1:[0-9a-f]{64}$' AND length(btrim(reason)) BETWEEN 1 AND 2000 AND (decision<>'ACCEPTED' OR assessment_was_current)");
                         });
                 });
 
@@ -2134,6 +2224,203 @@ namespace OpenIRP.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("OpenIRP.Domain.Entities.IncidentSummaryAssessment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<string>("ContextJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("context_json");
+
+                    b.Property<string>("ContextToken")
+                        .IsRequired()
+                        .HasMaxLength(72)
+                        .HasColumnType("character varying(72)")
+                        .HasColumnName("context_token");
+
+                    b.Property<Guid>("CorrelationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<long>("DurationMs")
+                        .HasColumnType("bigint")
+                        .HasColumnName("duration_ms");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("error_code");
+
+                    b.Property<Guid>("IncidentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("incident_id");
+
+                    b.Property<long>("IncidentRevision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("incident_revision");
+
+                    b.Property<string>("InputHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("input_hash");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("model");
+
+                    b.Property<string>("ModelDigest")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("model_digest");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("outcome");
+
+                    b.Property<string>("ParametersJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("parameters_json");
+
+                    b.Property<string>("PromptVersion")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("prompt_version");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("SchemaVersion")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("schema_version");
+
+                    b.Property<string>("SummaryJson")
+                        .HasColumnType("text")
+                        .HasColumnName("summary_json");
+
+                    b.HasKey("Id")
+                        .HasName("pk_incident_summary_assessments");
+
+                    b.HasAlternateKey("OrganizationId", "IncidentId", "Id")
+                        .HasName("ak_incident_summary_assessments_organization_id_incident_id_id");
+
+                    b.HasIndex("ActorUserId")
+                        .HasDatabaseName("ix_incident_summary_assessments_actor_user_id");
+
+                    b.HasIndex("OrganizationId", "IncidentId", "OccurredAt", "Id")
+                        .HasDatabaseName("ix_incident_summary_assessments_organization_id_incident_id_oc");
+
+                    b.ToTable("incident_summary_assessments", "app", t =>
+                        {
+                            t.HasCheckConstraint("ck_summary_context", "jsonb_typeof(context_json::jsonb)='object' AND octet_length(context_json)<=16384 AND input_hash=encode(sha256(convert_to(context_json,'UTF8')),'hex')");
+
+                            t.HasCheckConstraint("ck_summary_outcome", "(outcome='VALID' AND error_code IS NULL AND summary_json IS NOT NULL AND jsonb_typeof(summary_json::jsonb)='object' AND octet_length(summary_json)<=16384 AND model='qwen3:4b-instruct' AND model_digest IS NOT NULL) OR (outcome IN ('INVALID','UNAVAILABLE','STALE') AND error_code IS NOT NULL AND summary_json IS NULL)");
+
+                            t.HasCheckConstraint("ck_summary_values", "schema_version='openirp-incident-summary-v1' AND prompt_version='openirp-summarize-incident-v1' AND incident_revision>0 AND duration_ms BETWEEN 0 AND 600000 AND context_token ~ '^risk-v1:[0-9a-f]{64}$' AND input_hash ~ '^[0-9a-f]{64}$' AND (model_digest IS NULL OR model_digest ~ '^[0-9a-f]{64}$') AND model IN ('qwen3:4b-instruct','unconfigured') AND length(btrim(reason)) BETWEEN 1 AND 2000");
+                        });
+                });
+
+            modelBuilder.Entity("OpenIRP.Domain.Entities.IncidentSummaryReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assessment_id");
+
+                    b.Property<bool>("AssessmentWasCurrent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("assessment_was_current");
+
+                    b.Property<string>("ContextToken")
+                        .IsRequired()
+                        .HasMaxLength(72)
+                        .HasColumnType("character varying(72)")
+                        .HasColumnName("context_token");
+
+                    b.Property<Guid>("CorrelationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("decision");
+
+                    b.Property<Guid>("IncidentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("incident_id");
+
+                    b.Property<long>("IncidentRevision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("incident_revision");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("reason");
+
+                    b.HasKey("Id")
+                        .HasName("pk_incident_summary_reviews");
+
+                    b.HasIndex("ActorUserId")
+                        .HasDatabaseName("ix_incident_summary_reviews_actor_user_id");
+
+                    b.HasIndex("AssessmentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_incident_summary_reviews_assessment_id");
+
+                    b.HasIndex("OrganizationId", "IncidentId", "AssessmentId")
+                        .HasDatabaseName("ix_incident_summary_reviews_organization_id_incident_id_assess");
+
+                    b.ToTable("incident_summary_reviews", "app", t =>
+                        {
+                            t.HasCheckConstraint("ck_summary_review_values", "decision IN ('ACCEPTED','REJECTED') AND incident_revision>0 AND context_token ~ '^risk-v1:[0-9a-f]{64}$' AND length(btrim(reason)) BETWEEN 1 AND 2000 AND (decision<>'ACCEPTED' OR assessment_was_current)");
+                        });
+                });
+
             modelBuilder.Entity("OpenIRP.Domain.Entities.OperationalReview", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2673,6 +2960,255 @@ namespace OpenIRP.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_execution_revision", "revision > 0");
 
                             t.HasCheckConstraint("ck_execution_status", "status IN ('IN_PROGRESS','COMPLETED','CANCELLED')");
+                        });
+                });
+
+            modelBuilder.Entity("OpenIRP.Domain.Entities.PlaybookProposalAssessment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<string>("ContextJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("context_json");
+
+                    b.Property<string>("ContextToken")
+                        .IsRequired()
+                        .HasMaxLength(76)
+                        .HasColumnType("character varying(76)")
+                        .HasColumnName("context_token");
+
+                    b.Property<Guid>("CorrelationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<long>("DurationMs")
+                        .HasColumnType("bigint")
+                        .HasColumnName("duration_ms");
+
+                    b.Property<string>("EnvelopeJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("envelope_json");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("error_code");
+
+                    b.Property<Guid>("IncidentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("incident_id");
+
+                    b.Property<long>("IncidentRevision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("incident_revision");
+
+                    b.Property<string>("InputHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("input_hash");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("model");
+
+                    b.Property<string>("ModelDigest")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("model_digest");
+
+                    b.Property<string>("NotesJson")
+                        .HasColumnType("text")
+                        .HasColumnName("notes_json");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("outcome");
+
+                    b.Property<string>("ParametersJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("parameters_json");
+
+                    b.Property<string>("PromptVersion")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("prompt_version");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("SchemaVersion")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("schema_version");
+
+                    b.Property<Guid>("SourcePlaybookId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_playbook_id");
+
+                    b.Property<long>("SourceRevision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_revision");
+
+                    b.Property<Guid>("SourceVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_version_id");
+
+                    b.Property<string>("TemplateHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("template_hash");
+
+                    b.Property<string>("TemplateJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("template_json");
+
+                    b.HasKey("Id")
+                        .HasName("pk_playbook_proposal_assessments");
+
+                    b.HasAlternateKey("OrganizationId", "IncidentId", "Id")
+                        .HasName("ak_playbook_proposal_assessments_organization_id_incident_id_id");
+
+                    b.HasIndex("ActorUserId")
+                        .HasDatabaseName("ix_playbook_proposal_assessments_actor_user_id");
+
+                    b.HasIndex("SourcePlaybookId", "SourceVersionId")
+                        .HasDatabaseName("ix_playbook_proposal_assessments_source_playbook_id_source_ver");
+
+                    b.HasIndex("OrganizationId", "IncidentId", "OccurredAt", "Id")
+                        .HasDatabaseName("ix_playbook_proposal_assessments_organization_id_incident_id_o");
+
+                    b.ToTable("playbook_proposal_assessments", "app", t =>
+                        {
+                            t.HasCheckConstraint("ck_proposal_hashes", "jsonb_typeof(context_json::jsonb)='object' AND octet_length(context_json)<=16384 AND input_hash=encode(sha256(convert_to(context_json,'UTF8')),'hex') AND jsonb_typeof(template_json::jsonb)='object' AND octet_length(template_json)<=131072 AND template_hash=encode(sha256(convert_to(template_json,'UTF8')),'hex') AND jsonb_typeof(envelope_json::jsonb)='object' AND octet_length(envelope_json)<=2048 AND context_token='proposal-v1:'||encode(sha256(convert_to(envelope_json,'UTF8')),'hex')");
+
+                            t.HasCheckConstraint("ck_proposal_outcome", "(outcome='VALID' AND error_code IS NULL AND notes_json IS NOT NULL AND jsonb_typeof(notes_json::jsonb)='object' AND octet_length(notes_json)<=16384 AND model='qwen3:4b-instruct' AND model_digest IS NOT NULL) OR(outcome IN('INVALID','UNAVAILABLE','STALE') AND error_code IS NOT NULL AND notes_json IS NULL)");
+
+                            t.HasCheckConstraint("ck_proposal_values", "schema_version='openirp-playbook-proposal-notes-v1' AND prompt_version='openirp-propose-playbook-notes-v1' AND incident_revision>0 AND source_revision>0 AND duration_ms BETWEEN 0 AND 600000 AND context_token ~ '^proposal-v1:[0-9a-f]{64}$' AND input_hash ~ '^[0-9a-f]{64}$' AND template_hash ~ '^[0-9a-f]{64}$' AND (model_digest IS NULL OR model_digest ~ '^[0-9a-f]{64}$') AND model IN('qwen3:4b-instruct','unconfigured') AND length(btrim(reason)) BETWEEN 1 AND 2000 AND (error_code IS NULL OR error_code IN('ai_disabled','ai_invalid_configuration','ai_busy','ai_unavailable','ai_invalid_transport','ai_local_model_missing','ai_invalid_output','ai_timeout','ai_invalid_provider_reply','ai_context_too_large','ai_invalid_context','ai_reasoning_output_rejected','ai_context_changed'))");
+                        });
+                });
+
+            modelBuilder.Entity("OpenIRP.Domain.Entities.PlaybookProposalDecision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assessment_id");
+
+                    b.Property<bool>("AssessmentWasCurrent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("assessment_was_current");
+
+                    b.Property<string>("ContentHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("content_hash");
+
+                    b.Property<Guid>("CorrelationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("decision");
+
+                    b.Property<Guid>("IncidentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("incident_id");
+
+                    b.Property<long>("IncidentRevision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("incident_revision");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("RiskContextToken")
+                        .IsRequired()
+                        .HasMaxLength(72)
+                        .HasColumnType("character varying(72)")
+                        .HasColumnName("risk_context_token");
+
+                    b.Property<Guid?>("TargetPlaybookId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_playbook_id");
+
+                    b.Property<Guid?>("TargetVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_version_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_playbook_proposal_decisions");
+
+                    b.HasIndex("ActorUserId")
+                        .HasDatabaseName("ix_playbook_proposal_decisions_actor_user_id");
+
+                    b.HasIndex("AssessmentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_playbook_proposal_decisions_assessment_id");
+
+                    b.HasIndex("TargetVersionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_playbook_proposal_decisions_target_version_id")
+                        .HasFilter("target_version_id IS NOT NULL");
+
+                    b.HasIndex("TargetPlaybookId", "TargetVersionId")
+                        .HasDatabaseName("ix_playbook_proposal_decisions_target_playbook_id_target_versi");
+
+                    b.HasIndex("OrganizationId", "IncidentId", "AssessmentId")
+                        .HasDatabaseName("ix_playbook_proposal_decisions_organization_id_incident_id_ass");
+
+                    b.ToTable("playbook_proposal_decisions", "app", t =>
+                        {
+                            t.HasCheckConstraint("ck_proposal_decision_values", "decision IN('REJECTED','CONVERTED') AND ((decision='REJECTED' AND target_playbook_id IS NULL AND target_version_id IS NULL AND content_hash IS NULL) OR(decision='CONVERTED' AND target_playbook_id IS NOT NULL AND target_version_id IS NOT NULL AND content_hash ~ '^[0-9a-f]{64}$' AND content_hash IS NOT NULL AND assessment_was_current)) AND incident_revision>0 AND risk_context_token ~ '^risk-v1:[0-9a-f]{64}$' AND length(btrim(reason)) BETWEEN 1 AND 2000");
                         });
                 });
 
@@ -3432,6 +3968,24 @@ namespace OpenIRP.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_assistance_assessments_execution_tasks_organization_id_inci");
                 });
 
+            modelBuilder.Entity("OpenIRP.Domain.Entities.AssistanceReview", b =>
+                {
+                    b.HasOne("OpenIRP.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_assistance_reviews_asp_net_users_actor_user_id");
+
+                    b.HasOne("OpenIRP.Domain.Entities.AssistanceAssessment", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "IncidentId", "ExecutionId", "TaskId", "AssessmentId")
+                        .HasPrincipalKey("OrganizationId", "IncidentId", "ExecutionId", "TaskId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_assistance_reviews_assistance_assessments_organization_id_i");
+                });
+
             modelBuilder.Entity("OpenIRP.Domain.Entities.ClosureRiskReview", b =>
                 {
                     b.HasOne("OpenIRP.Infrastructure.Identity.ApplicationUser", null)
@@ -3807,6 +4361,42 @@ namespace OpenIRP.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_incident_evidence_execution_tasks_organization_id_incident_");
                 });
 
+            modelBuilder.Entity("OpenIRP.Domain.Entities.IncidentSummaryAssessment", b =>
+                {
+                    b.HasOne("OpenIRP.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_incident_summary_assessments_asp_net_users_actor_user_id");
+
+                    b.HasOne("OpenIRP.Domain.Entities.Incident", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "IncidentId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_incident_summary_assessments_incidents_organization_id_inci");
+                });
+
+            modelBuilder.Entity("OpenIRP.Domain.Entities.IncidentSummaryReview", b =>
+                {
+                    b.HasOne("OpenIRP.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_incident_summary_reviews_asp_net_users_actor_user_id");
+
+                    b.HasOne("OpenIRP.Domain.Entities.IncidentSummaryAssessment", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "IncidentId", "AssessmentId")
+                        .HasPrincipalKey("OrganizationId", "IncidentId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_incident_summary_reviews_incident_summary_assessments_organ");
+                });
+
             modelBuilder.Entity("OpenIRP.Domain.Entities.OperationalReview", b =>
                 {
                     b.HasOne("OpenIRP.Infrastructure.Identity.ApplicationUser", null)
@@ -3983,6 +4573,57 @@ namespace OpenIRP.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_playbook_executions_playbook_versions_playbook_id_version_id");
+                });
+
+            modelBuilder.Entity("OpenIRP.Domain.Entities.PlaybookProposalAssessment", b =>
+                {
+                    b.HasOne("OpenIRP.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_playbook_proposal_assessments_asp_net_users_actor_user_id");
+
+                    b.HasOne("OpenIRP.Domain.Entities.Incident", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "IncidentId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_playbook_proposal_assessments_incidents_organization_id_inc");
+
+                    b.HasOne("OpenIRP.Domain.Entities.PlaybookVersion", null)
+                        .WithMany()
+                        .HasForeignKey("SourcePlaybookId", "SourceVersionId")
+                        .HasPrincipalKey("PlaybookId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_playbook_proposal_assessments_playbook_versions_source_play");
+                });
+
+            modelBuilder.Entity("OpenIRP.Domain.Entities.PlaybookProposalDecision", b =>
+                {
+                    b.HasOne("OpenIRP.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_playbook_proposal_decisions_asp_net_users_actor_user_id");
+
+                    b.HasOne("OpenIRP.Domain.Entities.PlaybookVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TargetPlaybookId", "TargetVersionId")
+                        .HasPrincipalKey("PlaybookId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_playbook_proposal_decisions_playbook_versions_target_playbo");
+
+                    b.HasOne("OpenIRP.Domain.Entities.PlaybookProposalAssessment", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "IncidentId", "AssessmentId")
+                        .HasPrincipalKey("OrganizationId", "IncidentId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_playbook_proposal_decisions_playbook_proposal_assessments_o");
                 });
 
             modelBuilder.Entity("OpenIRP.Domain.Entities.PlaybookReview", b =>

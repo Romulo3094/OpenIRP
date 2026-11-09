@@ -16,6 +16,12 @@ public sealed class IncidentsController(IIncidentService service) : ControllerBa
     [HttpGet("{incident:guid}")]
     public async Task<IActionResult> Get(Guid organization, Guid incident, CancellationToken ct) =>
         Ok(await service.GetAsync(Actor, organization, incident, ct));
+    [HttpGet("{incident:guid}/edit-context")]
+    public async Task<IActionResult> ChangeContext(Guid organization, Guid incident, CancellationToken ct) =>
+        Ok(await service.ChangeContextAsync(Actor, organization, incident, ct));
+    [HttpGet("{incident:guid}/assignees")]
+    public async Task<IActionResult> Assignees(Guid organization, Guid incident, [FromQuery] int skip = 0, [FromQuery] int limit = 50, CancellationToken ct = default) =>
+        Ok(await service.AssigneesAsync(Actor, organization, incident, skip, limit, ct));
     [HttpPost]
     public async Task<IActionResult> Create(Guid organization, IncidentCreate request, CancellationToken ct)
     {

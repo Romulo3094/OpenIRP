@@ -4,6 +4,8 @@ Fecha: 2026-10-27, America/Santiago. Workspace D:\Desarrollos\OpenIRP; desarroll
 
 **Estado: implementado y verificado. Base habitual actualizada de 26 a 27 migraciones con respaldo restaurado, ensayo de actualización y datos previos conservados. IA deshabilitada por defecto; activación explícita para uso local.**
 
+**Actualización posterior:** la [Iteración 34](Iteracion34_Revision_Humana_Asistencia.md) implementa la decisión humana definitiva y agrega una migración (28 en la base habitual). Los pendientes de revisión y conteos de esta guía describen el cierre histórico de la entrega 33.
+
 ## Alcance
 
 Primera entrega funcional de IA: explicación de un paso autorizado. EXPLAIN_STEP no adapta ni ejecuta tareas, no crea borradores, no acepta riesgo ni toma decisiones de aprobación. ADAPT_STEP, SUMMARIZE_INCIDENT, PROPOSE_PLAYBOOK, aceptación/rechazo humano definitivo y conversión a PRIVATE quedan para entregas posteriores. La operación manual conserva sus controles y disponibilidad.

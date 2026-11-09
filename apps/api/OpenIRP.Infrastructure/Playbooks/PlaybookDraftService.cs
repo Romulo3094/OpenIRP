@@ -1,13 +1,11 @@
 using System.Data;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using OpenIRP.Application.Identity;
 using OpenIRP.Application.Audit;
 using OpenIRP.Application.Playbooks;
 using OpenIRP.Domain.Entities;
-using OpenIRP.Domain.Playbooks;
 using OpenIRP.Infrastructure.Audit;
 using OpenIRP.Infrastructure.Persistence;
 
@@ -140,35 +138,7 @@ public sealed partial class PlaybookDraftService(OpenIrpDbContext db, AuditRecor
         finally { db.ChangeTracker.Clear(); }
     }
 
-    private static void Validate(PlaybookDraftContent content)
-    {
-        if (content is null || string.IsNullOrWhiteSpace(content.Title) || content.Title.Length > 200
-            || string.IsNullOrWhiteSpace(content.Objective) || content.Objective.Length > 4000
-            || string.IsNullOrWhiteSpace(content.Instructions) || content.Instructions.Length > 12000
-            || content.Steps is null || content.Dependencies is null || content.Requirements is null
-            || content.Steps.Count > 100 || content.Dependencies.Count > 500 || content.Requirements.Count > 300)
-            throw Error(400, "invalid_playbook_content");
-        foreach (var step in content.Steps)
-            if (step is null || step.Code is null || !Regex.IsMatch(step.Code, @"\A[A-Z][A-Z0-9_]{0,59}\z")
-                || step.Position is < 1 or > 10000 || string.IsNullOrWhiteSpace(step.Phase) || step.Phase.Length > 60
-                || string.IsNullOrWhiteSpace(step.Instructions) || step.Instructions.Length > 8000)
-                throw Error(400, "invalid_playbook_step");
-        var codes = content.Steps.Select(s => s.Code).ToHashSet(StringComparer.Ordinal);
-        if (codes.Count != content.Steps.Count || content.Steps.Select(s => s.Position).Distinct().Count() != content.Steps.Count)
-            throw Error(400, "duplicate_playbook_step");
-        foreach (var dep in content.Dependencies)
-            if (dep is null || dep.PredecessorCode is null || dep.SuccessorCode is null
-                || !codes.Contains(dep.PredecessorCode) || !codes.Contains(dep.SuccessorCode))
-                throw Error(400, "invalid_playbook_dependency");
-        var edges = content.Dependencies.Select(d => (d.PredecessorCode, d.SuccessorCode)).ToList();
-        if (edges.Distinct().Count() != edges.Count || !PlaybookDependencyGraph.IsAcyclic(codes, edges))
-            throw Error(400, "invalid_playbook_dependency_graph");
-        foreach (var req in content.Requirements)
-            if (req is null || !Enum.IsDefined(req.Level) || (req.StepCode is not null && !codes.Contains(req.StepCode)))
-                throw Error(400, "invalid_playbook_requirement");
-        if (content.Requirements.Select(r => (r.StepCode, r.CapabilityId)).Distinct().Count() != content.Requirements.Count)
-            throw Error(400, "duplicate_playbook_requirement");
-    }
+    private static void Validate(PlaybookDraftContent content) => PlaybookDraftValidator.Validate(content);
 
     private async Task References(PlaybookDraftContent content, Guid? previousCategory, CancellationToken ct)
     {
@@ -180,20 +150,7 @@ public sealed partial class PlaybookDraftService(OpenIrpDbContext db, AuditRecor
             throw Error(409, "inactive_or_unknown_playbook_capability");
     }
 
-    private void Populate(PlaybookVersion version, PlaybookDraftContent content)
-    {
-        version.Title = content.Title.Trim(); version.CategoryId = content.CategoryId;
-        version.Objective = content.Objective.Trim(); version.Instructions = content.Instructions.Trim();
-        var steps = content.Steps.Select(s => new PlaybookStep { VersionId = version.Id, Code = s.Code,
-            Position = s.Position, Phase = s.Phase.Trim(), Instructions = s.Instructions.Trim(),
-            IsRequired = s.IsRequired, RequiresApproval = s.RequiresApproval, RequiresEvidence = s.RequiresEvidence }).ToList();
-        db.PlaybookSteps.AddRange(steps);
-        var ids = steps.ToDictionary(s => s.Code, s => s.Id, StringComparer.Ordinal);
-        db.PlaybookStepDependencies.AddRange(content.Dependencies.Select(d => new PlaybookStepDependency
-            { VersionId = version.Id, PredecessorId = ids[d.PredecessorCode], SuccessorId = ids[d.SuccessorCode] }));
-        db.PlaybookCapabilityRequirements.AddRange(content.Requirements.Select(r => new PlaybookCapabilityRequirement
-            { VersionId = version.Id, CapabilityId = r.CapabilityId, StepId = r.StepCode is null ? null : ids[r.StepCode], Level = r.Level }));
-    }
+    private void Populate(PlaybookVersion version,PlaybookDraftContent content)=>PlaybookDraftWriter.Populate(db,version,content);
 
     private static PlaybookSummary Summary(Playbook e) => new(e.Id, e.OrganizationId,
         e.OrganizationId is null ? "PUBLIC" : "PRIVATE", e.CategoryId, e.Title, e.Revision, e.CreatedAt, e.CurrentPublishedVersionId, e.SourceVersionId, e.SourceRevision);

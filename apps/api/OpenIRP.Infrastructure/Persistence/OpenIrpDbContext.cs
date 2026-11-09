@@ -23,6 +23,11 @@ public sealed class OpenIrpDbContext : IdentityDbContext<ApplicationUser, Identi
     public DbSet<IncidentCategory> IncidentCategories => Set<IncidentCategory>();
     public DbSet<OrganizationCapability> OrganizationCapabilities => Set<OrganizationCapability>();
     public DbSet<Asset> Assets => Set<Asset>();
+    public DbSet<PlaybookProposalDecision> PlaybookProposalDecisions => Set<PlaybookProposalDecision>();
+    public DbSet<PlaybookProposalAssessment> PlaybookProposalAssessments => Set<PlaybookProposalAssessment>();
+    public DbSet<IncidentSummaryAssessment> IncidentSummaryAssessments => Set<IncidentSummaryAssessment>();
+    public DbSet<IncidentSummaryReview> IncidentSummaryReviews => Set<IncidentSummaryReview>();
+    public DbSet<AssistanceReview> AssistanceReviews => Set<AssistanceReview>();
     public DbSet<AssistanceAssessment> AssistanceAssessments => Set<AssistanceAssessment>();
     public DbSet<OperationalReview> OperationalReviews => Set<OperationalReview>();
     public DbSet<ClosureRiskReview> ClosureRiskReviews => Set<ClosureRiskReview>();
@@ -57,6 +62,14 @@ public sealed class OpenIrpDbContext : IdentityDbContext<ApplicationUser, Identi
     private void CheckAuditChanges()
     {
         ChangeTracker.DetectChanges();
+        if(ChangeTracker.Entries<PlaybookProposalDecision>().Any(e=>e.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("Playbook proposal decisions are append-only.");
+        if(ChangeTracker.Entries<PlaybookProposalAssessment>().Any(e=>e.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("Playbook proposal assessments are append-only.");
+        if (ChangeTracker.Entries<IncidentSummaryAssessment>().Any(e=>e.State is EntityState.Modified or EntityState.Deleted) || ChangeTracker.Entries<IncidentSummaryReview>().Any(e=>e.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("Incident summary history is append-only.");
+        if (ChangeTracker.Entries<AssistanceReview>().Any(e => e.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("AI reviews are append-only.");
         if(ChangeTracker.Entries<AssistanceAssessment>().Any(e=>e.State is EntityState.Modified or EntityState.Deleted))
             throw new InvalidOperationException("AI assessments are append-only.");
         if (ChangeTracker.Entries<OperationalReview>().Any(e => e.State is EntityState.Modified or EntityState.Deleted))
@@ -113,6 +126,9 @@ public sealed class OpenIrpDbContext : IdentityDbContext<ApplicationUser, Identi
         ClosureRiskMapping.Apply(builder);
         OperationalReviewMapping.Apply(builder);
         AssistanceMapping.Apply(builder);
+        IncidentSummaryMapping.Apply(builder);
+        PlaybookProposalMapping.Apply(builder);
+        AssistanceReviewMapping.Apply(builder);
         IncidentAssetMapping.Apply(builder);
         IncidentCapabilityMapping.Apply(builder);
         PlaybookMapping.Apply(builder);

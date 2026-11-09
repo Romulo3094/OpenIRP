@@ -24,8 +24,9 @@ try {
     & "$PostgresBin\initdb.exe" -D $clusterPath -U openirp_test_owner --pwfile=$pwFile --auth=scram-sha-256 --encoding=UTF8 --locale=C
     CheckExit 'initdb'
     Remove-Item -LiteralPath $pwFile
-    & "$PostgresBin\pg_ctl.exe" -D $clusterPath -l (Join-Path $runRoot 'postgres.log') -o "-h 127.0.0.1 -p $Port" -w start
-    CheckExit 'PostgreSQL start'
+    $pgStart=Start-Process -FilePath "$PostgresBin\pg_ctl.exe" -ArgumentList @('-D',$clusterPath,'-l',(Join-Path $runRoot 'postgres.log'),'-o',"`"-h 127.0.0.1 -p $Port`"",'-w','start') -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $runRoot 'pgctl-start.log') -RedirectStandardError (Join-Path $runRoot 'pgctl-start.err.log')
+    $pgStart.WaitForExit()
+    if($pgStart.ExitCode -ne 0){throw 'PostgreSQL start failed'}
     $started = $true
     $env:PGPASSWORD = $testPassword
     $env:OPENIRP_BOOTSTRAP_ENABLED = $null

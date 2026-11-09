@@ -7,7 +7,7 @@ using OpenIRP.Infrastructure.Assistance;
 using Xunit;
 namespace OpenIRP.IntegrationTests;
 
-public sealed class LocalAiTransportTests
+public sealed partial class LocalAiTransportTests
 {
     private sealed class Handler(Func<HttpRequestMessage,CancellationToken,Task<HttpResponseMessage>> handle):HttpMessageHandler
     {

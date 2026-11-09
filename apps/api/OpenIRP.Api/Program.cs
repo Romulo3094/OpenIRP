@@ -7,6 +7,7 @@ using OpenIRP.Infrastructure.Audit;
 using System.Security.Claims;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OpenIRP.Application.Identity;
@@ -89,7 +90,7 @@ if (args.Contains("--bootstrap-platform-admin"))
     catch (IdentityOperationException e) { Console.Error.WriteLine(e.Code); Environment.ExitCode = 1; }
     return;
 }
-if (app.Environment.IsDevelopment())
+if (!app.Environment.IsProduction())
 {
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
@@ -143,7 +144,13 @@ app.Use(async (context, next) =>
         if (!Guid.TryParse(context.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
             || !await db.Users.AnyAsync(u => u.Id == id && u.IsActive && u.SecurityStamp == stamp
                 && (u.LockoutEnd == null || u.LockoutEnd <= DateTimeOffset.UtcNow), context.RequestAborted))
-        { context.Response.StatusCode = 401; return; }
+        {
+            // Retire this rejected browser cookie so an explicit fresh login can recover.
+            // Authorization still fails closed; no endpoint runs for the invalid identity.
+            await context.SignOutAsync(IdentityConstants.ApplicationScheme);
+            context.Response.StatusCode = 401;
+            return;
+        }
     }
     try { await next(); }
     catch (IdentityOperationException e)

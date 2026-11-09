@@ -18,7 +18,10 @@ public sealed partial class IdentityAdministrationTests
 {
     private sealed class FakeAssistant(Func<AssistanceInput,Task<LocalAssistantReply>>? act=null):ILocalAssistant
     {
-        public int Calls;public AssistanceInput? Captured;
+        public int Calls;public int AdaptCalls;public AssistanceInput? Captured;
+        public Task<LocalAssistantReply> ProposeAsync(PlaybookProposalInput input,CancellationToken ct=default)=>throw new InvalidOperationException("Wrong assistance kind");
+        public Task<LocalAssistantReply> SummarizeAsync(IncidentSummaryInput input,CancellationToken ct=default)=>Task.FromResult(new LocalAssistantReply("qwen3:4b-instruct",new string('a',64),"VALID",null,null){Summary=new("Estado declarado para revision humana",[],["Evaluaciones desconocidas"])});
+        public Task<LocalAssistantReply> AdaptAsync(AssistanceInput input,CancellationToken ct=default){AdaptCalls++;return ExplainAsync(input,ct);}
         public Task<LocalAssistantReply> ExplainAsync(AssistanceInput input,CancellationToken ct=default){Calls++;Captured=input;return act is null?Task.FromResult(Healthy(input)):act(input);}
     }
     private static LocalAssistantReply Healthy(AssistanceInput input)=>new("qwen3:4b-instruct",new string('a',64),"VALID",null,new(input.StepCode,"Orientacion revisable para este paso",["Mantener aprobaciones y evidencia"],[]));
@@ -26,7 +29,7 @@ public sealed partial class IdentityAdministrationTests
     {
         var connection=await InScope((_,db)=>Task.FromResult(db.Database.GetConnectionString()));
         await using var runtime=app.WithWebHostBuilder(b=>{
-            b.ConfigureAppConfiguration((_,config)=>config.AddInMemoryCollection(new Dictionary<string,string?>{["ConnectionStrings:OpenIRP"]=runtimeConnection??connection,["LocalAI:Enabled"]="true",["LocalAI:TimeoutSeconds"]="90",["LocalAI:Model"]="qwen3:4b-instruct",["LocalAI:BaseUrl"]="http://127.0.0.1:11435"}));
+            b.ConfigureAppConfiguration((_,config)=>config.AddInMemoryCollection(new Dictionary<string,string?>{["ConnectionStrings:OpenIRP"]=runtimeConnection??connection,["LocalAI:Enabled"]="true",["LocalAI:TimeoutSeconds"]="45",["LocalAI:Model"]="qwen3:4b-instruct",["LocalAI:BaseUrl"]="http://127.0.0.1:11435"}));
             if(client is not null)b.ConfigureServices(s=>{s.RemoveAll<ILocalAssistant>();s.AddSingleton(client);});
         });
         await action(runtime);
@@ -128,7 +131,7 @@ public sealed partial class IdentityAdministrationTests
     {
         var f=await ExecutionSeed();var e=await BeginExecution(f);await WithAssistant(new FakeAssistant(),async runtime=>{await Explain(runtime,f,e);});
         await InScope(async(_,db)=>{var row=await db.AssistanceAssessments.SingleAsync();row.Model="changed";await Assert.ThrowsAsync<InvalidOperationException>(()=>db.SaveChangesAsync());return true;});
-        var sql=operation switch{"update"=>"UPDATE app.assistance_assessments SET model='changed'","delete"=>"DELETE FROM app.assistance_assessments",_=>"TRUNCATE app.assistance_assessments"};
+        var sql=operation switch{"update"=>"UPDATE app.assistance_assessments SET model='changed'","delete"=>"DELETE FROM app.assistance_assessments",_=>"TRUNCATE app.assistance_reviews,app.assistance_assessments"};
         Assert.Equal("42501",(await Assert.ThrowsAsync<PostgresException>(()=>InScope((_,db)=>db.Database.ExecuteSqlRawAsync(sql)))).SqlState);
     }
     [Fact,Trait("Feature","LocalAi")]
@@ -182,9 +185,18 @@ public sealed partial class IdentityAdministrationTests
             await using(var setting=new NpgsqlCommand("SELECT set_config('openirp.runtime_role',@role,false)",owner)){setting.Parameters.AddWithValue("role",role);await setting.ExecuteNonQueryAsync();}
             await using(var grants=new NpgsqlCommand(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"ci","grant-runtime.sql")),owner))await grants.ExecuteNonQueryAsync();
             builder.Username=role;builder.Password=password;
-            await WithAssistant(new FakeAssistant(),async runtime=>{var row=await Explain(runtime,f,e);Assert.Equal("VALID",row.Outcome);Assert.Equal(row.Id,Assert.Single((await AiHistory(runtime,f,e)).Items).Id);},builder.ConnectionString);
+            await WithAssistant(new FakeAssistant(),async runtime=>{var row=await Explain(runtime,f,e);Assert.Equal("VALID",row.Outcome);Assert.Equal(row.Id,Assert.Single((await AiHistory(runtime,f,e)).Items).Id);
+                var c=row.ReviewContext!;
+                var review=await Ai(runtime,s=>s.ReviewAssistanceAsync(f.Admin,f.Org,f.Incident.Id,e.Id,e.Tasks[0].Id,row.Id,new(AssistanceDecision.Accepted,c.IncidentRevision,c.ExecutionRevision,c.ContextToken,"Revision con cuenta limitada")));
+                Assert.Equal("ACCEPTED",review.Decision);Assert.Equal(review.Id,Assert.Single((await AiHistory(runtime,f,e)).Items).Review!.Id);
+                var adapted=await Adapt(runtime,f,e);Assert.Equal("VALID",adapted.Outcome);
+                var adaptationReview=await ReviewAi(runtime,f,e,adapted.Id,ReviewCommand(adapted));Assert.Equal("ACCEPTED",adaptationReview.Decision);
+                Assert.Equal(2,(await AiHistory(runtime,f,e)).Items.Count);
+            },builder.ConnectionString);
             await using var sql=new NpgsqlConnection(builder.ConnectionString);await sql.OpenAsync();await using var update=new NpgsqlCommand("UPDATE app.assistance_assessments SET model='tampered'",sql);
             Assert.Equal("42501",(await Assert.ThrowsAsync<PostgresException>(()=>update.ExecuteNonQueryAsync())).SqlState);
+            await using var changeReview=new NpgsqlCommand("UPDATE app.assistance_reviews SET decision='REJECTED'",sql);
+            Assert.Equal("42501",(await Assert.ThrowsAsync<PostgresException>(()=>changeReview.ExecuteNonQueryAsync())).SqlState);
         }finally{NpgsqlConnection.ClearAllPools();await using var cleanup=new NpgsqlCommand($"DROP OWNED BY {role}; DROP ROLE {role};",owner);await cleanup.ExecuteNonQueryAsync();}
     }
 

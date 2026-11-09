@@ -30,7 +30,10 @@ public sealed class PrivateEvidenceStore(IConfiguration configuration) : IPrivat
         {
             var owner = WindowsIdentity.GetCurrent().User!;
             var acl = new DirectorySecurity();
-            acl.SetOwner(owner); acl.SetAccessRuleProtection(true, false);
+            // Rewriting an unchanged owner requires WRITE_OWNER even when the current user owns the directory.
+            if (!owner.Equals(directory.GetAccessControl(AccessControlSections.Owner).GetOwner(typeof(SecurityIdentifier))))
+                acl.SetOwner(owner);
+            acl.SetAccessRuleProtection(true, false);
             acl.AddAccessRule(new FileSystemAccessRule(owner, FileSystemRights.FullControl, InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
             acl.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null), FileSystemRights.FullControl, InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
             directory.SetAccessControl(acl);

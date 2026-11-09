@@ -60,6 +60,22 @@ BEGIN
         EXECUTE format('REVOKE ALL ON TABLE app.dependency_exceptions FROM %I', runtime_name);
         EXECUTE format('GRANT SELECT, INSERT ON TABLE app.dependency_exceptions TO %I', runtime_name);
     END IF;
+    IF to_regclass('app.playbook_proposal_decisions') IS NOT NULL THEN
+        EXECUTE format('REVOKE ALL ON TABLE app.playbook_proposal_decisions FROM %I', runtime_name);
+        EXECUTE format('GRANT SELECT, INSERT ON TABLE app.playbook_proposal_decisions TO %I', runtime_name);
+    END IF;
+    IF to_regclass('app.playbook_proposal_assessments') IS NOT NULL THEN
+        EXECUTE format('REVOKE ALL ON TABLE app.playbook_proposal_assessments FROM %I', runtime_name);
+        EXECUTE format('GRANT SELECT, INSERT ON TABLE app.playbook_proposal_assessments TO %I', runtime_name);
+    END IF;
+    IF to_regclass('app.incident_summary_assessments') IS NOT NULL THEN
+        EXECUTE format('REVOKE ALL ON TABLE app.incident_summary_assessments,app.incident_summary_reviews FROM %I',runtime_name);
+        EXECUTE format('GRANT SELECT, INSERT ON TABLE app.incident_summary_assessments,app.incident_summary_reviews TO %I',runtime_name);
+    END IF;
+    IF to_regclass('app.assistance_reviews') IS NOT NULL THEN
+        EXECUTE format('REVOKE ALL ON TABLE app.assistance_reviews FROM %I',runtime_name);
+        EXECUTE format('GRANT SELECT, INSERT ON TABLE app.assistance_reviews TO %I',runtime_name);
+    END IF;
     IF to_regclass('app.assistance_assessments') IS NOT NULL THEN
         EXECUTE format('REVOKE ALL ON TABLE app.assistance_assessments FROM %I',runtime_name);
         EXECUTE format('GRANT SELECT, INSERT ON TABLE app.assistance_assessments TO %I',runtime_name);

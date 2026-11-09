@@ -256,7 +256,7 @@ Completar un paso RequiresEvidence exige seleccionar una evidencia activa de esa
 
 La [Iteración 17](OpenIRP_Documentacion/Iteracion17_Archivos_Privados_Evidencia.md) añade carga multipart PDF/PNG/JPEG/TXT hasta 10 MB, SHA-256, descarga autenticada, historial y recuperación administrativa. Los archivos se conservan en un directorio privado; retirar bloquea nuevas descargas y no purga los bytes.
 
-ci/Start-LocalApi.ps1 configura por defecto .openirp-data/evidence (ignorado por Git/grafos); admite -EvidenceRoot y la variable EvidenceFiles__RootPath. Usando otro arranque, configurar una raíz absoluta privada. La validación de formatos/hash no sustituye antivirus. RESTRICTED y purga siguen pendientes.
+ci/Start-LocalApi.ps1 configura por defecto .openirp-data/evidence (ignorado por Git/grafos); admite -EvidenceRoot y la variable EvidenceFiles__RootPath. Usando otro arranque, configurar una raíz absoluta privada. La validación de formatos/hash no sustituye antivirus. El acceso RESTRICTED requiere ORG_ADMIN local. Los archivos retirados se conservan sin purga automática.
 
 **639/639 de regresión completa en PostgreSQL 17 y 18.3; 36/36 finales de archivos por motor después del ajuste de commits inciertos.** Son conjuntos superpuestos, no se suman. Compilación limpia, EF sin diferencias; 18 migraciones locales tras respaldo/restauración verificados, datos conservados y sin archivos ficticios en la base habitual. HTTPS: 51 operaciones comprobadas, anónimos 401. Sin nuevo commit/push.
 

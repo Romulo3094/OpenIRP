@@ -22,6 +22,10 @@ public sealed record IncidentItem(Guid Id, Guid OrganizationId, Guid CategoryId,
     public bool IsContextAssessmentComplete => Scope is not null && OperationalImpact is not null;
     public bool IsImpactAssessmentComplete => ConfidentialityImpact is not null && IntegrityImpact is not null && AvailabilityImpact is not null;
 }
+public sealed record IncidentChangeContext(IncidentItem Incident, bool CanEdit, bool CanAssign);
+public sealed record IncidentAssigneeItem(Guid MembershipId, string Email, string Role);
+public sealed record IncidentAssigneePage(Guid OrganizationId, Guid IncidentId, long IncidentRevision,
+    IReadOnlyList<IncidentAssigneeItem> Items, int? NextSkip);
 public sealed record IncidentEventItem(Guid Id, Guid IncidentId, long Revision, Guid ActorUserId, Guid CorrelationId,
     string Action, string? Reason, Guid CategoryId, string Title, string? Description, string Status,
     Guid? AssignedMembershipId, DateTimeOffset OccurredAt, JsonElement Details,
@@ -35,6 +39,8 @@ public sealed record IncidentEventPage(IReadOnlyList<IncidentEventItem> Items, l
 
 public interface IIncidentService
 {
+    Task<IncidentChangeContext> ChangeContextAsync(Guid actor, Guid organization, Guid incident, CancellationToken ct = default);
+    Task<IncidentAssigneePage> AssigneesAsync(Guid actor, Guid organization, Guid incident, int skip = 0, int limit = 50, CancellationToken ct = default);
     Task<ClosureRiskReviewItem> ReviewClosureRiskAsync(Guid actor, Guid organization, Guid incident, ReviewClosureRisk request, CancellationToken ct = default);
     Task<IReadOnlyList<ClosureRiskReviewItem>> ClosureRiskHistoryAsync(Guid actor, Guid organization, Guid incident, long afterRevision = 0, int limit = 50, CancellationToken ct = default);
     Task<IncidentClosureReadiness> ClosureReadinessAsync(Guid actor, Guid organization, Guid incident, CancellationToken ct = default);

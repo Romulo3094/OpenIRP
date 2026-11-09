@@ -1,6 +1,23 @@
-param([switch]$Bootstrap, [string]$EvidenceRoot)
+param(
+    [switch]$Bootstrap,
+    [switch]$NoBrowser,
+    [ValidateSet('Development','Staging','Testing','Production')]
+    [string]$EnvironmentName = $(if ($env:DOTNET_ENVIRONMENT) { $env:DOTNET_ENVIRONMENT } elseif ($env:ASPNETCORE_ENVIRONMENT) { $env:ASPNETCORE_ENVIRONMENT } else { 'Development' }),
+    [string]$EvidenceRoot,
+    [ValidateScript({
+        $address = [Uri]$_
+        $address.IsAbsoluteUri -and $address.Scheme -eq 'https' -and
+        $address.Host -in @('localhost','127.0.0.1','[::1]','::1') -and
+        $address.UserInfo -eq '' -and $address.AbsolutePath -eq '/' -and
+        $address.Query -eq '' -and $address.Fragment -eq ''
+    })]
+    [string]$HttpsUrl = 'https://localhost:7743'
+)
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
+. (Join-Path $PSScriptRoot 'Open-LocalBrowser.ps1')
+$previousAspNetEnvironment = $env:ASPNETCORE_ENVIRONMENT
+$previousDotNetEnvironment = $env:DOTNET_ENVIRONMENT
 $config = docker inspect openirp-postgres | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or !$config[0].State.Running) { throw 'Start the local openirp-postgres container first.' }
 $binding = $config[0].NetworkSettings.Ports.'5432/tcp'
@@ -17,6 +34,8 @@ $previousPassword = $env:OPENIRP_BOOTSTRAP_PASSWORD
 $previousEvidenceRoot = $env:EvidenceFiles__RootPath
 $securePassword = $null
 try {
+    $env:ASPNETCORE_ENVIRONMENT = $EnvironmentName
+    $env:DOTNET_ENVIRONMENT = $EnvironmentName
     $connection = [System.Data.Common.DbConnectionStringBuilder]::new()
     $connection['Host'] = '127.0.0.1'
     $connection['Port'] = '5433'
@@ -35,10 +54,24 @@ try {
         $env:OPENIRP_BOOTSTRAP_ENABLED = 'true'
         dotnet run --project (Join-Path $repoRoot 'apps/api/OpenIRP.Api') --no-launch-profile -- --bootstrap-platform-admin
     } else {
-        dotnet run --project (Join-Path $repoRoot 'apps/api/OpenIRP.Api') --launch-profile https
+        $runArguments = @('run','--project',(Join-Path $repoRoot 'apps/api/OpenIRP.Api'),'--no-launch-profile','--','--urls',$HttpsUrl)
+        Write-Output 'OpenIRP API: iniciando'
+        $browserOpened = $false
+        & dotnet @runArguments | ForEach-Object {
+            $line = [string]$_
+            Write-Output $line
+            if (!$browserOpened -and $line.Contains('Now listening on: ' + $HttpsUrl.TrimEnd('/'))) {
+                $browserOpened = $true
+                if ($EnvironmentName -ne 'Production') {
+                    Open-LocalBrowser -Url ($HttpsUrl.TrimEnd('/') + '/swagger') -NoBrowser:$NoBrowser
+                }
+            }
+        }
     }
     if ($LASTEXITCODE -ne 0) { throw "Local API command failed (exit $LASTEXITCODE)." }
 } finally {
+    $env:ASPNETCORE_ENVIRONMENT = $previousAspNetEnvironment
+    $env:DOTNET_ENVIRONMENT = $previousDotNetEnvironment
     $env:EvidenceFiles__RootPath = $previousEvidenceRoot
     $env:ConnectionStrings__OpenIRP = $previousConnection
     $env:OPENIRP_BOOTSTRAP_ENABLED = $previousEnabled

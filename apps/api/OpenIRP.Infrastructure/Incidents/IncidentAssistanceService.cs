@@ -26,7 +26,7 @@ public sealed partial class IncidentService
         if(active){if(!scope.Active)throw Error(409,"ai_active_task_required");await RequireUsableExecution(run,ct);}
         return scope;
     }
-    private async Task<AssistanceContext> BuildAssistanceContext(Guid actor,Guid org,Guid inc,Guid run,Guid task,CancellationToken ct)
+    private async Task<AssistanceContext> BuildAssistanceContext(Guid actor,Guid org,Guid inc,Guid run,Guid task,CancellationToken ct,bool adapt=false)
     {
         var scope=await AuthorizeAssistance(actor,org,inc,run,task,true,ct);
         var step=await db.PlaybookSteps.AsNoTracking().SingleAsync(s=>s.Id==scope.Task.StepId&&s.VersionId==scope.Run.VersionId,ct);
@@ -50,23 +50,29 @@ public sealed partial class IncidentService
         var input=new AssistanceInput(OllamaLocalAssistant.SchemaVersion,category,i.Severity?.ToString(),i.MaximumSeverityReached?.ToString(),
             i.ConfidentialityImpact?.ToString(),i.IntegrityImpact?.ToString(),i.AvailabilityImpact?.ToString(),i.Scope?.ToString(),i.OperationalImpact?.ToString(),i.AssessedCriticality?.ToString(),
             step.Code,step.Phase,step.Instructions,scope.Task.Status,step.IsRequired,step.RequiresApproval,step.RequiresEvidence,capabilities,dependencies);
-        if(!OllamaLocalAssistant.FitsInputBudget(input))throw Error(409,"ai_context_too_large");
-        return new(task,i.Revision,scope.Run.Revision,await RiskContext(org,inc,ct),input);
+        if(!OllamaLocalAssistant.FitsInputBudget(input,adapt))throw Error(409,"ai_context_too_large");
+        return new(task,i.Revision,scope.Run.Revision,await RiskContext(org,inc,ct),input) {Kind=adapt?"ADAPT_STEP":"EXPLAIN_STEP"};
     }
     public Task<AssistanceContext> AssistanceContextAsync(Guid actor,Guid organization,Guid incident,Guid execution,Guid task,CancellationToken ct=default)=>
         ExecutionRead(actor,organization,incident,()=>BuildAssistanceContext(actor,organization,incident,execution,task,ct),ct);
-    private static AssistanceAssessmentItem AiView(AssistanceAssessment a,bool current)=>new(a.Id,a.TaskId,a.IncidentRevision,a.ExecutionRevision,a.ContextToken,a.InputHash,
+    public Task<AssistanceContext> AdaptationContextAsync(Guid actor,Guid organization,Guid incident,Guid execution,Guid task,CancellationToken ct=default)=>
+        ExecutionRead(actor,organization,incident,()=>BuildAssistanceContext(actor,organization,incident,execution,task,ct,true),ct);
+    private static AssistanceAssessmentItem AiView(AssistanceAssessment a,bool current,AssistanceReview? review=null)=>new(a.Id,a.TaskId,a.IncidentRevision,a.ExecutionRevision,a.ContextToken,a.InputHash,
         a.SchemaVersion,a.PromptVersion,a.Kind,a.Model,a.ModelDigest,a.DurationMs,a.Outcome,a.ErrorCode,
-        a.RecommendationJson is null?null:JsonSerializer.Deserialize<StepExplanation>(a.RecommendationJson,OllamaLocalAssistant.Json),a.ActorUserId,a.CorrelationId,a.OccurredAt,current);
-    public async Task<AssistanceAssessmentItem> ExplainStepAsync(Guid actor,Guid organization,Guid incident,Guid execution,Guid task,ExplainStep request,CancellationToken ct=default)
+        a.RecommendationJson is null?null:JsonSerializer.Deserialize<StepExplanation>(a.RecommendationJson,OllamaLocalAssistant.Json),a.ActorUserId,a.CorrelationId,a.OccurredAt,current) { Review=review is null?null:AiReviewView(review) };
+    public Task<AssistanceAssessmentItem> ExplainStepAsync(Guid actor,Guid organization,Guid incident,Guid execution,Guid task,ExplainStep request,CancellationToken ct=default)=>
+        GenerateAssistance(actor,organization,incident,execution,task,request,false,ct);
+    public Task<AssistanceAssessmentItem> AdaptStepAsync(Guid actor,Guid organization,Guid incident,Guid execution,Guid task,AdaptStep request,CancellationToken ct=default)=>
+        GenerateAssistance(actor,organization,incident,execution,task,new(request.ExpectedIncidentRevision,request.ExpectedExecutionRevision,request.ExpectedContext,request.Reason),true,ct);
+    private async Task<AssistanceAssessmentItem> GenerateAssistance(Guid actor,Guid organization,Guid incident,Guid execution,Guid task,ExplainStep request,bool adapt,CancellationToken ct)
     {
         var attempt=new OpenIRP.Infrastructure.Audit.AuditAttempt("ai.assistance.request",actor,organization,"execution_task",task);
         try {
             Reason(request.Reason);if(request.Reason.Contains('\0'))throw Error(400,"invalid_ai_reason");
-            var snapshot=await AssistanceContextAsync(actor,organization,incident,execution,task,ct);
+            var snapshot=adapt?await AdaptationContextAsync(actor,organization,incident,execution,task,ct):await AssistanceContextAsync(actor,organization,incident,execution,task,ct);
             if(snapshot.IncidentRevision!=request.ExpectedIncidentRevision||snapshot.ExecutionRevision!=request.ExpectedExecutionRevision||snapshot.ContextToken!=request.ExpectedContext)throw Error(409,"stale_ai_context");
             var clock=Stopwatch.StartNew();LocalAssistantReply reply;
-            try{reply=await assistant.ExplainAsync(snapshot.Input,ct);}
+            try{reply=adapt?await assistant.AdaptAsync(snapshot.Input,ct):await assistant.ExplainAsync(snapshot.Input,ct);}
             catch(OperationCanceledException)when(ct.IsCancellationRequested){throw;}
             catch{reply=new("unconfigured",null,"UNAVAILABLE","ai_unavailable",null);}
             clock.Stop();
@@ -92,13 +98,13 @@ public sealed partial class IncidentService
             var row=new AssistanceAssessment{OrganizationId=organization,IncidentId=incident,ExecutionId=execution,TaskId=task,VersionId=now.Run.VersionId,
                 IncidentRevision=snapshot.IncidentRevision,ExecutionRevision=snapshot.ExecutionRevision,ContextToken=snapshot.ContextToken,ContextJson=input,
                 InputHash=Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(input))),SchemaVersion=OllamaLocalAssistant.SchemaVersion,
-                PromptVersion=OllamaLocalAssistant.PromptVersion,ParametersJson="{\"temperature\":0,\"num_predict\":384,\"num_ctx\":4096,\"stream\":false,\"think\":false}",
+                Kind=snapshot.Kind,PromptVersion=adapt?OllamaLocalAssistant.AdaptPromptVersion:OllamaLocalAssistant.PromptVersion,ParametersJson="{\"temperature\":0,\"num_predict\":384,\"num_ctx\":4096,\"stream\":false,\"think\":false}",
                 Reason=request.Reason.Trim(),Model=reply.Model,ModelDigest=reply.ModelDigest,DurationMs=Math.Min(clock.ElapsedMilliseconds,600000),Outcome=reply.Outcome,
                 ErrorCode=reply.ErrorCode,RecommendationJson=normalized is null?null:JsonSerializer.Serialize(normalized,OllamaLocalAssistant.Json),
                 ActorUserId=actor,CorrelationId=context.CorrelationId,OccurredAt=EvidenceNow()};
             db.AssistanceAssessments.Add(row);
             db.AuditEvents.Add(audit.Success(new("ai.assistance.evaluated",actor,organization,"assistance_assessment",row.Id),JsonSerializer.Serialize(new{row.Kind,row.Outcome,row.ErrorCode,row.Model,row.ModelDigest,row.DurationMs},OllamaLocalAssistant.Json)));
-            await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);return AiView(row,current&&row.Outcome=="VALID");
+            await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);return AiView(row,current&&row.Outcome=="VALID") with { ReviewContext=AiReviewContext(row,now,token,current&&row.Outcome=="VALID",null) };
         }catch(Exception ex){await audit.RejectedAsync(attempt,ex);throw;}
         finally{db.ChangeTracker.Clear();}
     }
@@ -108,7 +114,13 @@ public sealed partial class IncidentService
             var scope=await AuthorizeAssistance(actor,organization,incident,execution,task,false,ct);var token=await RiskContext(organization,incident,ct);
             var rows=await db.AssistanceAssessments.AsNoTracking().Where(a=>a.OrganizationId==organization&&a.IncidentId==incident&&a.ExecutionId==execution&&a.TaskId==task)
                 .OrderBy(a=>a.OccurredAt).ThenBy(a=>a.Id).Skip(skip).Take(limit+1).ToListAsync(ct);
-            return new AssistanceAssessmentPage(rows.Take(limit).Select(a=>AiView(a,scope.Active&&a.Outcome=="VALID"&&a.ContextToken==token
-                &&a.IncidentRevision==scope.Parent.Revision&&a.ExecutionRevision==scope.Run.Revision&&a.PromptVersion==OllamaLocalAssistant.PromptVersion)).ToList(),rows.Count>limit?skip+limit:null);
+            var ids=rows.Take(limit).Select(a=>a.Id).ToArray();
+            var reviews=await db.AssistanceReviews.AsNoTracking().Where(r=>r.OrganizationId==organization&&r.IncidentId==incident&&r.ExecutionId==execution&&r.TaskId==task&&ids.Contains(r.AssessmentId)).ToDictionaryAsync(r=>r.AssessmentId,ct);
+            var usable=await AssistanceUsable(scope,ct);
+            return new AssistanceAssessmentPage(rows.Take(limit).Select(a=>
+            {
+                var current=AiCurrent(a,scope,token,usable);var review=reviews.GetValueOrDefault(a.Id);
+                return AiView(a,current,review) with { ReviewContext=AiReviewContext(a,scope,token,current,review) };
+            }).ToList(),rows.Count>limit?skip+limit:null);
         },ct);
 }
