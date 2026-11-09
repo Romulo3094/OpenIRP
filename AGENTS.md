@@ -33,3 +33,9 @@ for its visualization/community analysis, or when MCP results are insufficient.
 - Graph artifacts are local and ignored by Git. Build the initial graph with
   `graphify update .` if it is missing. Documentation/image semantic extraction
   is a separate operation through the Graphify skill.
+
+
+## Evidencias visuales
+
+- Tomar capturas solo cuando sean necesarias para verificar un resultado.
+- Guardarlas en `artifacts/<entrega>/evidencias/`, junto con el registro de verificación de esa entrega.

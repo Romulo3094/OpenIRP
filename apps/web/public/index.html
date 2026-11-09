@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Acceso a OpenIRP, plataforma de respuesta a incidentes.">
+  <title>Iniciar sesión · OpenIRP</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/home.css">
+  <link rel="stylesheet" href="/incidents.css">
+  <link rel="stylesheet" href="/playbooks.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <main id="access-shell" class="shell">
+    <aside class="brand-panel" aria-label="OpenIRP">
+      <a class="brand" href="/" aria-label="OpenIRP, inicio"><img src="/mark.svg" alt="" width="38" height="42"><span>Open<span class="brand-light">IRP</span></span></a>
+      <div class="brand-story">
+        <span class="eyebrow"><span class="small-line"></span> RESPUESTA A INCIDENTES</span>
+        <h1>Claridad para<br>responder.<br><span>Control para<br>avanzar.</span></h1>
+        <p>Un espacio de trabajo para organizar la respuesta de tu equipo, desde el primer reporte hasta el cierre.</p>
+        <div class="process" aria-label="Etapas de respuesta"><span>Identificar</span><span>Responder</span><span>Aprender</span></div>
+      </div>
+      <p class="brand-footer">Preparados para actuar. Juntos.</p>
+      <div class="orb orb-one" aria-hidden="true"></div><div class="orb orb-two" aria-hidden="true"></div>
+    </aside>
+    <section class="workspace" aria-label="Acceso a la plataforma">
+      <div class="workspace-top"><span class="product-label">PLATAFORMA DE RESPUESTA</span><span class="module-tag">Acceso</span></div>
+      <div class="access-card">
+        <div id="checking" role="status" class="checking"><span class="loader" aria-hidden="true"></span>Comprobando tu sesión…</div>
+        <section id="login-view" hidden aria-labelledby="login-title">
+          <span class="section-kicker">TU ESPACIO DE TRABAJO</span>
+          <h2 id="login-title" tabindex="-1">Bienvenido a OpenIRP</h2>
+          <p class="intro">Inicia sesión con la cuenta de tu organización.</p>
+          <div id="login-notice" class="notice" role="alert" hidden></div>
+          <form id="login-form" novalidate>
+            <div class="field"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="nombre@organizacion.cl" aria-describedby="email-error"><span id="email-error" class="field-error" hidden></span></div>
+            <div class="field"><label for="password">Contraseña</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128" aria-describedby="password-error"><button id="toggle-password" type="button" aria-controls="password" aria-pressed="false">Mostrar</button></div><span id="password-error" class="field-error" hidden></span></div>
+            <button id="submit" class="primary" type="submit" disabled><span>Iniciar sesión</span><span aria-hidden="true">→</span></button>
+            <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+          <div class="help-block"><span class="help-icon" aria-hidden="true">?</span><div><strong>¿Necesitas ayuda para entrar?</strong><p>Si no tienes una cuenta o no recuerdas tu contraseña, contacta al administrador de tu organización.</p></div></div>
+        </section>
+        <section id="session-view" hidden aria-labelledby="session-title">
+          <span class="section-kicker">ACCESO A LA PLATAFORMA</span><div class="success-mark" aria-hidden="true">✓</div>
+          <h2 id="session-title" tabindex="-1">Sesión iniciada</h2>
+          <p class="intro">Tu acceso a OpenIRP está activo.</p>
+          <div class="session-detail"><span class="detail-label">ORGANIZACIONES DISPONIBLES</span><p id="organization-summary"></p><ul id="organization-list"></ul></div>
+          <p class="scope-note">Este primer módulo permite verificar tu acceso y cerrar la sesión. Los módulos de trabajo se incorporarán en las siguientes entregas.</p>
+          <div id="session-notice" class="notice" role="alert" hidden></div>
+          <button id="logout" class="primary" type="button"><span>Cerrar sesión</span><span aria-hidden="true">↗</span></button>
+          <p id="session-status" class="form-status" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+      <footer class="workspace-footer"><span>OpenIRP</span><span>Respuesta coordinada, paso a paso.</span></footer>
+      <noscript><p class="notice">Activa JavaScript en tu navegador para iniciar sesión.</p></noscript>
+    </section>
+  </main>
+  <main id="home-view" class="home-shell" hidden aria-labelledby="home-title">
+    <aside class="home-sidebar" aria-label="Navegación principal">
+      <a class="brand" href="/" aria-label="OpenIRP, inicio"><img src="/mark.svg" alt="" width="34" height="38"><span>Open<span class="brand-light">IRP</span></span></a>
+      <p class="nav-caption">ESPACIO DE TRABAJO</p><nav aria-label="Módulos"><button id="nav-home" type="button" class="nav-item nav-current" aria-current="page"><span aria-hidden="true">▦</span> Inicio</button><button id="nav-incidents" type="button" class="nav-item"><span aria-hidden="true">▤</span> Incidentes</button><button id="nav-playbooks" type="button" class="nav-item"><span aria-hidden="true">▥</span> Playbooks</button><button id="nav-admin" type="button" class="nav-item" hidden><span aria-hidden="true">⚙</span> Administración</button></nav>
+      <p class="sidebar-note">Respuesta coordinada,<br>paso a paso.</p>
+    </aside>
+    <section class="home-main" aria-label="Resumen de la organización">
+      <header class="home-topbar"><div class="organization-field"><label for="organization-select">Organización activa</label><select id="organization-select" aria-describedby="organization-hint"></select></div><button id="home-logout" class="secondary" type="button">Cerrar sesión</button></header>
+      <div class="home-content">
+        <div id="home-notice" class="notice" role="alert" hidden></div>
+        <div id="home-overview">
+        <div class="home-heading"><div><span class="section-kicker">PANORAMA DE RESPUESTA</span><h1 id="home-title" tabindex="-1">Inicio</h1><p id="organization-hint">Selecciona una organización para consultar sus incidentes.</p></div><button id="home-refresh" class="secondary" type="button" disabled>Actualizar</button></div>
+        <p id="home-status" class="home-status" role="status" aria-live="polite"></p>
+        <section id="home-data" aria-label="Indicadores e incidentes" aria-busy="false">
+          <div class="metrics">
+            <article class="metric"><span>Incidentes en esta página</span><strong id="metric-count">—</strong><small>Registros consultados</small></article>
+            <article class="metric"><span>Sin cerrar</span><strong id="metric-open">—</strong><small>Excluye cerrados y descartados</small></article>
+            <article class="metric metric-urgent"><span>Severidad alta o crítica</span><strong id="metric-urgent">—</strong><small>Entre los incidentes sin cerrar</small></article>
+            <article class="metric"><span>Sin clasificación completa</span><strong id="metric-pending">—</strong><small>Severidad aún no disponible</small></article>
+          </div>
+          <div class="incident-panel"><div class="panel-heading"><div><h2>Panorama de incidentes</h2><p>Resumen de la página visible. Los indicadores no representan totales de la organización.</p></div><span id="page-label" class="page-tag">Sin selección</span></div>
+            <div id="home-empty" class="empty-state"><span class="empty-symbol" aria-hidden="true">▤</span><h3 id="empty-title">Elige tu organización</h3><p id="empty-description">Verás aquí los incidentes a los que tienes acceso.</p></div>
+            <div id="incident-table-wrap" class="table-scroll" tabindex="0" role="region" aria-label="Tabla de incidentes; desplázate horizontalmente si es necesario" hidden><table><caption class="sr-only">Incidentes de la organización seleccionada, ordenados por identificador según la API.</caption><thead><tr><th scope="col">Incidente</th><th scope="col">Estado</th><th scope="col">Severidad</th><th scope="col">Registrado</th></tr></thead><tbody id="incident-rows"></tbody></table></div>
+            <div class="panel-footer"><span id="page-range">Selecciona una organización</span><div class="pagination"><button id="previous-page" class="secondary" type="button" disabled>Anterior</button><button id="next-page" class="secondary" type="button" disabled>Siguiente</button></div></div>
+          </div>
+        </section>
+        <p class="home-footnote">Los indicadores corresponden a la página visible. Abre un incidente para consultar su detalle.</p>
+        </div>
+        <section id="playbook-workspace" class="incident-stack" aria-labelledby="playbook-title" hidden>
+<div class="home-heading"><div><span class="section-kicker">GUÍAS DE RESPUESTA</span><h1 id="playbook-title" tabindex="-1">Playbooks</h1><p>Consulta guías publicadas y administra los borradores de tu organización según tus permisos.</p></div>
+<button id="playbook-author" class="secondary" type="button" disabled>Administrar playbooks privados</button></div>
+<article id="playbook-published" class="incident-card"><div class="field"><label for="playbook-source">Catálogo</label><select id="playbook-source"><option value="private">Organización activa</option><option value="public">Públicos publicados</option></select></div>
+<p class="incident-context">Consulta de lectura. Las versiones retiradas dejan de estar disponibles en este catálogo. Actualiza antes de usar una guía. No se inicia ninguna ejecución desde esta vista.</p>
+<button id="playbook-refresh" class="secondary" type="button">Actualizar catálogo</button><button id="playbook-back" class="secondary" type="button" hidden>Volver al catálogo</button>
+<p id="playbook-status" role="status" aria-live="polite"></p><ul id="playbook-rows" class="asset-rows"></ul><p id="playbook-page"></p>
+<div class="incident-actions"><button id="playbook-prev" class="secondary" type="button" disabled>Página anterior</button><button id="playbook-next" class="secondary" type="button" disabled>Página siguiente</button></div>
+<section id="playbook-detail" class="incident-preserve" aria-label="Versión publicada" hidden></section>
+<button id="playbook-clone" class="secondary" type="button" hidden>Clonar como borrador privado</button></article>
+<section id="draft-workspace" class="incident-card" aria-labelledby="draft-title" hidden>
+  <div class="home-heading">
+    <h2 id="draft-title" tabindex="-1">Playbooks privados</h2>
+    <button id="draft-exit" class="secondary" type="button">Volver a publicados</button>
+  </div>
+  <p class="incident-context">Autoría para administradores de la organización activa. Guardar conserva el playbook como borrador.</p>
+  <p id="draft-status" role="status" aria-live="polite"></p>
+  <button id="draft-refresh" class="secondary" type="button">Actualizar playbooks privados</button>
+  <button id="draft-new" class="primary" type="button" hidden>Nuevo borrador</button>
+  <div id="draft-list" hidden>
+    <ul id="draft-rows" class="asset-rows"></ul>
+    <div class="incident-actions">
+      <button id="draft-prev" class="secondary" type="button">Página anterior</button>
+      <button id="draft-next" class="secondary" type="button">Página siguiente</button>
+    </div>
+  </div>
+  <section id="draft-editor" aria-labelledby="draft-editor-title" hidden>
+    <h3 id="draft-editor-title">Versión del playbook</h3>
+    <p id="draft-revision"></p>
+    <form id="draft-form" novalidate hidden>
+      <fieldset name="editor" class="draft-fields">
+        <label class="field">Título del playbook<input name="title" maxlength="200" required></label>
+        <label class="field">Categoría<select name="categoryId" required></select></label>
+        <label class="field">Objetivo<textarea name="objective" maxlength="4000" rows="3" required></textarea></label>
+        <label class="field">Instrucciones generales<textarea name="instructions" maxlength="12000" rows="4" required></textarea></label>
+        <h4>Pasos</h4>
+        <p>Usa códigos en mayúsculas, por ejemplo VERIFICAR_ALERTA. Cada paso tiene una posición única.</p>
+        <div id="draft-steps"></div>
+        <button id="draft-add-steps" class="secondary" type="button">Añadir paso</button>
+        <h4>Dependencias</h4>
+        <p>Indica qué paso debe terminar antes de que comience el siguiente.</p>
+        <div id="draft-dependencies"></div>
+        <button id="draft-add-dependencies" class="secondary" type="button">Añadir dependencia</button>
+        <h4>Requisitos de capacidad</h4>
+        <p>Deja vacío el código de paso si el requisito aplica al playbook completo.</p>
+        <div id="draft-requirements"></div>
+        <button id="draft-add-requirements" class="secondary" type="button">Añadir requisito</button>
+        <label id="draft-reason-field" class="field" hidden>Motivo del cambio<textarea name="reason" maxlength="2000" rows="3"></textarea></label>
+        <p id="draft-form-status" role="status" aria-live="polite"></p>
+        <div class="incident-actions"><button id="draft-save" class="primary" type="submit">Guardar borrador</button></div>
+      </fieldset>
+    </form>
+    <section id="draft-review" aria-label="Revisión de la versión guardada" hidden>
+      <button id="draft-versions-load" class="secondary" type="button">Consultar versiones</button>
+      <ol id="draft-versions-list"></ol>
+      <p id="draft-versions-status" role="status"></p>
+      <p id="draft-clone-destination" class="incident-context" hidden></p>
+      <div id="draft-review-preview" class="incident-preserve"></div>
+      <div class="incident-actions">
+        <button id="draft-review-edit" class="secondary" type="button" hidden>Editar borrador</button>
+        <button id="draft-review-history-load" class="secondary" type="button">Consultar historial de revisión</button>
+      </div>
+      <button id="draft-origin-load" class="secondary" type="button" hidden>Consultar procedencia</button>
+      <dl id="draft-origin-details" class="incident-preserve"></dl>
+      <p id="draft-origin-status" role="status"></p>
+      <ol id="draft-review-history"></ol>
+      <p id="draft-review-history-status" role="status"></p>
+      <form id="draft-review-form" novalidate hidden>
+        <fieldset name="reviewFields" class="draft-fields">
+          <legend id="draft-review-action">Revisión</legend>
+          <label id="draft-version-action-field" class="field" hidden>Acción sobre la versión
+            <select name="versionAction"></select>
+          </label>
+          <p id="draft-withdraw-effect" class="incident-context" hidden></p>
+          <label id="draft-review-decision-field" class="field" hidden>Decisión
+            <select name="decision">
+              <option value="">Selecciona una decisión</option>
+              <option value="publish">Aprobar y publicar</option>
+              <option value="reject">Devolver a borrador</option>
+            </select>
+          </label>
+          <label id="draft-review-relationship" class="field" hidden>¿Quién solicitó la revisión?
+            <select name="relationship">
+              <option value="">Selecciona una opción</option>
+              <option value="other">Otra persona</option>
+              <option value="self">Yo solicité esta revisión</option>
+            </select>
+          </label>
+          <label id="draft-review-justification" class="field" hidden>Justificación de autoaprobación
+            <textarea name="justification" maxlength="2000" rows="3"></textarea>
+          </label>
+          <label class="field"><span id="draft-review-reason-label">Motivo de revisión</span>
+            <textarea name="reason" maxlength="2000" rows="3" required></textarea>
+          </label>
+          <button id="draft-review-submit" class="primary" type="submit">Enviar a revisión</button>
+        </fieldset>
+      </form>
+      <p id="draft-review-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="incident-actions">
+      <button id="draft-review-open" class="secondary" type="button" hidden>Revisar versión guardada</button>
+      <button id="draft-discard" class="secondary" type="button">Cerrar versión y descartar cambios</button>
+      <button id="draft-reload" class="secondary" type="button" hidden>Descartar cambios y recargar versión</button>
+    </div>
+  </section>
+</section>
+
+</section>
+<section id="admin-workspace" class="incident-stack" aria-labelledby="admin-title" hidden>
+  <header class="home-heading">
+    <div>
+      <p class="section-kicker">IDENTIDAD Y ACCESO</p>
+      <h1 id="admin-title" tabindex="-1">Administración</h1>
+      <p>Gestiona el alta de organizaciones y los accesos que puedes administrar.</p>
+    </div>
+  </header>
+  <p id="admin-message" class="incident-context" role="status" hidden></p>
+  <article id="admin-create" class="incident-card" hidden>
+    <h2>Crear organización</h2>
+    <p>El alta crea también la cuenta de su primer administrador. Verifica el correo de esa persona antes de continuar.</p>
+    <form id="admin-create-form">
+      <fieldset id="admin-create-fields" class="incident-stack">
+        <label class="field">Nombre de la organización<input name="name" maxlength="200" required></label>
+        <label class="field">Identificador corto<input name="slug" maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" required aria-describedby="admin-slug-help"></label>
+        <p id="admin-slug-help" class="incident-help">Usa minúsculas, números y guiones. Ejemplo: equipo-respuesta.</p>
+        <label class="field">Código de país<input name="country" maxlength="2" minlength="2" required placeholder="CL"></label>
+        <label class="field">Correo del primer administrador<input name="email" type="email" maxlength="254" autocomplete="off" required></label>
+        <label class="field">Contraseña inicial<input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+        <button type="submit" class="primary">Crear organización y administrador</button>
+      </fieldset>
+    </form>
+  </article>
+  <article id="admin-members" class="incident-card" hidden>
+    <div class="incident-actions">
+      <h2 id="admin-members-title">Membresías</h2>
+      <button id="admin-refresh" type="button" class="secondary">Actualizar membresías</button>
+    </div>
+    <p id="admin-member-status" role="status"></p>
+    <ul id="admin-rows" class="incident-timeline"></ul>
+    <form id="admin-add-form" hidden>
+      <fieldset id="admin-add-fields" class="incident-stack">
+        <legend>Incorporar una cuenta existente</legend>
+        <label class="field">ID de la cuenta<input name="userId" maxlength="36" autocomplete="off" required></label>
+        <label class="field">Rol de la nueva membresía<select name="role" required></select></label>
+        <button type="submit" class="primary">Incorporar miembro</button>
+      </fieldset>
+    </form>
+    <form id="admin-edit-form" hidden>
+      <fieldset id="admin-edit-fields" class="incident-stack">
+        <legend id="admin-edit-title">Editar membresía</legend>
+        <p id="admin-edit-message" class="incident-context" role="status" hidden></p>
+        <p id="admin-self-note" class="incident-context" hidden>Estás editando tu propio acceso. El cambio puede quitarte acceso a esta organización o a su administración.</p>
+        <label class="field">Rol de la membresía<select name="role" required></select></label>
+        <label class="field">Estado de la membresía<select name="status" required></select></label>
+        <div class="incident-actions">
+          <button type="submit" class="primary">Guardar membresía</button>
+          <button id="admin-cancel" type="button" class="secondary">Cancelar edición</button>
+        </div>
+      </fieldset>
+    </form>
+  </article>
+  <p id="admin-choose" class="incident-context" hidden>Selecciona una organización que administras para gestionar sus membresías.</p>
+</section>
+<section id="incident-workspace" hidden aria-labelledby="incident-title" aria-busy="false">
+          <div class="home-heading"><div><span class="section-kicker">REGISTRO Y SEGUIMIENTO</span><h1 id="incident-title" tabindex="-1">Incidentes</h1><p id="incident-subtitle"></p></div><div class="incident-actions"><button id="incident-back" class="secondary" type="button" hidden>Volver al listado</button><button id="incident-refresh" class="secondary" type="button">Actualizar</button><button id="incident-new" class="primary" type="button">Registrar incidente</button></div></div>
+          <p id="incident-feedback" class="incident-feedback" role="status"></p>
+          <p id="incident-result" class="success-notice" role="status" hidden></p>
+          <section id="incident-list" class="incident-stack" aria-label="Listado de incidentes" hidden><div class="incident-panel"><div class="panel-heading"><h2>Incidentes de la organización</h2></div><div id="incident-list-table" class="table-scroll incident-table" tabindex="0" role="region" aria-label="Listado de incidentes con desplazamiento"><table><caption class="sr-only">Incidentes ordenados por identificador.</caption><thead><tr><th scope="col">Incidente</th><th scope="col">Estado</th><th scope="col">Severidad</th><th scope="col">Registrado</th></tr></thead><tbody id="incident-list-rows"></tbody></table></div><div class="panel-footer"><span id="incident-list-status" role="status"></span><div class="pagination"><button id="incident-previous" class="secondary" type="button">Anterior</button><button id="incident-next" class="secondary" type="button">Siguiente</button></div></div></div></section>
+          <section id="incident-editor" class="incident-stack incident-editor" aria-label="Registro de incidente" hidden><div class="incident-card"><p class="incident-help">El registro está disponible para analistas y administradores de la organización.</p><div id="incident-form-notice" class="notice" role="alert" hidden></div><form id="incident-form" novalidate>
+            <div class="field"><label for="inc-title">Título del incidente</label><input id="inc-title" name="title" maxlength="200" required autocomplete="off" aria-describedby="inc-title-error" placeholder="Ej. Correos sospechosos recibidos por el equipo"><span id="inc-title-error" class="field-error" hidden></span></div>
+            <div class="field"><label for="inc-category">Categoría</label><select id="inc-category" name="categoryId" required aria-describedby="inc-category-error category-status"><option value="">Selecciona una categoría</option></select><span id="inc-category-error" class="field-error" hidden></span><span id="category-status" class="field-hint" role="status"></span><button id="category-more" class="secondary" type="button" hidden>Cargar más categorías</button></div>
+            <div class="field"><label for="inc-description">Descripción <span class="field-hint">Opcional. Describe lo que ocurrió sin incluir contraseñas ni secretos.</span></label><textarea id="inc-description" name="description" maxlength="4000" rows="6" aria-describedby="inc-description-error description-count"></textarea><span id="inc-description-error" class="field-error" hidden></span><span id="description-count" class="field-hint counter">0/4000</span></div>
+            <p class="incident-context">La severidad quedará pendiente hasta completar la evaluación del incidente.</p><button id="incident-save" class="primary" type="submit">Registrar incidente</button><p id="incident-save-status" class="form-status" role="status"></p>
+          </form></div></section>
+
+          <section id="incident-change" class="incident-stack incident-editor" aria-label="Modificación del incidente" hidden><div class="incident-card">
+            <p id="change-revision" class="incident-context"></p><p class="incident-help">Guardar puede dejar sin vigencia revisiones de cierre. El motivo quedará en el historial.</p>
+            <p id="change-notice" class="notice" role="alert" hidden></p>
+            <form id="incident-change-form" novalidate>
+              <fieldset id="change-details" class="change-fields"><legend>Información del incidente</legend>
+                <div class="field"><label for="change-title">Título</label><input id="change-title" maxlength="200" required aria-describedby="change-title-error"><span id="change-title-error" class="field-error" hidden></span></div>
+                <div class="field"><label for="change-category">Categoría del incidente</label><select id="change-category" aria-describedby="change-category-error"><option value="">Selecciona una categoría</option></select><span id="change-category-error" class="field-error" hidden></span><button id="change-categories-more" class="secondary" type="button" hidden>Cargar más categorías</button><span id="change-catalog-status" class="field-hint" role="status"></span></div>
+                <div class="field"><label for="change-description">Descripción del incidente</label><textarea id="change-description" maxlength="4000" rows="6" aria-describedby="change-description-error"></textarea><span id="change-description-error" class="field-error" hidden></span></div>
+              </fieldset>
+              <fieldset id="change-assignment" class="change-fields"><legend>Responsable del incidente</legend>
+                <div class="field"><label for="change-assignee">Responsable</label><select id="change-assignee" aria-describedby="change-assignee-error assignee-status"><option value="__choose__">Selecciona una opción</option></select><span id="change-assignee-error" class="field-error" hidden></span><span id="assignee-status" class="field-hint" role="status"></span></div>
+                <div class="incident-actions"><button id="assignee-refresh" class="secondary" type="button">Actualizar responsables</button><button id="assignee-more" class="secondary" type="button" hidden>Cargar más responsables</button></div>
+              </fieldset>
+              <div class="field"><label for="change-reason">Motivo del cambio</label><textarea id="change-reason" maxlength="2000" rows="3" required aria-describedby="change-reason-error" placeholder="Explica por qué es necesario este cambio."></textarea><span id="change-reason-error" class="field-error" hidden></span></div>
+              <button id="change-save" class="primary" type="submit">Guardar cambios</button><p id="change-status" class="form-status" role="status"></p>
+            </form>
+            <section id="change-conflict" aria-label="Revisar cambios antes de continuar" hidden><h3>Revisa antes de continuar</h3><p class="incident-help">Tus campos se conservan. Puedes copiar lo que necesites antes de empezar de nuevo. No se combinarán ni enviarán cambios automáticamente.</p><button id="change-check" class="secondary" type="button">Consultar versión actual</button><div id="change-latest" class="change-latest" hidden><h4 id="latest-heading"></h4><p id="latest-title"></p><p id="latest-description" class="incident-preserve"></p><p id="latest-assigned"></p><p id="latest-category"></p></div><button id="change-reload" class="secondary" type="button">Descartar mis cambios y cargar la versión actual</button></section>
+          </div></section>
+<section id="incident-closure" class="incident-stack incident-editor" aria-label="Decisión de cierre" hidden><article class="incident-card"><h2>Cierre del incidente</h2><p id="closure-summary" role="status"></p><p id="closure-risk-status" class="incident-context" role="status"></p><p id="closure-review" class="incident-preserve"></p><h3>Resolución vigente</h3><p id="closure-resolution" class="incident-preserve"></p><p id="closure-context-summary" class="incident-context"></p><p class="incident-help">El cierre directo requiere al responsable activo y aceptación de riesgo vigente. El máximo histórico alto o crítico exige solicitud y aprobación administrativa. Rechazar una solicitud conserva el incidente resuelto. Los conteos no certifican suficiencia técnica ni integridad física de archivos; revisa el contexto antes de decidir.</p><ul id="closure-blockers"></ul><div class="incident-actions"><button id="closure-refresh" class="secondary" type="button">Actualizar cierre y contexto</button><button id="closure-workflow" class="secondary" type="button">Consultar preparación de cierre</button><button id="closure-risk" class="secondary" type="button">Consultar riesgo residual</button><button id="closure-direct" class="primary" type="button">Preparar cierre directo</button><button id="closure-request" class="primary" type="button">Preparar solicitud de cierre</button><button id="closure-decide" class="primary" type="button">Revisar solicitud · ORG_ADMIN</button></div><form id="closure-form" novalidate hidden><h3 id="closure-editor-title"></h3><p id="closure-base" class="incident-context"></p><p id="closure-issue" class="notice" role="alert" hidden></p><p id="closure-validation" class="field-error" role="alert"></p><div id="closure-decision-field" class="field" hidden><label for="closure-decision">Decisión administrativa</label><select id="closure-decision" aria-describedby="closure-validation closure-effect"></select></div><p id="closure-effect" class="field-hint"></p><div id="closure-self-fields" hidden><div class="field"><label for="closure-self"><input id="closure-self" type="checkbox" aria-describedby="closure-validation">Declaro la excepción de aprobar mi propia solicitud</label></div><div class="field"><label for="closure-justification">Justificación separada de autoaprobación</label><textarea id="closure-justification" rows="3" maxlength="2000" aria-describedby="closure-validation"></textarea></div></div><div class="field"><label for="closure-reason">Motivo de la operación de cierre</label><textarea id="closure-reason" rows="3" maxlength="2000" required aria-describedby="closure-validation"></textarea></div><button id="closure-save" class="primary" type="submit">Confirmar</button></form><section id="closure-conflict" hidden><h3>Revisa antes de continuar</h3><p class="incident-help">Puedes copiar tu motivo antes de descartar. La comparación no adopta revisiones, solicitudes o contextos ni envía decisiones.</p><button id="closure-compare" class="secondary" type="button">Consultar cierre actual</button><p id="closure-comparison" class="incident-preserve" role="status"></p><button id="closure-reload" class="secondary" type="button">Descartar formulario y actualizar cierre</button></section></article></section>
+<section id="incident-risk" class="incident-stack incident-editor" aria-label="Evaluación de riesgo residual" hidden><article class="incident-card"><h2>Decisión de riesgo para el cierre</h2><p id="risk-summary" role="status"></p><p id="risk-current" class="incident-context" role="status"></p><p class="incident-help">Todos los cierres requieren una aceptación vigente por ORG_ADMIN. Registrar una evaluación no cierra el incidente ni sustituye la aprobación adicional por máximo histórico alto o crítico. Los cambios de contexto o de autorización pueden invalidar una evaluación previa.</p><h3>Resolución y contexto consultados</h3><p id="risk-resolution" class="incident-preserve"></p><dl id="risk-inputs" class="incident-facts"></dl><p id="risk-context-summary" class="incident-context"></p><p class="incident-help">Revisa también la preparación de cierre y la documentación operativa antes de decidir. Los conteos no certifican suficiencia técnica ni integridad física de archivos. La evaluación permanece vinculada al contexto consultado.</p><div class="incident-actions"><button id="risk-closure" class="secondary" type="button">Revisar decisión de cierre</button><button id="risk-refresh" class="secondary" type="button">Actualizar riesgo y contexto</button><button id="risk-workflow" class="secondary" type="button">Revisar preparación de cierre</button><button id="risk-edit" class="secondary" type="button">Evaluar riesgo residual · ORG_ADMIN</button></div><form id="risk-form" novalidate hidden><h3 id="risk-editor-title">Registrar evaluación administrativa</h3><p id="risk-base" class="incident-context"></p><p id="risk-issue" class="notice" role="alert" hidden></p><p id="risk-validation" class="field-error" role="alert"></p><div class="field"><label for="risk-decision">Decisión sobre el riesgo residual</label><select id="risk-decision" aria-describedby="risk-validation"><option value="">Selecciona una decisión</option><option value="accept">Aceptar el riesgo residual</option><option value="reject">Rechazar el riesgo residual</option></select></div><div class="field"><label for="risk-assessment">Evaluación del riesgo residual</label><textarea id="risk-assessment" maxlength="4000" rows="5" required aria-describedby="risk-validation"></textarea></div><div class="field"><label for="risk-reason">Motivo de la decisión</label><textarea id="risk-reason" maxlength="2000" rows="3" required aria-describedby="risk-validation"></textarea></div><div class="field"><label for="risk-self">¿Eres la persona responsable asignada al incidente?</label><select id="risk-self" aria-describedby="risk-validation"><option value="">Declara tu relación con el incidente</option><option value="no">No, soy un administrador distinto del responsable</option><option value="yes">Sí, evalúo mi propio incidente</option></select></div><div id="risk-justification-field" class="field" hidden><label for="risk-justification">Justificación de la evaluación del propio incidente</label><textarea id="risk-justification" maxlength="2000" rows="3" aria-describedby="risk-validation"></textarea></div><button id="risk-save" class="primary" type="submit">Confirmar evaluación de riesgo</button></form><section id="risk-conflict" hidden><h3>Revisa antes de continuar</h3><p class="incident-help">Puedes copiar tus campos antes de descartar. Comparar no cambia la revisión ni el contexto del formulario y no envía una decisión.</p><button id="risk-compare" class="secondary" type="button">Consultar contexto actual</button><p id="risk-comparison" class="incident-preserve" role="status"></p><button id="risk-reload" class="secondary" type="button">Descartar formulario y actualizar riesgo</button></section><h3>Historial de evaluaciones de riesgo</h3><p id="risk-history-status" role="status"></p><ol id="risk-history" class="incident-timeline"></ol><button id="risk-more" class="secondary" type="button" hidden>Cargar más evaluaciones / reintentar</button></article></section>
+<section id="incident-workflow" class="incident-stack incident-editor" aria-label="Ciclo de vida y preparación de cierre" hidden><article class="incident-card"><h2>Estado y requisitos de cierre</h2><p id="workflow-summary" role="status"></p><p class="incident-context">Resolver registra el resultado del trabajo; el cierre exige revisión humana y aceptación vigente del riesgo residual por ORG_ADMIN. Un máximo histórico alto o crítico exige además aprobación administrativa.</p><h3>Resolución vigente</h3><p id="workflow-resolution-current" class="incident-preserve"></p><dl id="workflow-facts" class="incident-facts"></dl><h3>Requisitos pendientes</h3><p id="workflow-readiness-note" role="status"></p><ul id="workflow-blockers"></ul><h3>Resumen informativo</h3><div id="workflow-counts"></div><p class="incident-help">Los conteos y aprobaciones históricas no certifican suficiencia técnica. Los archivos no se han verificado físicamente mediante esta consulta. La continuidad registrada no elimina los demás requisitos.</p><div class="incident-actions"><button id="workflow-closure" class="secondary" type="button">Revisar decisión de cierre</button><button id="workflow-risk" class="secondary" type="button">Revisar riesgo residual</button><button id="workflow-refresh" class="secondary" type="button">Actualizar estado y requisitos</button><button id="workflow-edit" class="secondary" type="button">Cambiar estado</button></div><form id="workflow-form" novalidate hidden><h3 id="workflow-editor-title">Confirmar transición</h3><p id="workflow-base" class="incident-context"></p><p id="workflow-issue" class="notice" role="alert" hidden></p><p id="workflow-validation" class="field-error" role="alert"></p><div class="field"><label for="workflow-target">Estado de destino</label><select id="workflow-target" aria-describedby="workflow-effect workflow-validation"></select><p id="workflow-effect" class="field-hint"></p></div><div id="workflow-resolution-field" class="field" hidden><label for="workflow-resolution">Descripción de la resolución</label><textarea id="workflow-resolution" rows="5" maxlength="4000" aria-describedby="workflow-validation"></textarea></div><div class="field"><label for="workflow-reason">Motivo del cambio de estado</label><textarea id="workflow-reason" rows="3" maxlength="2000" required aria-describedby="workflow-validation"></textarea></div><button id="workflow-save" class="primary" type="submit">Confirmar cambio de estado</button></form><section id="workflow-conflict" hidden><h3>Revisa antes de continuar</h3><p class="incident-help">Puedes copiar tus campos antes de descartar. La comparación no adopta revisiones ni envía cambios.</p><button id="workflow-compare" class="secondary" type="button">Consultar estado actual</button><p id="workflow-comparison" class="incident-preserve" role="status"></p><button id="workflow-reload" class="secondary" type="button">Descartar formulario y actualizar estado</button></section></article></section>
+<section id="incident-severity" class="incident-stack incident-editor" aria-label="Severidad del incidente" hidden><article class="incident-card"><h2>Severidad y máximo histórico</h2><p id="severity-summary" role="status"></p><p class="incident-context">La regla del servidor calcula la severidad con CIA, criticidad, alcance e impacto operativo. Con datos incompletos conserva la clasificación pendiente. En incidentes con regla activa, revisar esas entradas o cambiar activos actualiza el cálculo; el máximo histórico nunca se reduce. La clasificación no sustituye revisión humana ni autoriza el cierre.</p><dl class="incident-facts"><div><dt>Severidad actual</dt><dd id="severity-current"></dd></div><div><dt>Estado de clasificación</dt><dd id="severity-status"></dd></div><div><dt>Máximo histórico</dt><dd id="severity-maximum"></dd></div><div><dt>Regla registrada</dt><dd id="severity-rule"></dd></div><div><dt>Último cálculo</dt><dd id="severity-revision"></dd></div></dl><p id="severity-pending" class="incident-help" role="status"></p><h3>Entradas actuales de clasificación</h3><dl id="severity-inputs" class="incident-facts"></dl><div class="incident-actions"><button id="severity-refresh" class="secondary" type="button">Actualizar severidad</button><button id="severity-cia" class="secondary" type="button">Revisar CIA</button><button id="severity-context" class="secondary" type="button">Revisar contexto</button><button id="severity-criticality" class="secondary" type="button">Revisar criticidad</button><button id="severity-edit" class="secondary" type="button">Reevaluar severidad</button></div><form id="severity-form" novalidate hidden><h3 id="severity-editor-title">Confirmar cálculo de severidad</h3><p id="severity-base" class="incident-context"></p><p id="severity-issue" class="notice" role="alert" hidden></p><p id="severity-validation" class="field-error" role="alert"></p><div class="field"><label for="severity-reason">Motivo de la reevaluación de severidad</label><textarea id="severity-reason" maxlength="2000" rows="4" required aria-describedby="severity-validation"></textarea></div><button id="severity-save" class="primary" type="submit">Confirmar cálculo de severidad</button></form><section id="severity-conflict" hidden><h3>Revisa antes de continuar</h3><p class="incident-help">Puedes copiar tu motivo antes de descartar. La comparación no adopta revisiones ni envía cambios.</p><button id="severity-compare" class="secondary" type="button">Consultar severidad actual</button><p id="severity-comparison" class="incident-preserve" role="status"></p><button id="severity-reload" class="secondary" type="button">Descartar formulario y actualizar severidad</button></section></article></section>
+<section id="incident-criticality" class="incident-stack incident-editor" aria-label="Criticidad del incidente" hidden><article class="incident-card"><h2>Criticidad evaluada</h2><p id="criticality-summary" role="status"></p><p class="incident-context">Esta evaluación no cambia la criticidad originalmente reportada de los activos. Registrar, asociar o vincular activos deja sin vigencia la evaluación y exige revisarla. Desconocida y No aplica son decisiones distintas; completar criticidad no completa por sí solo CIA, contexto ni severidad.</p><dl class="incident-facts"><div><dt>Criticidad vigente</dt><dd id="criticality-current"></dd></div><div><dt>Vigencia de la evaluación</dt><dd id="criticality-assessment-revision"></dd></div></dl><div class="incident-actions"><button id="criticality-refresh" class="secondary" type="button">Actualizar criticidad</button><button id="criticality-assets" class="secondary" type="button">Revisar activos afectados</button><button id="criticality-edit" class="secondary" type="button">Evaluar criticidad</button></div>
+<form id="criticality-form" novalidate hidden><h3 id="criticality-editor-title">Evaluar criticidad del incidente</h3><p id="criticality-base" class="incident-context"></p><p id="criticality-issue" class="notice" role="alert" hidden></p><p id="criticality-validation" class="field-error" role="alert"></p><div class="field"><label for="criticality-value">Criticidad del incidente</label><select id="criticality-value" aria-describedby="criticality-validation"></select></div><div class="field"><label for="criticality-justification">Justificación de reevaluación</label><span id="criticality-justification-hint" class="field-hint">Obligatoria al reducir la criticidad reportada o una decisión anterior, o al declarar No aplica cuando hay activos. El motivo general no la sustituye. Revisa los activos y el historial antes de decidir.</span><textarea id="criticality-justification" maxlength="2000" rows="4" aria-describedby="criticality-justification-hint criticality-validation"></textarea></div><div class="field"><label for="criticality-reason">Motivo de la evaluación de criticidad</label><textarea id="criticality-reason" maxlength="2000" rows="3" required aria-describedby="criticality-validation"></textarea></div><button id="criticality-save" class="primary" type="submit">Guardar criticidad</button></form>
+<section id="criticality-conflict" hidden><h3>Revisa antes de continuar</h3><p class="incident-help">Puedes copiar tus textos antes de descartar. La comparación no adopta la revisión nueva ni envía cambios.</p><button id="criticality-compare" class="secondary" type="button">Consultar criticidad actual</button><p id="criticality-comparison" class="incident-preserve" role="status"></p><button id="criticality-reload" class="secondary" type="button">Descartar formulario y actualizar criticidad</button></section></article></section>
+<section id="incident-context" class="incident-stack incident-editor" aria-label="Contexto operativo" hidden><article class="incident-card"><h2>Alcance e impacto operativo</h2><p id="context-summary" role="status"></p><p class="incident-context">Desconocido conserva un dato pendiente. Sin impacto operativo constatado es una evaluación explícita. Puedes guardar un contexto parcial. Completar el contexto no completa por sí solo CIA, criticidad ni severidad.</p><dl class="incident-facts"><div><dt>Alcance</dt><dd id="context-current-scope"></dd></div><div><dt>Impacto operativo</dt><dd id="context-current-operationalImpact"></dd></div></dl><div class="incident-actions"><button id="context-refresh" class="secondary" type="button">Actualizar contexto</button><button id="context-edit" class="secondary" type="button">Evaluar contexto</button></div>
+<form id="context-form" novalidate hidden><h3 id="context-editor-title">Evaluar contexto operativo</h3><p id="context-base" class="incident-context"></p><p id="context-issue" class="notice" role="alert" hidden></p><p id="context-validation" class="field-error" role="alert"></p><div class="field"><label for="ctx-scope">Alcance del incidente</label><span id="ctx-scope-hint" class="field-hint">Indica si afecta a un elemento, a varios o a toda la organización; conserva Desconocido si aún no se ha determinado.</span><select id="ctx-scope" aria-describedby="ctx-scope-hint context-validation"></select></div><div class="field"><label for="ctx-operationalImpact">Impacto en la operación</label><span id="ctx-operationalImpact-hint" class="field-hint">Evalúa la afectación operativa observada. Desconocido no equivale a ausencia de impacto.</span><select id="ctx-operationalImpact" aria-describedby="ctx-operationalImpact-hint context-validation"></select></div><div class="field"><label for="ctx-reason">Motivo de la evaluación de contexto</label><textarea id="ctx-reason" maxlength="2000" rows="4" required aria-describedby="context-validation"></textarea></div><button id="context-save" class="primary" type="submit">Guardar contexto operativo</button></form>
+<section id="context-conflict" hidden><h3>Revisa antes de continuar</h3><p class="incident-help">Tus selecciones se conservan. La comparación no adopta la revisión nueva ni envía cambios.</p><button id="context-compare" class="secondary" type="button">Consultar contexto actual</button><p id="context-comparison" class="incident-preserve" role="status"></p><button id="context-reload" class="secondary" type="button">Descartar formulario y actualizar contexto</button></section></article></section>
+<section id="incident-impact" class="incident-stack incident-editor" aria-label="Impacto CIA" hidden><article class="incident-card"><h2>Confidencialidad, integridad y disponibilidad</h2><p id="impact-summary" role="status"></p><p class="incident-context">Desconocido conserva un dato pendiente. Sin impacto constatado es una evaluación explícita. Puedes guardar una evaluación parcial; no se asumirá ausencia de impacto. Completar CIA no completa por sí solo contexto, criticidad ni severidad.</p><dl class="incident-facts"><div><dt>Confidencialidad</dt><dd id="impact-current-confidentialityImpact"></dd></div><div><dt>Integridad</dt><dd id="impact-current-integrityImpact"></dd></div><div><dt>Disponibilidad</dt><dd id="impact-current-availabilityImpact"></dd></div></dl><div class="incident-actions"><button id="impact-refresh" class="secondary" type="button">Actualizar impacto</button><button id="impact-edit" class="secondary" type="button">Evaluar impacto</button></div>
+<form id="impact-form" novalidate hidden><h3 id="impact-editor-title">Evaluar impacto CIA</h3><p id="impact-base" class="incident-context"></p><p id="impact-issue" class="notice" role="alert" hidden></p><p id="impact-validation" class="field-error" role="alert"></p><div class="field"><label for="cia-confidentialityImpact">Impacto en confidencialidad</label><span id="cia-confidentialityImpact-hint" class="field-hint">Exposición o acceso no autorizado a información.</span><select id="cia-confidentialityImpact" aria-describedby="cia-confidentialityImpact-hint impact-validation"></select></div><div class="field"><label for="cia-integrityImpact">Impacto en integridad</label><span id="cia-integrityImpact-hint" class="field-hint">Alteración o pérdida de confianza en la información.</span><select id="cia-integrityImpact" aria-describedby="cia-integrityImpact-hint impact-validation"></select></div><div class="field"><label for="cia-availabilityImpact">Impacto en disponibilidad</label><span id="cia-availabilityImpact-hint" class="field-hint">Interrupción o pérdida de acceso a información y servicios.</span><select id="cia-availabilityImpact" aria-describedby="cia-availabilityImpact-hint impact-validation"></select></div><div class="field"><label for="cia-reason">Motivo de la evaluación CIA</label><textarea id="cia-reason" maxlength="2000" rows="4" required aria-describedby="impact-validation"></textarea></div><button id="impact-save" class="primary" type="submit">Guardar evaluación CIA</button></form>
+<section id="impact-conflict" hidden><h3>Revisa antes de continuar</h3><p class="incident-help">Tus selecciones se conservan. La comparación no adopta la revisión nueva ni envía cambios.</p><button id="impact-compare" class="secondary" type="button">Consultar impacto actual</button><p id="impact-comparison" class="incident-preserve" role="status"></p><button id="impact-reload" class="secondary" type="button">Descartar formulario y actualizar impacto</button></section></article></section>
+<section id="incident-capabilities" class="incident-stack incident-editor" aria-label="Capacidades de respuesta" hidden><article class="incident-card"><h2>Disponibilidad y limitaciones</h2><p id="capabilities-summary" role="status"></p>
+<p class="incident-context">La disponibilidad declarada es informativa y requiere revisión humana. No certifica suficiencia ni equivalencia técnica. Las páginas se consultan por separado; el perfil general puede cambiar sin modificar la revisión del incidente.</p>
+<div class="incident-actions"><button id="capabilities-refresh" class="secondary" type="button">Actualizar capacidades y contexto</button><button id="capabilities-more" class="secondary" type="button" hidden>Cargar más capacidades / reintentar</button></div><ul id="capability-rows" class="asset-rows"></ul>
+<form id="capability-form" novalidate hidden><h3 id="capability-editor-title"></h3><p id="capability-base" class="incident-context"></p><p id="capability-inactive" class="incident-help"></p><p id="capability-issue" class="notice" role="alert" hidden></p><p id="capability-validation" class="field-error" role="alert"></p>
+<div class="field"><label for="capability-availability">Disponibilidad para este incidente</label><select id="capability-availability" aria-describedby="capability-inactive capability-validation"></select></div><div class="field"><label for="capability-limitations">Limitaciones del incidente (opcional)</label><textarea id="capability-limitations" maxlength="2000" rows="4" aria-describedby="capability-validation"></textarea></div><div class="field"><label for="capability-reason">Motivo de la evaluación</label><textarea id="capability-reason" maxlength="2000" rows="3" required aria-describedby="capability-validation"></textarea></div><button id="capability-save" class="primary" type="submit">Guardar evaluación</button></form>
+<section id="capability-conflict" hidden><h3>Revisa el contexto antes de continuar</h3><p class="incident-help">Puedes copiar tus campos antes de descartar. La comparación no cambia tus revisiones ni envía una evaluación.</p><button id="capability-compare" class="secondary" type="button">Consultar contexto actual</button><p id="capability-comparison" class="incident-preserve" role="status"></p><button id="capability-reload" class="secondary" type="button">Descartar formulario y actualizar capacidades</button></section></article></section>
+<section id="incident-assets" class="incident-stack incident-editor" aria-label="Activos afectados" hidden><article class="incident-card">
+<h2>Activos afectados</h2><p id="assets-summary" role="status"></p><p class="incident-context">Vincular un activo conserva la observación original. Cambiar los activos requiere reevaluar la criticidad; no completa por sí solo CIA, contexto ni severidad.</p>
+<div class="incident-actions"><button id="assets-refresh" class="secondary" type="button">Actualizar activos y contexto</button><button id="asset-report" class="secondary" type="button">Registrar observación</button><button id="asset-attach" class="secondary" type="button">Asociar desde inventario</button><button id="asset-evaluate" class="secondary" type="button">Iniciar evaluación</button></div>
+<ul id="asset-rows" class="asset-rows"></ul><button id="assets-more" class="secondary" type="button" hidden>Cargar más activos</button>
+<form id="asset-form" novalidate hidden><h3 id="asset-mode-title"></h3><p id="asset-revision" class="incident-context"></p><p id="asset-notice" class="notice" role="alert" hidden></p>
+<fieldset id="asset-observation" class="change-fields"><legend>Observación original</legend><div class="field"><label for="asset-name">Nombre observado</label><input id="asset-name" maxlength="200"></div>
+<div class="field"><label for="asset-type">Tipo observado</label><select id="asset-type"><option value="">Selecciona un tipo</option><option value="Server">Servidor</option><option value="Workstation">Estación de trabajo</option><option value="CloudService">Servicio en la nube</option><option value="Account">Cuenta</option><option value="Application">Aplicación</option><option value="NetworkDevice">Dispositivo de red</option><option value="CriticalService">Servicio crítico</option><option value="Other">Otro</option></select></div><div class="field"><label for="asset-criticality">Criticidad observada</label><select id="asset-criticality"><option value="">Desconocida</option><option value="Low">Baja</option><option value="Medium">Media</option><option value="High">Alta</option></select><span class="field-hint">Si aún no se conoce, conserva Desconocida.</span></div></fieldset>
+<fieldset id="asset-inventory-fields" class="change-fields"><legend>Inventario de la organización</legend><div class="field"><label for="asset-inventory">Activo disponible</label><select id="asset-inventory" aria-describedby="inventory-status"></select><span id="inventory-status" class="field-hint" role="status"></span></div><button id="inventory-more" class="secondary" type="button" hidden>Cargar más inventario / reintentar</button></fieldset>
+<div id="asset-context-field" class="field"><label for="asset-context">Contexto observado (opcional)</label><textarea id="asset-context" maxlength="2000" rows="3"></textarea></div>
+<div class="field"><label for="asset-reason">Motivo de la operación</label><textarea id="asset-reason" maxlength="2000" rows="3" required></textarea></div><button id="asset-save" class="primary" type="submit">Guardar activo</button></form>
+<section id="asset-conflict" hidden><h3>Revisa antes de continuar</h3><p class="incident-help">Tus campos se conservan y puedes copiarlos. Consulta los activos para comprobar el resultado antes de volver a registrarlos.</p><button id="asset-latest" class="secondary" type="button">Consultar versión actual</button><p id="asset-comparison" role="status"></p><button id="asset-reload" class="secondary" type="button">Descartar formulario y revisar de nuevo</button></section>
+</article></section>
+          <section id="incident-executions" class="incident-stack" aria-label="Ejecuciones del incidente" hidden>
+            <article class="incident-card">
+              <p id="execution-summary"></p>
+              <div class="incident-actions">
+                <button id="execution-back" class="secondary" type="button">Volver al detalle del incidente</button>
+                <button id="execution-refresh" class="secondary" type="button">Actualizar ejecuciones</button>
+              </div>
+              <p id="execution-issue" role="status"></p>
+              <div id="execution-list">
+                <h2>Ejecuciones registradas</h2>
+                <p id="execution-list-status"></p>
+                <ul id="execution-rows" class="asset-rows"></ul>
+                <div class="incident-actions">
+                  <button id="execution-prev" class="secondary" type="button">Página anterior</button>
+                  <button id="execution-next" class="secondary" type="button">Página siguiente</button>
+                  <button id="execution-choose" class="primary" type="button">Elegir playbook</button>
+                </div>
+              </div>
+              <div id="execution-selector" hidden>
+                <h2>Playbooks de la categoría del incidente</h2>
+                <label class="field">Catálogo para ejecución
+                  <select id="execution-scope">
+                    <option value="private">Organización activa</option>
+                    <option value="public">Públicos publicados</option>
+                  </select>
+                </label>
+                <p id="execution-source-status" role="status"></p>
+                <ul id="execution-source-rows" class="asset-rows"></ul>
+                <div class="incident-actions">
+                  <button id="execution-source-prev" class="secondary" type="button">Página anterior del catálogo</button>
+                  <button id="execution-source-next" class="secondary" type="button">Página siguiente del catálogo</button>
+                </div>
+                <div id="execution-preview" class="incident-preserve"></div>
+                <form id="execution-start-form" novalidate hidden>
+                  <p class="incident-context">Iniciar registra las tareas de esta versión como pendientes para su ejecución manual.</p>
+                  <label class="field" for="execution-reason">Motivo del inicio</label>
+                  <textarea id="execution-reason" maxlength="2000" rows="3" required></textarea>
+                  <button id="execution-start" class="primary" type="submit">Iniciar ejecución</button>
+                </form>
+              </div>
+            </article>
+            <article id="execution-run" class="incident-card" hidden>
+              <h2 id="execution-run-title"></h2>
+              <p id="execution-run-meta" class="incident-preserve"></p>
+              <p id="execution-finish-reason" class="incident-preserve" hidden></p>
+              <div id="execution-run-actions" class="incident-actions">
+                <button id="execution-open-evidence" class="secondary" type="button">Evidencias y revisión operativa</button>
+                <button id="execution-open-history" class="secondary" type="button">Historial de ejecución</button>
+                <button id="execution-open-security" class="secondary" type="button">Avisos de seguridad</button>
+                <button id="execution-open-finish" class="secondary" type="button">Finalizar ejecución</button>
+              </div>
+              <p id="execution-archived" class="incident-context" hidden>La versión de origen fue archivada. Consulta el estado vigente antes de continuar.</p>
+              <h3>Tareas</h3>
+              <ol id="execution-tasks" class="incident-timeline"></ol>
+              <h3>Dependencias</h3>
+              <p id="execution-no-dependencies">Sin dependencias registradas.</p>
+              <ul id="execution-dependencies"></ul>
+              <section id="execution-control-panel" class="incident-editor" aria-labelledby="execution-control-title" hidden>
+                <h3 id="execution-control-title" tabindex="-1"></h3>
+                <p id="execution-control-context" class="incident-context"></p>
+                <ol id="execution-control-history" class="incident-timeline"></ol>
+                <button id="execution-control-more" class="secondary" type="button" hidden>Cargar más historial</button>
+                <form id="execution-control-form" novalidate hidden>
+                  <fieldset id="execution-control-fields" class="draft-fields">
+                    <label class="field" for="execution-control-action">Acción de ejecución</label>
+                    <select id="execution-control-action"></select>
+                    <p id="execution-control-effect" class="incident-help"></p>
+                    <div id="execution-control-assessment" hidden>
+                      <label class="field" for="execution-control-impact">Impacto</label>
+                      <textarea id="execution-control-impact" maxlength="2000" rows="2"></textarea>
+                      <label class="field" for="execution-control-risk">Riesgo residual</label>
+                      <textarea id="execution-control-risk" maxlength="2000" rows="2"></textarea>
+                    </div>
+                    <div id="execution-control-relationship-field" hidden>
+                      <label class="field" for="execution-control-relationship">¿Quién solicitó la autorización?</label>
+                      <select id="execution-control-relationship">
+                        <option value="">Selecciona una opción</option>
+                        <option value="other">Otra persona</option>
+                        <option value="self">Yo presenté la solicitud</option>
+                      </select>
+                    </div>
+                    <div id="execution-control-justification-field" hidden>
+                      <label class="field" for="execution-control-justification">Justificación de autoaprobación</label>
+                      <textarea id="execution-control-justification" maxlength="2000" rows="2"></textarea>
+                    </div>
+                    <label class="field" for="execution-control-reason">Motivo de la acción</label>
+                    <textarea id="execution-control-reason" maxlength="2000" rows="3"></textarea>
+                    <button class="primary" type="submit">Registrar acción de ejecución</button>
+                  </fieldset>
+                </form>
+                <p id="execution-control-issue" role="status"></p>
+                <button id="execution-control-close" class="secondary" type="button">Cerrar control de ejecución</button>
+              </section>
+
+              <form id="execution-task-form" class="incident-editor" novalidate hidden>
+                <h3 id="execution-task-title" tabindex="-1"></h3>
+                <p id="execution-task-note" class="incident-context"></p>
+                <div id="execution-assignment-fields" hidden>
+                  <label class="field" for="execution-task-assignee">Responsable de la tarea</label>
+                  <select id="execution-task-assignee"></select>
+                  <button id="execution-task-more" class="secondary" type="button" hidden>Cargar más responsables</button>
+                </div>
+                <div id="execution-state-fields" hidden>
+                  <label class="field" for="execution-task-target">Nuevo estado de la tarea</label>
+                  <select id="execution-task-target"></select>
+                  <div id="execution-task-evidence-field" hidden>
+                    <label class="field" for="execution-task-evidence">Evidencia de la tarea</label>
+                    <select id="execution-task-evidence" aria-describedby="execution-task-evidence-help"></select>
+                    <button id="execution-task-evidence-more" class="secondary" type="button" hidden>Cargar más evidencias</button>
+                    <p id="execution-task-evidence-help" class="incident-help"></p>
+                  </div>
+                </div>
+                <label class="field" for="execution-task-reason">Motivo del cambio de tarea</label>
+                <textarea id="execution-task-reason" maxlength="2000" rows="3" required></textarea>
+                <p id="execution-task-issue" role="status"></p>
+                <div class="incident-actions">
+                  <button id="execution-task-save" class="primary" type="submit">Guardar cambio de tarea</button>
+                  <button id="execution-task-cancel" class="secondary" type="button">Descartar cambio de tarea</button>
+                </div>
+              </form>
+
+            </article>
+          </section>
+
+          <section id="incident-ai" class="incident-stack" aria-label="Asistencia local supervisada" hidden>
+  <article class="incident-card">
+    <div class="incident-actions">
+      <button id="ai-back" class="secondary" type="button">Volver</button>
+      <button id="ai-refresh" class="secondary" type="button">Actualizar asistencia</button>
+    </div>
+    <p id="ai-scope" class="incident-context"></p>
+    <p>Las sugerencias requieren criterio humano. Las acciones del incidente y del playbook se realizan por separado.</p>
+    <p id="ai-message" role="status"></p>
+    <fieldset id="ai-sources" hidden>
+      <legend>Origen publicado para la propuesta</legend>
+      <label class="field">Catálogo<select id="ai-source-type"><option value="private">Organización</option><option value="public">Público</option></select></label>
+      <label class="field">Playbook de origen<select id="ai-source"></select></label>
+      <div class="incident-actions">
+        <button id="ai-source-prev" type="button" class="secondary">Página anterior del catálogo</button>
+        <button id="ai-source-next" type="button" class="secondary">Página siguiente del catálogo</button>
+      </div>
+    </fieldset>
+    <p id="ai-preview-message" class="incident-context"></p>
+    <details id="ai-preview" hidden>
+      <summary>Revisar datos que recibirá el modelo</summary>
+      <ul id="ai-input" class="incident-timeline"></ul>
+    </details>
+    <form id="ai-generate-form" hidden>
+      <fieldset id="ai-generate-fields">
+        <label class="field">Motivo de la consulta<textarea id="ai-generate-reason" maxlength="2000" rows="2" required></textarea></label>
+        <button id="ai-generate" type="submit">Consultar modelo local</button>
+      </fieldset>
+    </form>
+  </article>
+  <article id="ai-result" class="incident-card" hidden>
+    <h2 id="ai-result-title" tabindex="-1"></h2>
+    <p id="ai-result-status" class="incident-context"></p>
+    <ul id="ai-output" class="incident-timeline"></ul>
+    <p id="ai-decision-receipt" class="incident-preserve"></p>
+    <form id="ai-decision-form" hidden>
+      <fieldset id="ai-decision-fields">
+        <label class="field">Decisión humana<select id="ai-decision" required></select></label>
+        <p id="ai-decision-effect" class="incident-context" hidden>La conversión crea un borrador privado en Playbooks, con las notas revisadas y la versión de origen.</p>
+        <label class="field">Motivo de la decisión<textarea id="ai-decision-reason" maxlength="2000" rows="2" required></textarea></label>
+        <button type="submit">Registrar decisión</button>
+      </fieldset>
+    </form>
+  </article>
+  <article id="ai-history" class="incident-card" hidden>
+    <h2>Historial de asistencia</h2>
+    <ol id="ai-rows" class="incident-timeline"></ol>
+    <div class="incident-actions">
+      <button id="ai-prev" class="secondary" type="button">Página anterior del historial</button>
+      <button id="ai-next" class="secondary" type="button">Página siguiente del historial</button>
+    </div>
+  </article>
+</section>
+          <section id="incident-evidence" class="incident-stack" aria-label="Evidencias y revisión operativa" hidden>
+  <article class="incident-card">
+    <div class="incident-actions">
+      <button id="evidence-back" class="secondary" type="button">Volver</button>
+      <button id="evidence-refresh" class="secondary" type="button">Actualizar evidencias</button>
+      <button id="evidence-new" type="button">Registrar evidencia</button>
+    </div>
+    <p id="evidence-summary" class="incident-context"></p>
+    <p id="evidence-message" role="status"></p>
+    <ul id="evidence-list" class="incident-timeline"></ul>
+    <div class="incident-actions">
+      <button id="evidence-prev" class="secondary" type="button">Página anterior</button>
+      <button id="evidence-next" class="secondary" type="button">Página siguiente</button>
+    </div>
+  </article>
+  <article id="evidence-detail" class="incident-card" hidden>
+    <h2 id="evidence-title" tabindex="-1"></h2>
+    <p id="evidence-meta" class="incident-context"></p>
+    <p id="evidence-content" class="incident-preserve"></p>
+    <div class="incident-actions">
+      <a id="evidence-download" download hidden>Descargar archivo</a>
+      <button id="evidence-verify" class="secondary" type="button" hidden>Verificar archivo</button>
+      <button id="evidence-recover" class="secondary" type="button" hidden>Recuperar archivo</button>
+      <button id="evidence-withdraw" class="secondary" type="button" hidden>Retirar evidencia</button>
+      <button id="evidence-review" class="secondary" type="button" hidden>Revisar operación</button>
+    </div>
+    <h3>Historial de la evidencia</h3>
+    <ol id="evidence-events" class="incident-timeline"></ol>
+    <div id="evidence-file-history" hidden>
+      <h3>Historial del archivo</h3>
+      <ol id="evidence-file-events" class="incident-timeline"></ol>
+    </div>
+  </article>
+  <form id="evidence-form" class="incident-card" hidden>
+    <h2 id="evidence-form-title" tabindex="-1"></h2>
+    <fieldset id="evidence-fields">
+      <div id="evidence-register-fields" class="incident-stack" hidden>
+        <label class="field">Tipo
+          <select name="kind">
+            <option value="Text">Texto</option><option value="Reference">Referencia HTTPS</option><option value="File">Archivo</option>
+          </select>
+        </label>
+        <label class="field">Clasificación
+          <select name="classification">
+            <option value="Internal">Interna</option><option value="Confidential">Confidencial</option><option value="Restricted">Restringida · administración local</option>
+          </select>
+        </label>
+        <label class="field">Título de la evidencia<input name="title" maxlength="200"></label>
+        <label class="field" id="evidence-scope-field">Vincular a
+          <select name="taskId"></select>
+        </label>
+        <label class="field" id="evidence-content-field">Texto o referencia HTTPS<textarea name="content" maxlength="16000" rows="4"></textarea></label>
+        <label class="field" id="evidence-file-field" hidden>Archivo privado · PDF, PNG, JPEG o TXT, hasta 10 MiB
+          <input type="file" name="file" accept="application/pdf,image/png,image/jpeg,text/plain">
+        </label>
+      </div>
+      <div id="evidence-review-fields" class="incident-stack" hidden>
+        <p>Registra el criterio aplicado a esta tarea y a la evidencia seleccionada. La revisión no autoriza la ejecución.</p>
+        <label class="field">Tipo de revisión<select name="reviewKind"></select></label>
+        <label class="field">Decisión
+          <select name="decision"><option value="">Selecciona una decisión</option><option value="accept">Aceptar</option><option value="reject">Rechazar</option></select>
+        </label>
+        <label class="field">Método<textarea name="method" maxlength="2000" rows="2"></textarea></label>
+        <label class="field">Evaluación<textarea name="assessment" maxlength="4000" rows="3"></textarea></label>
+        <label class="field" id="evidence-procedure-field" hidden>Procedimiento alternativo<textarea name="procedure" maxlength="4000" rows="3"></textarea></label>
+        <label class="field">Relación con la operación
+          <select name="relationship">
+            <option value="">Declara tu relación</option><option value="independent">No estoy asignado al incidente ni a la tarea</option><option value="self">Estoy asignado al incidente o a la tarea</option>
+          </select>
+        </label>
+        <label class="field" id="evidence-justification-field" hidden>Justificación de revisión propia<textarea name="justification" maxlength="2000" rows="2"></textarea></label>
+      </div>
+      <p id="evidence-form-effect" class="incident-context" hidden></p>
+      <label class="field">Motivo de la operación<textarea name="reason" maxlength="2000" rows="2"></textarea></label>
+      <button type="submit">Guardar operación</button>
+    </fieldset>
+    <button id="evidence-form-cancel" class="secondary" type="button">Cerrar formulario</button>
+  </form>
+  <article id="evidence-run" class="incident-card" hidden>
+    <h2>Preparación de evidencias y revisión operativa</h2>
+    <p>El diagnóstico muestra el respaldo registrado por tarea. La suficiencia técnica requiere revisión humana.</p>
+    <ul id="evidence-support" class="incident-timeline"></ul>
+    <h3>Historial de revisión operativa</h3>
+    <p id="evidence-review-status"></p>
+    <ol id="evidence-review-history" class="incident-timeline"></ol>
+    <button id="evidence-review-more" class="secondary" type="button" hidden>Cargar más revisiones</button>
+  </article>
+</section>
+          <section id="incident-detail" class="incident-stack" aria-label="Detalle e historial" hidden><article class="incident-card"><div class="home-heading"><h2 id="detail-title"></h2><div class="incident-actions"><button id="detail-ai-summary" class="secondary" type="button">Resumen con IA local</button><button id="detail-ai-proposal" class="secondary" type="button">Propuestas con IA local</button><button id="detail-evidence" class="secondary" type="button">Evidencias</button><button id="detail-executions" class="secondary" type="button">Ejecuciones de playbooks</button><button id="detail-closure" class="secondary" type="button">Decisión de cierre</button><button id="detail-risk" class="secondary" type="button">Riesgo residual</button><button id="detail-workflow" class="secondary" type="button">Ciclo de vida y cierre</button><button id="detail-severity-open" class="secondary" type="button">Severidad</button><button id="detail-criticality" class="secondary" type="button">Criticidad</button><button id="detail-context" class="secondary" type="button">Contexto operativo</button><button id="detail-impact" class="secondary" type="button">Impacto CIA</button><button id="detail-capabilities" class="secondary" type="button">Capacidades de respuesta</button><button id="detail-assets" class="secondary" type="button">Activos y evaluación inicial</button><button id="detail-edit" class="secondary" type="button">Editar información</button><button id="detail-assign" class="secondary" type="button">Cambiar responsable</button><button id="detail-refresh" class="secondary" type="button">Actualizar detalle</button></div></div><p id="detail-description" class="incident-preserve"></p><dl class="incident-facts"><div><dt>Estado</dt><dd id="detail-status"></dd></div><div><dt>Severidad actual</dt><dd id="detail-severity"></dd></div><div><dt>Máximo histórico</dt><dd id="detail-maximum"></dd></div><div><dt>Registrado</dt><dd id="detail-created"></dd></div><div><dt>Revisión</dt><dd id="detail-revision"></dd></div><div><dt>Responsable · ID de membresía</dt><dd id="detail-assigned"></dd></div><div><dt>Identificador del incidente</dt><dd id="detail-id"></dd></div><div><dt>Categoría</dt><dd id="detail-category"></dd></div></dl><p id="detail-assessment" class="incident-context"></p></article><article class="incident-card"><h3>Historial de cambios</h3><p id="history-status" class="incident-history-status" role="status"></p><ol id="incident-history" class="incident-timeline"></ol><button id="history-more" class="secondary" type="button" hidden>Cargar más cambios</button></article></section>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
