@@ -1665,3 +1665,180 @@ HTTPS7743: health/OpenAPI/Swagger200, seis operaciones de propuestas401 anónima
 Se completó conversión PRIVATE explícita y atómica ORG_ADMIN, conservando contenido/procedencia/controles y revisiones actuales, sin inferencia adicional ni publicación automática. Iteración39 cierra regresión global; Iteración40 entrega diagnóstico/readiness/runbook y aceptación. [Matriz del MVP y límites productivos](Cierre_API_Iteraciones38_40.md), [contrato38](Iteracion38_Conversion_Propuestas_PRIVATE.md), [regresión39](Iteracion39_Regresion_Global_API.md), [operación40](Iteracion40_Entrega_Operativa_Local.md), [arranque local](API_MVP_Entrega_Local.md).
 
 MVP funcional local cerrado; entrega productiva separada con RLS/credenciales, secrets/TLS/custodia, antimalware/retención/recuperación, observabilidad/carga y evaluación empírica aún pendientes. Originales IA deshabilitados hasta política. Solo qwen3:4b-instruct sin razonamiento, think=false y /no_think, sin fallback/cloud. Frontend y eliminación deClass1.cs preservados; no commit/push/merge.
+
+
+## 59. Frontend — entrega3A de Incidentes (2026-10-30)
+
+[Guía consolidada, contrato, verificación y siguiente entrega](Frontend_Local.md#entrega-3a--incidentes-registro-detalle-e-historial). Se preservaron Acceso/Inicio, paleta azul y estructura ordenada. Se añadieron listado/registro/detalle/historial, aislamiento ante respuestas tardías, CSRF y manejo conservador de confirmación incierta. Gateway limitado y destino HTTPS localhost configurable. Frontend26/26; revisión real escritorio/móvil con API/PostgreSQL desechables. Viewer403, registro/historial confirmados y snapshot habitual idéntico; sin migraciones ni cuentas sintéticas habituales.
+
+La integración reprodujo el bloqueo de reingreso por cookie de cuenta inválida: corrección mínima Program.cs expira la cookie Application y conserva401/denegación, con tres pruebas nuevas y selección6/6 por motor PG17/18, EF consistente y Release0/0. No se atribuye la regresión global1426 del corte anterior al nuevo ensamblado. Evidencia actual en artifacts/frontend-iteration3/validation.json. Próximo3B: edición/asignación con revisión/motivo/conflictos; no se implementaron todos los módulos. Sin commit/push/merge y trabajo anterior preservado.
+
+
+## 60. Frontend — entrega3B de edición y responsables (2026-10-31)
+
+[Guía consolidada y evidencias](Frontend_Local.md). Edición/asignación con revisión fija/motivo y confirmación explícita; conflicto409 conserva campos y comparación separada, sin rebase/merge/reintento automáticos. Selector de responsables mediante dos GET acotados a escritor/incidente/organización, sin ampliar members administrativo ni permisos globales. PUT de negocio y sus reglas existentes conservados, sin migración. Frontend39/39 y relacionadas91/91 por motor PG17/18, incluidos15 casos nuevos; Release0/0 y EF consistente. No suite global nueva.
+
+Recorrido real desechable con conflicto1→2, guardado explícito3, asignación4 y retirada5; Viewer denegado. Snapshot habitual idéntico33 migraciones, datos previos preservados y procesos propios detenidos. Una sola captura necesaria archivada en artifacts/frontend-iteration3b/evidencias; preferencia persistida en AGENTS.md. Primera selección88/91 por fixtures de precisión/transition, corregidos y repetidos completos, negocio idéntico por hash. Sin commit/push/merge; siguiente4A activos afectados/evaluación por subfases.
+
+
+## 61. Frontend — entrega4A de activos e inicio de evaluación (2026-10-31)
+
+Se completan los activos afectados con observaciones originales, criticidad desconocida explícita, asociación/vínculo a inventario activo local e inicio de evaluación con motivo/revisión. Se reutiliza la API existente; sin migración ni cambio de permisos. Concurrencia409, resultado incierto, consulta comparativa, limpieza por organización/sesión y revalidación de servidor. [Guía y siguiente4B](Frontend_Local.md).
+
+Frontend52/52, Release0/0;53 casos relacionados únicos por motor PG17/18 en dos selecciones32+21, EF consistente. Sin suite global nueva. Browser real desechable con registro/vínculo/asociación/transición, Viewer denegado, móvil/escritorio sin desbordamiento y una captura necesaria archivada. Snapshot habitual idéntico antes/después, sin escrituras; servicios habituales activos y QA propio retirado. Sin commit/push/merge. Sigue4B capacidades de respuesta, luego CIA/contexto/criticidad/severidad y cierre por subfases.
+
+
+## 62. Frontend — entrega4B de capacidades de respuesta (2026-10-31)
+
+Completada disponibilidad efectiva y origen, perfil general de referencia, evaluación y limitaciones del incidente. Unknown explícito distinto de heredar/null; catálogo inactivo conservado solo permite restablecer herencia. Revisión fija de incidente/perfil/catálogo y conflictos por dependencias sin reenvío. Disponibilidad informativa con revisión humana, sin equivalencia técnica automática. API y migraciones existentes conservadas.
+
+65/65 frontend, Release0/0,44/44 relacionados por motor PG17/18 y EF consistente; sin suite global nueva. Recorrido real desechable confirma conflicto de perfil sin avance de incidente, Unknown, herencia/limitaciones/assessmentId e historial; Viewer denegado. Snapshot habitual idéntico, procesos ajenos preservados y QA retirado; una captura móvil necesaria archivada. Sin commit/push/merge. [Guía y evidencias](Frontend_Local.md). Próximo4C impacto CIA, después contexto/criticidad/severidad y cierre.
+
+
+## 63. Frontend — entrega4C de impacto CIA (2026-10-31)
+
+Se completan consulta/evaluación de las tres dimensiones, parciales y retorno explícito a desconocido, preservando None/null e historial por dimensión. Revisión/motivo y contexto autorizado, conflictos/comparación sin replay, incertidumbre bloqueada, limpieza por organización/sesión. API sin cambios ni migraciones; completar CIA no implica completar severidad.
+
+79/79 frontend, Release0/0,40/40 relacionados por motor PG17/18 y EF consistente; sin global nueva. Browser desechable confirma conflicto y revisiones3/4/5, snapshots/valores históricos conservados y Viewer denegado. Snapshot habitual idéntico, QA propio retirado y una captura necesaria archivada. Sin commit/push/merge. [Guía y evidencias](Frontend_Local.md). Sigue4D contexto operativo, después criticidad/severidad/cierre.
+
+
+## 64. Frontend — entrega4D de contexto operativo (2026-10-31)
+
+Completada consulta/evaluación de alcance e impacto operativo, parciales y retorno a desconocido, con enums por campo e historia de ambas observaciones. Revisión/motivo y contexto autorizado, conflicto/comparación sin replay, incertidumbre bloqueada y limpieza por organización/sesión. Completar contexto no completa CIA/criticidad/severidad; API sin cambios ni migraciones.
+
+91/91 frontend, Release0/0 y50/50 relacionados por motor PG17/18, EF consistente; sin global nueva. Browser desechable verifica conflicto, revisiones3/4/5, snapshots y Viewer denegado. Snapshot habitual idéntico, QA propio retirado; evidencia móvil legible archivada con dos intentos fullPage recortados documentados. Sin commit/push/merge. [Guía y resultados](Frontend_Local.md). Sigue4E criticidad, después severidad/cierre.
+
+
+## 65. Frontend — entrega4E de criticidad (2026-10-31)
+
+Completada consulta/evaluación de criticidad vigente/desconocida/no aplica, motivo/justificación separados, preservación de reportes y decisiones históricas e invalidación por cambios de activos. Revisión fija, conflictos/comparación sin replay y limpieza por organización/sesión. El servidor controla reducciones de valores reportados/previos y No aplica con activos. Sin cambios API ni migraciones.
+
+104/104 frontend, Release0/0 y58/58 relacionados por motor PG17/18, EF consistente; sin global nueva. Browser/HTTP desechables confirman decisiones4/5/6/8, reducción justificada, invalidación7 y descarte explícito tras conflicto8→9; Viewer denegado. Snapshot habitual idéntico y QA propio retirado, una captura necesaria archivada. Sin commit/push/merge. [Guía y resultados](Frontend_Local.md). Sigue4F clasificación/reevaluación de severidad, después ciclo de vida/cierre.
+
+
+## 66. Frontend — entrega4F de severidad (2026-10-31)
+
+Completadas consulta de clasificación/nivel actual/máximo histórico, regla/revisión y entradas, y reevaluación explícita con motivo/revisión. Matriz v1 solo en API; Pending mantiene null, máximo no decreciente y primer cálculo legado sin reescribir eventos. Historial con entradas originales; concurrencia, incertidumbre, aislamiento y permisos vigentes. Sin cambios API ni migraciones.
+
+116/116 frontend, Release0/0 y70/70 relacionados por motor PG17/18 con los mismos IDs; EF consistente, sin global nueva. Browser/HTTP desechables comprueban conflicto4→5, reevaluación6, reducciónLow7 y Pending8/9 con máximoCritical intacto; Viewer403 y lectura cruzada404. Snapshot habitual idéntico y solo QA propio retirado; una captura necesaria archivada. Sin commit/push/merge. [Guía y resultados](Frontend_Local.md). Sigue4G ciclo de vida/preparación de cierre, después riesgo/cierre por subfases. Administración de organizaciones continúa planificada, con primer ORG_ADMIN transaccional y sin registro público.
+
+
+## 67. Frontend — entrega4G de ciclo de vida y preparación de cierre (2026-11-02)
+
+Completadas transiciones previas al cierre, resolución, retroceso, descarte/reapertura y diagnóstico de bloqueos/requisitos/conteos por revisión. Historial de estado y resolución original, permisos reales, comparación sin rebase/replay y limpieza por organización/sesión. Diagnóstico no certifica archivos ni suficiencia técnica; aceptación de riesgo y decisión de cierre continúan pendientes en frontend. Sin cambios API ni migraciones.
+
+129/129 frontend, Release0/0 y88/88 relacionados por motor PG17/18 con mismos IDs; EF consistente, sin global nueva. Browser/HTTP desechables verifican conflicto5→6, respuesta7/resolución8, retroceso9/evaluación10/descarte11/reapertura12, snapshots y máximoCritical intactos. Viewer200/403, cruce404; snapshot habitual idéntico, QA propio retirado y una captura archivada. Sin commit/push/merge. [Guía y resultados](Frontend_Local.md). Sigue4H evaluación/aceptación de riesgo residual, después cierre por subfases; administración de organizaciones conserva aprovisionamiento controlado sin registro público.
+
+
+## 68. Frontend — entrega4H de riesgo residual (2026-11-02)
+
+Completadas consulta/evaluación de riesgo, aceptación/rechazo explícitos, declaración propia/justificación separada, revisión/contexto congelados e historial paginado. Vigencia determinada por el servidor, conflictos/comparación sin rebase/replay, aislamiento y permisos ORG_ADMIN locales. La aceptación no cierra ni sustituye aprobación adicional por máximo histórico. API y migraciones conservadas.
+
+144/144 frontend, Release0/0 y79/79 relacionados por motor PG17/18 con mismos IDs; EF consistente, sin global nueva. Browser/HTTP desechables verifican conflicto8→9, rechazo10/aceptación11, invalidación12/13 y aceptación independiente14 con historia intacta. Viewer/global sin membresía403 y cruce404; base habitual idéntica, solo QA propio retirado y una captura archivada. Sin commit/push/merge. [Guía y resultados](Frontend_Local.md). Sigue4I cierre directo/solicitud/aprobación con contexto y aceptación vigentes; administración de organizaciones conserva aprovisionamiento controlado sin registro público.
+
+
+## 69. Frontend4I · Implementación local pendiente de aceptación (2026-11-04)
+
+Implementados cierre directo, solicitud y decisión administrativa, declaración/justificación de autoaprobación, snapshots y concurrencia.160/160 frontend, Release0/0 y128/128 relacionados por motor PG17/18; EF consistente, sin global nueva. Computer Use detuvo la verificación visual al no poder validar con confianza la URL de Chrome. La entrega no se marca completa: faltan aceptación en navegador y recibos integrados del frontend. Servicios de QA propios cerrados y estado habitual comprobado por el harness. [Estado detallado y reanudación](Frontend4I_Estado_Local.md). Sin commit/push/merge.
+
+
+## 70. Frontend4I · Cierre y decisión administrativa aceptados (2026-11-06)
+
+Completada la aceptación pendiente de§69: cierre directo, solicitud, rechazo y aprobación independiente o excepcional propia, con contexto/identidad/revisión fijos y aceptación de riesgo vigente. Historial preservado, incertidumbre/concurrencia sin replay y autorización local revalidada. Vista terminal corregida para conservar el resultado sin requisitos de otro cierre. API y migraciones sin cambios.
+
+160/160 frontend, Release0/0 y128/128 relacionados por motor PG17/18 con mismos IDs; EF consistente, sin global nueva. Browser/HTTP desechables prueban Low cerrado10, conflictoCritical9→10, rechazo13, autoaprobación15, reapertura/invalidez16 y nueva solicitud20 aprobada independientemente21. Historial, máximoCritical y cálculo original4 intactos; bypass409/404/400 y Viewer/global403. Base habitual idéntica, QA propio retirado y una captura archivada. Sin commit/push/merge. [Guía y resultados](Frontend_Local.md). Sigue5A catálogo y consulta de playbooks; administración de organizaciones conserva aprovisionamiento controlado sin registro público.
+
+
+## 71. Frontend5A · Catálogo publicado completado (2026-11-06)
+
+Módulo Playbooks: catálogos privado/público publicados, paginación y versión vigente con pasos, dependencias y requisitos. Lectura con permisos existentes, sin exponer administración global. Sesión/organización/generación aisladas, HTML inerte y menú móvil sin desbordamiento. API y esquema sin cambios.
+
+176/176 frontend, Release0/0 y133/133 relacionados en PG17 y133/133 en PG18, mismos IDs y EF consistente. Navegador valida privado/Viewer/público y retiro al actualizar; recibos401/403/404 y snapshot habitual idéntico. Solo QA propio retirado, una captura archivada y grafo AST/HTML actualizado. [Guía y evidencias](Frontend_Local.md), artifacts/frontend-iteration5a/validation.json.
+
+Sigue5B: autoría de borradores privados para ORG_ADMIN, revisión optimista y validación del grafo. Después revisión/publicación/clonación, ejecución/evidencias/IA supervisada y administración. Sin registro público, sin cambios de IA local sin razonamiento ni commit/push/merge. Frontend aún en desarrollo.
+
+
+## 72. Frontend 5B · Borradores privados (2026-11-08)
+
+ORG_ADMIN puede crear y editar borradores privados con pasos, dependencias y requisitos de capacidad. La edición exige motivo y revisión vigente. El editor conserva los campos ante conflictos y permite descartar y recargar explícitamente.
+
+Pasaron 182 pruebas de frontend y la compilación Release. PostgreSQL 17 temporal y el navegador verificaron creación, edición, concurrencia, recarga y permisos de Viewer. [Guía y evidencias](Frontend_Local.md).
+
+Sigue 5C, revisión y publicación de playbooks privados.
+
+
+## 73. Frontend 5C · Revisión y publicación privada (2026-11-08)
+
+ORG_ADMIN puede enviar una versión guardada a revisión, devolverla a borrador o publicarla como vigente. La autoaprobación exige declaración y justificación. El historial vincula cada decisión con la solicitud y la versión revisadas.
+
+Pasaron 187 pruebas frontend y la compilación Release. El navegador y PostgreSQL 17 desechable verificaron rechazo, nueva solicitud, aprobación independiente y autoaprobación. Los recibos HTTP confirmaron el bloqueo de decisiones obsoletas y de acceso Viewer al flujo administrativo. [Guía y evidencias](Frontend_Local.md).
+
+Sigue 5D, versionado y retiro de playbooks privados.
+
+
+## 74. Frontend 5D · Versionado y retiro privado (2026-11-08)
+
+ORG_ADMIN puede consultar versiones, crear borradores sucesores y retirar publicaciones. El retiro histórico conserva la vigente. El retiro de la vigente archiva su contenido y quita el playbook del catálogo.
+
+Pasaron 190 pruebas del frontend y la compilación Release. Navegador y PostgreSQL 17 desechable verificaron creación, publicación, ambos retiros, historial y permisos de Viewer. [Guía y evidencias](Frontend_Local.md).
+
+Sigue 5E, clonación de playbooks.
+
+
+## 75. Frontend 5E · Clonación y cierre del punto 5 (2026-11-08)
+
+ORG_ADMIN puede clonar una versión vigente pública o privada de su organización hacia un borrador privado, editar la copia y consultar su procedencia.
+
+Pasaron 193 pruebas del frontend y la compilación Release. Navegador y PostgreSQL 17 desechable verificaron ambos orígenes. HTTPS confirmó el rechazo de una revisión obsoleta, de Viewer y de un origen privado de otra organización. [Guía y evidencias](Frontend_Local.md).
+
+Quedan completadas las entregas 5A a 5E. El siguiente bloque es la ejecución guiada desde incidentes.
+
+
+## 76. Frontend 6A · Inicio y consulta de ejecuciones (2026-11-08)
+
+Desde el incidente se puede consultar una ejecución o iniciar una con un playbook vigente de su categoría. El inicio queda ligado a la versión revisada y registra tareas pendientes con sus dependencias.
+
+Pasaron 196 pruebas del frontend y la compilación Release. Navegador y PostgreSQL 17 desechable confirmaron inicio, historial y consulta. HTTPS confirmó origen público, permisos de Viewer y rechazo por ejecución activa o revisión obsoleta. [Guía y evidencias](Frontend_Local.md).
+
+Sigue 6B, asignación y avance de tareas.
+
+
+## 77. Frontend 6B · Asignación y avance de tareas (2026-11-08)
+
+La ejecución permite asignar tareas a miembros activos con escritura. La persona asignada registra cambios de estado con motivo y revisiones verificadas.
+
+Pasaron 198 pruebas del frontend y la compilación Release. Navegador y PostgreSQL 17 desechable confirmaron asignación, avance, bloqueo, finalización e historial. HTTPS confirmó las restricciones de Viewer, responsable, revisión y aprobación. [Guía y evidencias](Frontend_Local.md).
+
+Sigue 6C, solicitud y decisión de aprobaciones de tareas.
+
+## 78. Frontend 6C a 6E · Cierre del punto 6 (2026-11-08)
+
+La ejecución guiada incorpora aprobaciones de tarea, omisiones, excepciones de dependencia revocables, finalización y cancelación, decisiones de seguridad e historial. Estas acciones siguen sujetas a los permisos y revisiones de la API.
+
+Pasaron 201 pruebas del frontend y la compilación Release. En navegador se verificaron aprobación y rechazo, omisión, excepción y su revocación, cancelación ordinaria, continuidad y cancelación por seguridad. HTTPS confirmó la finalización con todas las tareas resueltas, consulta de historial por Viewer, escritura denegada a Viewer (403) y rechazo de tareas pendientes o revisiones obsoletas (409). Se usó PostgreSQL 17 desechable. [Guía y evidencias](Frontend_Local.md#entregas-6c-a-6e--controles-y-término-de-la-ejecución-2026-11-08).
+
+Sigue el bloque de evidencias y revisión operativa.
+
+## 79. Frontend 7 · Evidencias y revisión operativa (2026-11-08)
+
+Se completó la gestión de evidencias de incidentes y tareas, incluida la selección en el formulario de finalización. Se incorporaron el diagnóstico de respaldo y las decisiones de revisión operativa de ORG_ADMIN con su historial. El retiro conserva el archivo en almacenamiento privado y bloquea la descarga. Se corrigió el 503 de inicialización de permisos de archivo en Windows.
+
+Pasaron 203 pruebas del frontend y la compilación Release de la API. En navegador se comprobó el registro de texto y referencias HTTPS, la carga de un TXT, la selección de evidencia al completar una tarea, la aceptación del respaldo, el rechazo de una alternativa y el cambio a histórico al retirar la evidencia. Por HTTPS se comprobaron la carga y descarga del TXT, su verificación, los permisos, el rechazo de una revisión obsoleta y el bloqueo de descarga tras el retiro. PostgreSQL 17 y el almacenamiento de prueba fueron desechables. [Guía y evidencias](Frontend_Local.md).
+
+Sigue la IA local supervisada.
+
+## 80. Frontend 8 · IA local supervisada (2026-11-08)
+
+Se incorporaron explicación y adaptación de tareas, resúmenes de incidentes y propuestas sobre playbooks publicados. La revisión humana queda en el historial. La conversión explícita de una propuesta vigente crea un borrador privado.
+
+Pasaron 206 pruebas del frontend y la compilación Release. Se probaron las cuatro operaciones con qwen3:4b-instruct sin razonamiento, datos sintéticos y PostgreSQL desechable. En navegador se registró el rechazo de un resumen que añadió una afirmación sin respaldo y se convirtió una propuesta en un borrador privado. HTTPS comprobó las decisiones de tarea, el borrador privado, el rechazo de una revisión obsoleta y la denegación a Viewer. [Guía y evidencias](Frontend_Local.md).
+
+Sigue administración de organizaciones y membresías.
+
+## 81. Frontend 9 · Administración de organizaciones y membresías (2026-11-08)
+
+Se incorporó el alta transaccional de organizaciones con su primer ORG_ADMIN desde el frontend. La administración local permite listar, incorporar y editar membresías por organización, con verificación de permisos y revisión del registro.
+
+Pasaron 206 pruebas del frontend, siete pruebas de integración de identidad y la compilación Release. El navegador comprobó el alta, el cambio de rol, el bloqueo del último administrador y el aislamiento al cambiar a una organización donde la cuenta es Viewer. HTTPS confirmó que la cuenta inicial puede entrar, que la membresía puede incorporarse y editarse, y que la API rechaza solicitudes sin CSRF, precondiciones ausentes, revisiones obsoletas y accesos fuera de alcance. Se usó PostgreSQL 17 desechable. [Guía y evidencias](Frontend_Local.md).
+
+Sigue la validación integral del frontend del MVP.

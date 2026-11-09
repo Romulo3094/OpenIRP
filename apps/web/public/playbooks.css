@@ -1,0 +1,29 @@
+#playbook-workspace, #playbook-workspace article { min-width: 0; }
+#playbook-workspace { overflow-wrap: anywhere; }
+#playbook-workspace select { max-width: 100%; }
+#playbook-detail { white-space: normal; }
+#playbook-detail p { white-space: pre-wrap; }
+#playbook-detail ol { padding-left: 1.5rem; }
+@media (max-width: 760px) { .home-sidebar { flex-wrap: wrap; } .home-sidebar nav { flex-wrap: wrap; min-width: 0; } }
+
+.draft-fields, .draft-row { min-width: 0; }
+.draft-fields { border: 0; padding: 0; margin: 0; }
+.draft-row { margin: 0 0 1rem; padding: 1rem; border: 1px solid #dce0e7; border-radius: 8px; }
+.draft-row legend { padding: 0 .35rem; }
+.draft-checkbox { display: flex; align-items: center; gap: .5rem; margin-bottom: .6rem; }
+#draft-workspace :is(select, textarea, input:not([type=checkbox])) {
+  width: 100%; min-width: 0; min-height: 40px; padding: .55rem; font: inherit;
+  border: 1px solid #ccd1da; border-radius: 6px; color: inherit; background: #fff;
+}
+#draft-workspace textarea { resize: vertical; }
+#draft-reason-field { margin-top: 1rem; }
+#draft-workspace [role="status"]:empty { margin: 0; }
+@media (max-width: 760px) {
+  #playbook-workspace .home-heading { flex-wrap: wrap; gap: .5rem; }
+  #playbook-workspace .home-heading button { margin-top: 0; }
+}
+
+#draft-review-preview p, #draft-review-history li { white-space: pre-wrap; }
+#draft-review-history li { margin: .5rem 0; }
+#draft-review-form { margin-top: 1rem; }
+#draft-review-status { margin-top: .75rem; }

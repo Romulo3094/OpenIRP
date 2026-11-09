@@ -110,13 +110,19 @@ La solución se concibe a partir de los siguientes componentes:
 
 La arquitectura técnica está especificada en [el documento maestro](OpenIRP_Documentacion/OpenIRP_Planificacion_Integral.md): solución .NET 10 en cuatro proyectos, PostgreSQL 17, contenedores Docker y Ollama local. Su implementación será incremental.
 
+## Documentación de uso local
+
+- [Ejecución y depuración en Windows y VS Code](OpenIRP_Documentacion/Ejecucion_Depuracion_Local.md).
+- [Manual de usuario de OpenIRP](OpenIRP_Documentacion/Manual%20de%20usuario%20de%20OpenIRP.docx).
+- [Estado y alcance del frontend](OpenIRP_Documentacion/Frontend_Local.md): entregas 1 a 9, incluidos activos, capacidades, CIA, contexto, criticidad, severidad, ciclo de vida, riesgo residual y cierre administrativo; consulta de playbooks publicados y autoría de borradores privados. Incluye revisión, publicación, versionado, retiro y clonación privada. Incluye inicio y consulta de ejecuciones. Incluye asignación y avance de tareas. El punto 6 incluye aprobaciones, omisiones, excepciones, término, seguridad e historial de ejecución. El punto 7 incorpora evidencias y revisión operativa. El punto 8 incorpora la IA local supervisada. El punto 9 incorpora el alta de organizaciones y la administración de membresías. Sigue la validación integral del frontend.
+
 ## Despliegue
 
 OpenIRP contempla un despliegue basado en contenedores Docker, con el objetivo de facilitar su instalación y reproducibilidad en diferentes entornos.
 
 Para las funcionalidades de inteligencia artificial se considera el uso de Ollama como servicio de inferencia local.
 
-La base del entorno de desarrollo usa PostgreSQL 17 y Ollama mediante Docker Compose. Para preparar el entorno local, copia `infra/.env.example` a `infra/.env` y cambia `POSTGRES_PASSWORD`. Antes de ejecutar Compose, crea el volumen externo con `docker volume create openirp_ollama_data`; desde la carpeta `infra`, ejecuta `docker compose up -d`. Se requiere Docker con acceso a GPU NVIDIA para la configuración actual de Ollama (`gpus: all`). El modelo de IA debe descargarse por separado.
+La base de desarrollo usa PostgreSQL 17 y Ollama mediante Docker Compose. La preparación y ejecución están documentadas en la [guía local](OpenIRP_Documentacion/Ejecucion_Depuracion_Local.md).
 
 Para la API, configura la conexión sin subir secretos: `dotnet user-secrets set "ConnectionStrings:OpenIRP" "Host=127.0.0.1;Port=5433;Database=openirp_dev;Username=openirp;Password=TU_PASSWORD" --project apps/api/OpenIRP.Api`. Después ejecuta `dotnet run --project apps/api/OpenIRP.Api`. La configuración de desarrollo usa el puerto HTTP `5195` y HTTPS `7113` (consulta `launchSettings.json`). El endpoint `/api/health` responde de forma estática y todavía no comprueba la conectividad con PostgreSQL ni Ollama.
 
