@@ -1,15 +1,15 @@
 // Incident and dependency revisions stay frozen until an explicit new review.
 export const capabilityMethods={
- async openCapabilities(){
+ async openCapabilities(savedMessage='',startSkip=0){
   if(!this.state.item||this.state.phase.startsWith('saving'))return;
   const id=this.state.item.id,org=this.state.organization,g=this.newGeneration();
-  this.state={...this.empty(org),phase:'loading-capabilities'};this.render(this.state);
-  try{const item=await this.api.incident(org,id);if(!this.current(g))return;this.emit({phase:'capabilities',item});await this.loadCapabilities();}
-  catch(e){if(this.current(g))this.fail(e,{phase:'error'});}
+  this.state={...this.empty(org),phase:'loading-capabilities',capabilitiesStart:startSkip};this.render(this.state);
+  try{const item=await this.api.incident(org,id);if(!this.current(g))return;this.emit({phase:'capabilities',item,savedMessage});await this.loadCapabilities();}
+  catch(e){if(this.current(g))this.fail(e,{phase:'error',savedMessage});}
  },
  async loadCapabilities(){
   const s=this.state;if(s.phase!=='capabilities'||s.capabilitiesLoading||s.capabilityBase||s.capabilitiesChanged)return;
-  const skip=s.capabilities.length?s.capabilitiesNext:0;if(skip===null)return;
+  const skip=s.capabilities.length?s.capabilitiesNext:(s.capabilitiesStart??0);if(skip===null)return;
   const g=this.generation;this.emit({capabilitiesLoading:true,capabilitiesError:null});
   try{const p=await this.api.incidentCapabilities(s.organization,s.item.id,skip);if(!this.current(g))return;
    if(p.incidentRevision!==s.item.revision||p.items.some(c=>s.capabilities.some(old=>old.capabilityId===c.capabilityId))){this.emit({capabilitiesLoading:false,capabilitiesChanged:true});return;}
@@ -38,10 +38,10 @@ export const capabilityMethods={
  },
  async saveCapability(fields){
   const s=this.state;if(s.phase!=='capabilities'||!s.capabilityBase||s.conflict||s.uncertain)return;
-  const g=this.generation;this.emit({phase:'saving-capability',errorStatus:null});
+  const g=this.generation;this.emit({phase:'saving-capability',errorStatus:null,savedMessage:''});
   try{await this.api.assessIncidentCapability(s.organization,s.editBase.id,s.editBase.revision,s.capabilityBase,fields);if(!this.current(g))return;
-   this.emit({phase:'detail',capabilityBase:null,editBase:null,capabilities:[],capabilityLatest:null});this.saved(s.item);
-   await this.open(s.editBase.id,'Evaluación de capacidad guardada. La disponibilidad declarada requiere revisión humana.');
+   this.emit({phase:'capabilities',capabilityBase:null,editBase:null,capabilities:[],capabilityLatest:null});this.saved(s.item);
+   await this.openCapabilities('Evaluación de capacidad guardada. La disponibilidad declarada requiere revisión humana.',s.capabilityEditSkip);
   }catch(e){if(!this.current(g))return;if([401,403,404].includes(e.status))this.fail(e,{phase:'error'});else this.fail(e,{phase:'capabilities',conflict:e.status===409,uncertain:!e.status||e.status>=500});}
  }
 };

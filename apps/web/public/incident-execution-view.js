@@ -1,3 +1,5 @@
+import { badge, recommendedTaskId } from './workbench.js';
+import { memberRoleLabels } from './ux.js';
 import { ExecutionControlsView } from './execution-controls-view.js';
 import { canEditExecutionTask, taskTransitions, transitionLabels } from './incident-execution-tasks.js';
 import { runLabels, taskLabels } from './incident-executions.js';
@@ -128,7 +130,7 @@ export class IncidentExecutionView {
       s.executionRun ? 'Actualiza para incorporar la ejecución consultada al listado.' : 'No hay ejecuciones en esta página.');
     if (!selecting) {
       for (const row of page.items) {
-        $('execution-rows').append(this.button(`${runLabels[row.status]} · ${date(row.createdAt)} · ${row.id}`,
+        $('execution-rows').append(this.button(`${row.versionTitle ?? "Ejecución de playbook"} · ${runLabels[row.status]} · ${date(row.createdAt)}`,
           () => void this.view.controller.executionDetail(row.id), locked));
       }
     }
@@ -185,7 +187,7 @@ export class IncidentExecutionView {
     if (assigning) {
       const select = $('execution-task-assignee');
       const current = select.value;
-      const options = editor.candidates.map(row => new Option(row.email + ' · ' + row.role, row.membershipId));
+      const options = editor.candidates.map(row => new Option(row.email + ' · ' + (memberRoleLabels[row.role] ?? 'Miembro'), row.membershipId));
       if (task.status !== 'IN_PROGRESS') options.unshift(new Option('Sin responsable', 'unassigned'));
       select.replaceChildren(new Option('Selecciona un responsable', ''), ...options);
       select.value = current;
@@ -229,9 +231,34 @@ export class IncidentExecutionView {
   }
 
   renderRun(run, state, locked) {
+    // Navigation can re-render directly, independently of the outer workspace render.
+    $('execution-tasks').replaceChildren();
+    $('execution-dependencies').replaceChildren();
+    const ordered=[...run.tasks].sort((a,b)=>a.position-b.position);
+    if(this.focusRun!==run.id||!ordered.some(t=>t.id===this.focusTask)){this.focusRun=run.id;this.focusTask=recommendedTaskId(run);}
+    let guide=document.getElementById('ux-task-guide');
+    if(!guide){guide=document.createElement('section');guide.id='ux-task-guide';guide.className='ux-progress';$('execution-tasks').before(guide);}
+    const heading=document.createElement('h3');heading.textContent='Trabaja una tarea a la vez';
+    const help=document.createElement('p');help.textContent='Lee las instrucciones → registra el trabajo → adjunta evidencia → solicita aprobación si se requiere → completa la tarea. La sugerencia no sustituye permisos ni dependencias.';
+    const pos=ordered.findIndex(t=>t.id===this.focusTask);const count=document.createElement('p');count.textContent=pos<0?'Sin tareas':`Tarea ${pos+1} de ${ordered.length}: ${ordered[pos].code}`;
+    const controls=document.createElement('div');controls.className='incident-actions';
+    for(const [label,index] of [['← Tarea anterior',pos-1],['Tarea siguiente →',pos+1],['Ver tarea sugerida',ordered.findIndex(t=>t.id===recommendedTaskId(run))]]){
+      const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=label;button.disabled=locked||index<0||index>=ordered.length;
+      button.addEventListener('click',()=>{this.focusTask=ordered[index].id;this.renderRun(run,state,locked);document.getElementById('ux-task-'+this.focusTask)?.querySelector('summary')?.focus();});controls.append(button);
+    }
+    guide.replaceChildren(heading,help,count,controls);
     text('execution-run-title', run.versionTitle);
     text('execution-run-meta', `${runLabels[run.status]} · versión ${run.versionNumber} · revisión de ejecución ${run.revision} · ID ${run.id}`);
     $('execution-archived').hidden = run.versionStatus !== 'ARCHIVED';
+    text('execution-archived', 'Atención: esta versión fue retirada. Revisa Avisos de seguridad y el contexto vigente antes de continuar; la retirada no sustituye una decisión de seguridad.');
+    let progress = document.getElementById('ux-execution-progress');
+    if (!progress) { progress = document.createElement('div'); progress.id = 'ux-execution-progress'; progress.className = 'ux-progress'; $('execution-run-meta').after(progress); }
+    const finished = run.tasks.filter(t => ['COMPLETED','SKIPPED'].includes(t.status)).length;
+    const active = run.tasks.filter(t => t.status === 'IN_PROGRESS').length;
+    progress.replaceChildren();
+    const caption = document.createElement('p'); caption.textContent = `${finished} de ${run.tasks.length} tareas completadas u omitidas · ${active} en curso. Revisa los requisitos de cada tarea antes de avanzar.`;
+    const bar = document.createElement('progress'); bar.max = Math.max(1,run.tasks.length); bar.value = finished; bar.setAttribute('aria-label','Tareas completadas u omitidas');
+    progress.append(caption,bar);
     $('execution-finish-reason').hidden = !run.finishReason;
     text('execution-finish-reason', run.finishReason ? 'Motivo de término: ' + run.finishReason : '');
     $('execution-run-actions').hidden = Boolean(state.executionMode);
@@ -245,7 +272,7 @@ export class IncidentExecutionView {
       const title = document.createElement('strong');
       const instructions = document.createElement('p');
       const controls = document.createElement('p');
-      title.textContent = `${task.code} · ${taskLabels[task.status]}`;
+      title.textContent = task.code+' · '; title.append(badge(task.status,taskLabels[task.status]));
       instructions.textContent = task.instructions;
       controls.textContent = [
         task.isRequired ? 'Obligatoria' : 'Opcional',
@@ -253,7 +280,7 @@ export class IncidentExecutionView {
         task.requiresEvidence ? 'Requiere evidencia' : ''
       ].filter(Boolean).join(' · ');
       const assignee = document.createElement('p');
-      assignee.textContent = task.assignedMembershipId ? 'Responsable · membresía ' + task.assignedMembershipId : 'Sin responsable';
+      assignee.textContent = task.assignedMembershipId ? 'Responsable · ' + (task.assignedDisplay ?? 'Cuenta asignada') : 'Sin responsable';
       row.append(title, instructions, controls, assignee);
       if (!state.executionDenied && !state.executionMode && state.item.status === 'IN_RESPONSE') {
         const actions = document.createElement('div');
@@ -262,8 +289,8 @@ export class IncidentExecutionView {
           if (!canEditExecutionTask(run, task, mode)) continue;
           const button = document.createElement('button');
           button.type = 'button';
-          button.className = 'secondary';
-          button.textContent = label + ' · ' + task.code;
+          button.className = mode === 'state' ? 'primary' : 'secondary';
+          button.textContent = (mode === 'state' ? (task.status === 'IN_PROGRESS' ? 'Actualizar avance' : 'Iniciar o bloquear tarea') : label) + ' · ' + task.code;
           button.disabled = locked;
           button.addEventListener('click', () => void this.view.controller.openExecutionTask(task.id, mode));
           actions.append(button);
@@ -281,18 +308,25 @@ export class IncidentExecutionView {
         evidence.disabled = locked;
         evidence.addEventListener('click', () => void this.view.controller.openEvidence(run.id, task.id));
         controls.append(evidence);
+        const support = document.createElement('details'); support.className = 'ux-task-tools';
+        const summary = document.createElement('summary'); summary.textContent = 'Asistencia y decisiones adicionales · ' + task.code;
+        const supportActions = document.createElement('div'); supportActions.className = 'incident-actions'; support.append(summary,supportActions);
         for (const [mode, label] of [['explain', 'Explicar con IA'], ['adapt', 'Adaptar con IA']]) {
           const button = document.createElement('button');
           button.type = 'button';
-          button.className = 'secondary';
-          button.textContent = label + ' · ' + task.code;
+          button.className = mode === 'state' ? 'primary' : 'secondary';
+          button.textContent = (mode === 'state' ? (task.status === 'IN_PROGRESS' ? 'Actualizar avance' : 'Iniciar o bloquear tarea') : label) + ' · ' + task.code;
           button.disabled = locked;
           button.addEventListener('click', () => void this.view.controller.openAi(mode, run.id, task.id, task.code));
-          controls.append(button);
+          supportActions.append(button);
         }
-        controls.append(this.controlButton('Omisión · ' + task.code, 'skip', locked, task.id));
-        row.append(controls);
+        supportActions.append(this.controlButton('Omisión · ' + task.code, 'skip', locked, task.id));
+        row.append(controls,support);
       }
+      row.id='ux-task-'+task.id;
+      const detail=document.createElement('details');detail.className='guided-task';detail.open=task.id===this.focusTask;
+      detail.addEventListener('toggle',()=>{if(detail.open)this.focusTask=task.id;});
+      const summary=document.createElement('summary');summary.append(title);detail.append(summary,...row.childNodes);row.append(detail);
       $('execution-tasks').append(row);
     }
     for (const edge of run.dependencies) {

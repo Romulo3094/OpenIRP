@@ -234,7 +234,8 @@ export class AdministrationView {
       button.setAttribute('aria-label', 'Editar membresía · ' + (row.email ?? row.userId));
       button.disabled = this.saving;
       button.addEventListener('click', () => { if (this.confirmEdit()) this.edit(row); });
-      li.append(identity, info, id, button);
+      const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='Copiar ID de cuenta';copy.setAttribute('aria-label','Copiar ID de cuenta · '+(row.email??'miembro'));copy.disabled=this.saving;copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(row.userId);copy.textContent='ID copiado';}catch{copy.textContent='No se pudo copiar';}});
+      li.append(identity, info, id, copy, button);
       $('rows').append(li);
     }
     $('add-form').hidden = !this.rows;

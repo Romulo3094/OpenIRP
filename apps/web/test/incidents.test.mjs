@@ -63,5 +63,5 @@ test('gateway permits only exact new routes and bounded unambiguous parameters',
  assert.equal(resolveRoute(new URL(root+'/'+id+'/events?afterRevision=50&limit=50')),'GET');
  for(const suffix of ['/../users','/'+id+'?scope=all','/'+id+'/events?afterRevision=-1','/'+id+'/events?afterRevision=1&afterRevision=2','/'+id+'/events?afterRevision=9007199254740992'])assert.ok(!resolveRoute(new URL(root+suffix)));
  assert.equal(resolveRoute(new URL('https://localhost:7443/api/catalogs/incident-categories?skip=0&limit=100')),'GET');
- assert.ok(!resolveRoute(new URL('https://localhost:7443/api/catalogs/incident-categories?includeInactive=true')));
+ assert.ok(!resolveRoute(new URL('https://localhost:7443/api/catalogs/incident-categories?includeInactive=invalid')));
 });

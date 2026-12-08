@@ -1,11 +1,11 @@
 // Replies are owned by the same tenant/navigation generation as the incident.
 export const assetMethods={
- async openAssets(){
+ async openAssets(savedMessage=''){
   if(!this.state.item||this.state.phase.startsWith('saving'))return;
   const id=this.state.item.id,org=this.state.organization,g=this.newGeneration();
   this.state={...this.empty(org),phase:'loading-assets'};this.render(this.state);
-  try{const item=await this.api.incident(org,id);if(!this.current(g))return;this.emit({phase:'assets',item});await this.loadAssets();}
-  catch(e){if(this.current(g))this.fail(e,{phase:'error'});}
+  try{const item=await this.api.incident(org,id);if(!this.current(g))return;this.emit({phase:'assets',item,savedMessage});await this.loadAssets();}
+  catch(e){if(this.current(g))this.fail(e,{phase:'error',savedMessage});}
  },
  async loadAssets(){
   if(this.state.phase!=='assets'||this.state.assetsLoading||this.state.assetMode)return;
@@ -41,11 +41,11 @@ export const assetMethods={
  async saveAsset(fields){
   const s=this.state;if(s.phase!=='assets'||!s.assetMode||s.conflict||s.uncertain||s.inventoryLoading||s.inventoryError!==null)return;
   if(['attach','link'].includes(s.assetMode)&&!s.inventory.some(a=>a.id===fields.assetId&&a.status==='Active'))throw new Error('Unavailable inventory asset');
-  const g=this.generation;this.emit({phase:'saving-assets',errorStatus:null});
+  const g=this.generation;this.emit({phase:'saving-assets',errorStatus:null,savedMessage:''});
   try{await this.api.changeIncidentAsset(s.organization,s.editBase.id,s.editBase.revision,s.assetMode,{...fields,association:s.assetAssociation});if(!this.current(g))return;
    // Success receipt is authoritative. Reload explicitly; a failed follow-up GET never replays a write.
-   this.emit({phase:'detail',assetMode:null,editBase:null,inventory:[],assets:[],savedMessage:'Cambio confirmado. Actualizando el detalle…'});
-   this.saved(s.item);await this.open(s.editBase.id,'Cambio guardado. Consulta los activos y la evaluación vigentes.');
+   this.emit({phase:'assets',assetMode:null,editBase:null,inventory:[],assets:[],savedMessage:'Cambio confirmado. Actualizando los activos…'});
+   this.saved(s.item);await this.openAssets('Cambio guardado. Consulta los activos y la evaluación vigentes.');
   }catch(e){if(!this.current(g))return;if([401,403,404].includes(e.status))this.fail(e,{phase:'error'});else this.fail(e,{phase:'assets',conflict:e.status===409,uncertain:!e.status||e.status>=500});}
  }
 };

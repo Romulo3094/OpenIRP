@@ -7,6 +7,7 @@ const outcomes = { VALID: 'Resultado disponible', INVALID: 'Respuesta inválida'
 const decisions = { ACCEPTED: 'Aceptada', REJECTED: 'Rechazada', CONVERTED: 'Convertida en borrador privado' };
 const errors = { ai_disabled: 'La IA local está desactivada en la API.', ai_busy: 'El modelo local está ocupado.',
   ai_timeout: 'El modelo local superó el tiempo disponible.', ai_local_model_missing: 'El modelo aprobado no está instalado.',
+  ai_context_too_large: 'El contexto supera el tamaño admitido por la IA local. Usa una plantilla más breve o continúa con el flujo manual.',
   ai_context_changed: 'Consulta nuevamente el contexto antes de generar otra sugerencia.' };
 const inputs = {
   category: 'Categoría', status: 'Estado', severity: 'Severidad', maximumSeverity: 'Severidad máxima',
@@ -27,7 +28,7 @@ function display(value) {
   if (Array.isArray(value)) return value.map(display).join('\n\n') || 'Ninguno';
   if (typeof value === 'object') return Object.entries(value).filter(([key]) => key !== 'schemaVersion')
     .map(([key, field]) => (inputs[key] ?? key) + ' · ' + display(field)).join('\n');
-  return String(value);
+  return ({REGISTERED:'Registrado',UNDER_EVALUATION:'En evaluación',IN_RESPONSE:'En respuesta',RESOLVED:'Resuelto',CLOSED:'Cerrado',DISCARDED:'Descartado',PENDING:'Pendiente',IN_PROGRESS:'En curso',COMPLETED:'Completado',CANCELLED:'Cancelado',Low:'Baja',Medium:'Media',High:'Alta',Critical:'Crítica',REQUIRED:'Obligatoria',RECOMMENDED:'Recomendada'})[value] ?? String(value);
 }
 function listItem(parent, heading, body) {
   const row = document.createElement('li');
@@ -80,6 +81,10 @@ export class IncidentAiView {
     $('generate-form').addEventListener('submit', event => {
       event.preventDefault();
       void controller.saveAi('generate', $('generate-reason').value);
+    });
+    $('open-draft').addEventListener('click', () => {
+      const row = this.view.state.ai?.selected;
+      if (!this.view.saving && row?.decision?.decision === 'CONVERTED' && this.confirmLeave()) this.view.callbacks.openDraft?.(row.decision.targetPlaybookId);
     });
     $('decision').addEventListener('change', () => { $('decision-effect').hidden = $('decision').value !== 'convert'; });
     $('decision-form').addEventListener('submit', event => {
@@ -174,6 +179,8 @@ export class IncidentAiView {
   renderResult(scope, locked) {
     const row = scope.selected;
     $('result').hidden = !row;
+    $('open-draft').hidden = !row || row.decision?.decision !== 'CONVERTED';
+    $('open-draft').disabled = locked;
     const key = row?.id ?? '';
     const fresh = key !== this.resultKey;
     this.resultKey = key;
@@ -185,7 +192,17 @@ export class IncidentAiView {
     if (row.outcome === 'VALID') {
       if (row.recommendation) listItem($('output'), row.recommendation.stepCode, row.recommendation.guidance);
       if (row.summary) listItem($('output'), 'Resumen', row.summary.overview);
-      for (const step of row.notes?.steps ?? []) listItem($('output'), step.stepCode, step.guidance);
+      for (const step of row.notes?.steps ?? []) {
+        const entry = listItem($('output'), step.stepCode, step.guidance);
+        const sameSource = scope.context?.contextToken === row.contextToken && scope.context?.playbookId === row.sourcePlaybookId && scope.context?.versionId === row.sourceVersionId;
+        const original = sameSource ? scope.context.input.steps?.find(source => source.code === step.stepCode) : null;
+        if (original) {
+          const comparison=document.createElement('details');comparison.className='ux-technical';
+          const heading=document.createElement('summary');heading.textContent='Comparar con las instrucciones originales';
+          const body=document.createElement('p');body.className='incident-preserve';body.textContent=original.instructions;
+          comparison.append(heading,body);entry.append(comparison);
+        }
+      }
       const data = row.recommendation ?? row.summary ?? row.notes;
       for (const [name, entries] of [['Advertencias', data.cautions], ['Supuestos', data.assumptions], ['Datos desconocidos', data.unknowns]]) {
         if (entries?.length) listItem($('output'), name, entries.join('\n'));

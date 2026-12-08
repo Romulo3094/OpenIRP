@@ -5,7 +5,9 @@ import { assistanceRoot, decisionBody, generationBody, operations, validateAiCon
 const root = (item, scope) => assistanceRoot(item, scope.runId, scope.taskId);
 const historyPath = (item, scope) => root(item, scope) + operations[scope.mode].history;
 const canReadWithoutContext = error => [403, 404, 409].includes(error.status);
-const errorText = (error, fallback) => ({
+const errorText = (error, fallback) => error.status === 409 && error.code === 'ai_context_too_large'
+  ? 'La plantilla supera el tamaño admitido por la IA local. Selecciona un playbook más breve o continúa con el flujo manual; actualizar no reduce su tamaño.'
+  : ({
   403: 'Tu rol o asignación no permite esta acción.',
   404: 'El recurso no está disponible en este contexto.',
   409: 'El contexto cambió o la acción ya no está disponible. Actualiza la consulta.',
@@ -170,8 +172,14 @@ export const aiMethods = {
       if (selected.outcome === 'STALE') base.context = null;
       this.emit({ phase: 'ai', ai: { ...base, busy: true } });
       try {
-        const page = await history(this.api, item, ai, 0);
-        if (active()) this.emit({ ai: { ...base, page, selected: page.items.find(row => row.id === selected.id) ?? selected } });
+        // History rows are not decision authority. Read the current assessment and its scoped
+        // review context after every confirmed mutation, before enabling a human decision.
+        const [page, detail] = await Promise.all([
+          history(this.api, item, ai, 0),
+          this.api.request(historyPath(item, ai) + '/' + selected.id)
+        ]);
+        const hydrated = validateAssessment(detail, item, ai, selected.id);
+        if (active()) this.emit({ ai: { ...base, busy: false, page, selected: hydrated } });
       } catch (error) {
         if (active()) this.aiFailure(error, base, 'La acción quedó registrada. Actualiza para consultar el historial.', true);
       }

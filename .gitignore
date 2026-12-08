@@ -91,3 +91,6 @@ graphify-out/
 # Codex
 codex-out/
 .codex
+
+# Registro privado de administración local
+/OpenIRP_Documentacion/Registro_Administrador_OpenIRP.md

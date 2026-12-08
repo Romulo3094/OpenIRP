@@ -41,3 +41,25 @@ test('gateway permits only scoped inference and the exact proposal context query
   assert.equal(route(incident + '/playbook-proposal-context?playbook=' + source.id + '&playbook=' + source.id), null);
   assert.equal(route(incident + '/playbook-proposals/' + id(7) + '/publish', 'POST'), undefined);
 });
+
+
+test('oversized proposal context explains the limit instead of asking for repeated refreshes', async () => {
+  const { aiMethods } = await import('../public/incident-ai.js');
+  let state;
+  aiMethods.aiFailure.call({ emit: next => { state = next; } },
+    { status: 409, code: 'ai_context_too_large' }, { mode: 'proposal', context: null }, 'No se pudo consultar la versión.');
+  assert.match(state.ai.message, /plantilla supera el tamaño/i);
+  assert.match(state.ai.message, /flujo manual/);
+  assert.match(state.ai.message, /actualizar no reduce/i);
+  assert.equal(state.ai.busy, false);
+  assert.equal(state.ai.context, null);
+});
+
+test('context size error cannot hide access denial', async () => {
+  const { aiMethods } = await import('../public/incident-ai.js');
+  let state;
+  aiMethods.aiFailure.call({ emit: next => { state = next; } },
+    { status: 403, code: 'ai_context_too_large' }, { mode: 'proposal', context: {} }, 'Fallback');
+  assert.match(state.ai.message, /rol o asignación/);
+  assert.equal(state.ai.context, null);
+});

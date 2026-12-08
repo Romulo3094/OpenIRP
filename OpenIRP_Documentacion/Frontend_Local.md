@@ -605,7 +605,7 @@ En el detalle del incidente aparecen **Resumen con IA local** y **Propuestas con
 
 El historial indica el resultado, el estado de revisión y si el contexto sigue vigente. Las recomendaciones y resúmenes admiten aceptación o rechazo. Las propuestas permiten rechazar o crear un borrador privado a partir de una versión publicada autorizada. La publicación del borrador conserva su flujo de revisión habitual. Las afirmaciones del modelo deben contrastarse con los datos del incidente.
 
-La API usa **qwen3:4b-instruct** en Ollama local con razonamiento desactivado. Para probar este bloque con el modelo instalado, define `$env:LocalAI__Enabled = 'true'` en la terminal que inicia la API y ejecuta `./ci/Start-LocalApi.ps1 -HttpsUrl https://localhost:7743`. Reinicia el gateway web para cargar las rutas. Cuando el servicio no está disponible, la interfaz conserva el historial y muestra que el flujo manual está disponible.
+La API usa **qwen3:4b-instruct** en Ollama local con razonamiento desactivado. Desde el 2026-11-20, `appsettings.Development.json` habilita la asistencia en Development, también al depurar desde VS Code. Ollama y el modelo deben estar disponibles en `http://127.0.0.1:11435`. La configuración base mantiene la IA desactivada en otros entornos. Para iniciar la API local ejecuta `./ci/Start-LocalApi.ps1 -HttpsUrl https://localhost:7743`; una variable `LocalAI__Enabled` explícita prevalece sobre el archivo. Reinicia el gateway web para cargar las rutas. Cuando el servicio no está disponible, la interfaz conserva el historial y muestra que el flujo manual está disponible.
 
 Pasaron 206 pruebas del frontend y la compilación Release. Se probaron las cuatro operaciones con qwen3:4b-instruct sin razonamiento, datos sintéticos y PostgreSQL desechable. En navegador se registró el rechazo de un resumen que añadió una afirmación sin respaldo y se convirtió una propuesta en un borrador privado. HTTPS comprobó las decisiones de tarea, el borrador privado, el rechazo de una revisión obsoleta y la denegación a Viewer. [Comprobación HTTPS](../artifacts/frontend-iteration8/https-verification.json) · [Captura de revisión](../artifacts/frontend-iteration8/evidencias/resumen-rechazado.png).
 
@@ -620,3 +620,21 @@ En **Membresías** se puede consultar las cuentas de la organización, incorpora
 Pasaron 206 pruebas del frontend, siete pruebas de integración de identidad y la compilación Release. El navegador comprobó el alta, el cambio de rol, el bloqueo del último administrador y el aislamiento al cambiar a una organización donde la cuenta es Viewer. HTTPS confirmó que la cuenta inicial puede entrar, que la membresía puede incorporarse y editarse, y que la API rechaza solicitudes sin CSRF, precondiciones ausentes, revisiones obsoletas y accesos fuera de alcance. Se usó PostgreSQL 17 desechable. [Comprobación HTTPS](../artifacts/frontend-iteration9/https-verification.json) · [Evidencia del último administrador](../artifacts/frontend-iteration9/evidencias/proteccion-ultimo-admin.png).
 
 Reinicia la API y el gateway web para cargar el módulo. Sigue la validación integral del frontend del MVP.
+
+## Corrección de contexto de propuestas (2026-11-20)
+
+El mensaje ai_context_too_large ahora explica que una plantilla excede el tamaño admitido y ofrece seleccionar una más breve o continuar manualmente. Las tres guías del catálogo libre se verificaron completas con el nuevo presupuesto acotado para propuestas. Pasaron 208 pruebas del frontend y la comprobación de sintaxis. Al actualizar una sesión de depuración previa, reiniciar la API y recargar el navegador. [Detalles de la corrección](Bitacora_Desarrollo_OpenIRP.md).
+
+
+## Correcciones UX/UI (2026-11-20)
+
+El frontend incorpora controles compartidos, secciones del incidente, retorno al caso, enlace copiable, filtros limitados a la página, cuenta/rol y editor por pasos. La IA consulta el detalle vigente después de guardar antes de habilitar decisiones humanas. La API aporta etiquetas de categorías, responsables y versiones dentro del ámbito autorizado.
+
+Reiniciar API y gateway para cargar contratos y recursos nuevos `/ux.js` y `/ux.css`; después recargar el navegador. No requiere migración adicional. Pasaron 215 pruebas del frontend y 38 de integración. [Informe, evidencias y pendientes](Correcciones_UX_UI_2026-11-20.md).
+
+
+## Flujo guiado y mantenedores (2026-12-07)
+
+Recorrido de trece etapas, estados con colores/texto, tareas individuales, confirmación CIA/Contexto sin cambios artificiales, sesión con renovación por actividad real y módulo Mantenedores. Se corrigió el bloqueo del acceso y se añadió recuperación de arranque.
+
+Para probar en la instalación habitual: abrir https://localhost:7744 y recargar con Ctrl+F5. API/frontend quedaron levantados localmente; detener instancias existentes antes de iniciar otro perfil F5. No requiere migraciones nuevas. [Guía completa, política de sesión y alcance](Mejoras_Usabilidad_Flujo_2026-12-07.md).

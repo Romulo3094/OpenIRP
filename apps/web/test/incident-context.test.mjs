@@ -40,7 +40,7 @@ test('uncertain context outcome blocks replay and explicit400 remains recoverabl
  for(const e of [new Error('network'),{status:500},{status:502},{status:400}]){const a=mock(),c=controller(a);let writes=0;a.assessIncidentContext=async()=>{writes++;throw e;};await c.openContext();await c.beginContext();await c.saveContext(fields);await c.saveContext(fields);assert.equal(c.state.uncertain,e.status!==400);assert.equal(writes,e.status===400?2:1);}
 });
 test('context double submit and navigation during save cannot create another evaluation',async()=>{
- const a=mock(),pending=deferred(),c=controller(a);let writes=0;a.assessIncidentContext=()=>{writes++;return pending.promise;};await c.openContext();await c.beginContext();const work=c.saveContext(fields);await c.saveContext(fields);await c.openContext();await c.open(i);pending.resolve(result());await work;assert.equal(writes,1);assert.equal(c.state.phase,'detail');assert.match(c.state.savedMessage,/contexto operativo guardada/);
+ const a=mock(),pending=deferred(),c=controller(a);let writes=0;a.assessIncidentContext=()=>{writes++;return pending.promise;};await c.openContext();await c.beginContext();const work=c.saveContext(fields);await c.saveContext(fields);await c.openContext();await c.open(i);pending.resolve(result());await work;assert.equal(writes,1);assert.equal(c.state.phase,'context');assert.match(c.state.savedMessage,/contexto operativo guardada/);
 });
 test('scope switch invalidates context detail, authorization, comparison and write responses',async()=>{
  for(const kind of ['detail','authorization','comparison','write']){const a=mock(),pending=deferred(),c=controller(a);let work;
@@ -52,7 +52,7 @@ test('context denial clears private snapshots and pending comparison cannot rest
 });
 test('old401 cannot expire new organization and confirmed context write cannot replay after failed GET',async()=>{
  const a=mock(),pending=deferred();let expired=0;const c=controller(a,()=>expired++);a.incidentContext=()=>pending.promise;const work=c.openContext();c.setOrganization(other);pending.reject({status:401});await work;assert.equal(expired,0);
- c.setOrganization(o);c.emit({phase:'detail',item:item()});a.incidentContext=async()=>item();await c.openContext();await c.beginContext();let writes=0;a.assessIncidentContext=async()=>{writes++;return result();};a.incident=async()=>{throw{status:503};};await c.saveContext(fields);await c.saveContext(fields);assert.equal(writes,1);assert.equal(c.state.phase,'error');assert.equal(c.state.contextEditing,false);
+ c.setOrganization(o);c.emit({phase:'detail',item:item()});a.incidentContext=async()=>item();await c.openContext();await c.beginContext();let writes=0;a.assessIncidentContext=async()=>{writes++;return result();};a.incident=async()=>{throw{status:503};};await c.saveContext(fields);await c.saveContext(fields);assert.equal(writes,1);assert.equal(c.state.phase,'context');assert.equal(c.state.contextEditing,false);
 });
 test('context gateway permits exact PUT and rejects force parameters or extra routes',()=>{
  const root=`https://localhost:7443/api/organizations/${o}/incidents/${i}/context`;assert.equal(resolveRoute(new URL(root),'PUT'),'PUT');for(const path of [root+'?force=true',root+'?expectedRevision=1',root+'/history',root+'/extra'])assert.ok(!resolveRoute(new URL(path),'PUT'));

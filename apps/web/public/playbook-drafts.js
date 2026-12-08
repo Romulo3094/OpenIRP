@@ -5,6 +5,7 @@ export const limits = Object.freeze({ steps: 100, dependencies: 500, requirement
 export const levels = ['Required', 'Recommended'];
 
 export function draftPath(organization) {
+  if (organization === 'platform' || organization === null) return '/api/platform/playbooks';
   if (!isUuid(organization)) throw new Error('Organización inválida.');
   return `/api/organizations/${organization}/playbooks`;
 }
@@ -14,7 +15,7 @@ export function draftPage(page, organization, skip) {
       !(page.nextSkip === null || (page.items.length === 50 && page.nextSkip === skip + 50 && page.nextSkip <= 1000000))) {
     throw new Error('Respuesta de listado inválida.');
   }
-  for (const item of page.items) validatePlaybookSummary(item, organization, 'private', false);
+  for (const item of page.items) validatePlaybookSummary(item, organization === 'platform' ? null : organization, organization === 'platform' || organization === null ? 'public' : 'private', false);
   if (new Set(page.items.map(item => item.id.toLowerCase())).size !== page.items.length) {
     throw new Error('El listado contiene identificadores repetidos.');
   }
@@ -22,7 +23,7 @@ export function draftPage(page, organization, skip) {
 }
 
 export function draftDetail(item, organization, id) {
-  validatePlaybookSummary(item?.playbook, organization, 'private', false);
+  validatePlaybookSummary(item?.playbook, organization === 'platform' ? null : organization, organization === 'platform' || organization === null ? 'public' : 'private', false);
   if ((id && item.playbook.id.toLowerCase() !== id.toLowerCase()) || !isUuid(item.versionId) ||
       !Number.isSafeInteger(item.versionNumber) || item.versionNumber < 1 ||
       !['DRAFT', 'IN_REVIEW', 'PUBLISHED', 'ARCHIVED'].includes(item.status) ||
@@ -70,18 +71,24 @@ export function validateDraftContent(content) {
 
   const outgoing = new Map();
   const positions = new Set();
-  for (const step of content.steps) {
+  for (const [rowIndex, step] of content.steps.entries()) {
+    let field = /^[A-Z][A-Z0-9_]{0,59}$/.test(step.code) ? 'position' : 'code';
+    try {
     if (!/^[A-Z][A-Z0-9_]{0,59}$/.test(step.code) || !Number.isInteger(step.position) ||
         step.position < 1 || step.position > 10000) {
       throw new Error('Cada paso necesita un código en mayúsculas y una posición entre 1 y 10000.');
     }
     if (outgoing.has(step.code) || positions.has(step.position)) {
+      field = outgoing.has(step.code) ? 'code' : 'position';
       throw new Error('Los códigos y las posiciones de los pasos deben ser únicos.');
     }
+    field = 'phase';
     step.phase = checkedText(step.phase, `La fase de ${step.code}`, 60);
+    field = 'instructions';
     step.instructions = checkedText(step.instructions, `Las instrucciones de ${step.code}`, 8000);
     outgoing.set(step.code, new Set());
     positions.add(step.position);
+    } catch(error) { throw Object.assign(error, { section:'steps', rowIndex, field }); }
   }
 
   const incoming = new Map([...outgoing.keys()].map(code => [code, 0]));

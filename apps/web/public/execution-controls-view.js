@@ -57,6 +57,9 @@ export class ExecutionControlsView {
     $('assessment').hidden = action !== 'request' || kind === 'approval';
     $('relationship-field').hidden = action !== 'approve';
     $('justification-field').hidden = action !== 'approve' || $('relationship').value !== 'self';
+    const submit = $('form').querySelector('button[type=submit]');
+    submit.textContent = ({continue:'Confirmar continuidad de esta ejecución',securityCancel:'Confirmar cancelación por seguridad',cancel:'Confirmar cancelación de ejecución',complete:'Confirmar finalización de ejecución'})[action] ?? 'Registrar decisión de ejecución';
+    submit.classList.toggle('ux-danger', ['securityCancel','cancel','revoke'].includes(action));
     text('effect', action === 'approve' && kind === 'skip' ? 'Aprobar marca la tarea como omitida.' : effects[action] ?? '');
   }
 
@@ -71,6 +74,7 @@ export class ExecutionControlsView {
       $('action').replaceChildren();
     }
     $('panel').hidden = !control;
+    $('panel').classList.toggle('ux-warning-panel', control?.kind === 'security' && Boolean(control.security?.currentHold));
     $('history').replaceChildren();
     if (!control) {
       text('context', '');

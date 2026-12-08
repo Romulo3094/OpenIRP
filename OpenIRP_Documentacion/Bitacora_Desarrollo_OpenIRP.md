@@ -1015,3 +1015,121 @@ Se incorporó el alta transaccional de organizaciones con su primer ORG_ADMIN de
 Pasaron 206 pruebas del frontend, siete pruebas de integración de identidad y la compilación Release. El navegador comprobó el alta, el cambio de rol, el bloqueo del último administrador y el aislamiento al cambiar a una organización donde la cuenta es Viewer. HTTPS confirmó que la cuenta inicial puede entrar, que la membresía puede incorporarse y editarse, y que la API rechaza solicitudes sin CSRF, precondiciones ausentes, revisiones obsoletas y accesos fuera de alcance. Se usó PostgreSQL 17 desechable. [Guía y evidencias](Frontend_Local.md).
 
 Sigue la validación integral del frontend del MVP.
+
+## 58. Catálogo público inicial de playbooks libres (2026-11-20)
+
+Se añadieron tres playbooks públicos en español para PHISHING, ACCOUNT_COMPROMISE y RANSOMWARE. Son adaptaciones resumidas de IRM 16, 22 y 17 de CERT Société Générale y CERT aDvens bajo CC BY 3.0. La atribución, fuentes, licencia, cambios y ausencia de garantías se conservan en cada guía. Cada una incluye seis tareas, cinco dependencias, evidencia obligatoria, aprobaciones de acciones sensibles y requisitos de capacidades.
+
+La instalación es un comando local explícito con PLATFORM_ADMIN activo y justificación de aprobación propia, reutilizando creación, revisión y publicación auditadas. No crea usuarios ni aplica migraciones. Un bloqueo de sesión impide importaciones simultáneas; las versiones originales identifican las entradas ya instaladas para conservar ediciones y retiros. Cada transición es transaccional; un fallo intermedio conserva borradores/revisiones para resolución administrativa, sin publicación automática en el reintento.
+
+Compilación Release correcta: cero errores y advertencias. Pasaron 93 pruebas de integración en PostgreSQL 17 desechable, incluidas cinco nuevas para publicación con atribución, permisos, conservación de cambios/retiros, prevalidación y concurrencia. También se comprobó el rechazo del comando sin habilitación explícita.
+
+Se creó un respaldo de openirp_dev con acceso restringido y se verificó su restauración completa en otro contenedor sin red antes de instalar. La base local quedó con tres guías PUBLISHED, revisión 3, seis pasos y dos registros de revisión por guía. La repetición no creó nuevas entradas. Se conservaron las 33 migraciones existentes y los cambios locales previos. No se modificó el frontend ni se publicó en GitHub.
+
+[Fuentes, licencia, uso e instalación](Catalogo_Playbooks_Libres.md). Evidencias y respaldo privado en `artifacts/public-starter-catalog/`. El grafo AST y su visualización local se actualizaron; la visualización agrupa comunidades por superar 5000 nodos.
+
+## 59. Habilitación de IA en desarrollo local (2026-11-20)
+
+Se diagnosticó el resultado `ai_disabled`: VS Code iniciaba la API en Development, que heredaba LocalAI:Enabled=false de la configuración base. Se agregó la habilitación persistente solo en appsettings.Development.json, conservando qwen3:4b-instruct, Ollama loopback y timeout de 45 segundos. La configuración base de otros entornos conserva Enabled=false.
+
+Ollama confirmó el modelo instalado. Una consulta sintética con think=false respondió correctamente en 7018 ms, sin salida de razonamiento. La API existente continuó Healthy y no hubo sobrescrituras de esta opción en user-secrets ni en las variables de entorno comprobadas. No se ejecutó una consulta sobre incidentes reales: el usuario debe volver a consultar, ya que el resultado histórico de IA desactivada se conserva. Evidencia técnica en artifacts/local-ai-enable/ollama-check.json. No se requirieron cambios de código, compilación ni migraciones.
+
+## 60. Corrección de contexto de propuestas de IA (2026-11-20)
+
+Se corrigió `ai_context_too_large` al consultar la propuesta de los playbooks iniciales. La plantilla completa excedía el presupuesto conservador de 4096 usado también para consultas de una tarea. Las propuestas ahora usan 4096 cuando caben y hasta 8192 cuando requieren el contexto adicional; la validación previa y el transporte usan el mismo presupuesto. Las consultas de resumen/explicación/adaptación conservan 4096. No se truncan pasos ni controles y los contextos que exceden el máximo siguen rechazándose antes de llamar al modelo.
+
+Se mantienen qwen3:4b-instruct, think=false, salida máxima de 384 tokens, timeout y rechazo de razonamiento/herramientas. El frontend muestra un mensaje específico para plantillas demasiado grandes, sin sugerir una actualización que no resolvería el tamaño. La aceptación y conversión siguen requiriendo revisión humana y contexto vigente.
+
+Validación: compilación Release con 0 errores y 0 advertencias; 100 pruebas de transporte; 71 de integración en PostgreSQL 17 desechable; 208 del frontend y comprobación de sintaxis. Se verificaron los tres catálogos publicados completos, incluido acceso al contexto desde el servicio de propuestas. Una consulta real de la plantilla de phishing al modelo local devolvió VALID sin razonamiento en 10116 ms. Se usó solo contenido público y contexto sintético, sin consultar incidentes reales. La base habitual y las migraciones no se modificaron.
+
+Archivos principales: Infrastructure/Assistance/OllamaLocalAssistant.cs y OllamaPlaybookProposals.cs; frontend incident-ai.js e incident-ai-view.js; regresiones ProposalTransportTests.cs, StarterCatalogProposalTransportTests.cs, PublicStarterCatalogTests.cs e incident-ai.test.mjs. Evidencias en artifacts/proposal-context-fix/. Grafo AST y visualización local actualizados.
+
+La instancia abierta bajo el depurador carga la compilación Debug: detener y volver a iniciar la depuración para recompilar/cargar la corrección; después recargar el navegador y seleccionar nuevamente la plantilla. No se cerró forzosamente la sesión de depuración del usuario.
+
+## 61. Auditoría UX/UI ejecutada y plan de corrección (2026-11-20)
+
+Se ejecutó la aplicación en una instancia HTTPS aislada con PostgreSQL 17 desechable y datos sintéticos. Se revisaron acceso, inicio, incidentes/evaluaciones, evidencias, IA, playbooks/publicación, ejecuciones, seguridad, administración y variantes de rol. Se completó un caso desde el registro hasta el cierre directo en revisión 12, una propuesta real de IA convertida en borrador y una publicación privada de prueba.
+
+Se conservaron 22 capturas y 27 mediciones. El diagnóstico registra 18 hallazgos y propone seis iteraciones: componentes de IA/Evidencias; detalle y navegación; respuesta y seguridad; autoría/IA; cierre guiado; administración y accesibilidad. La muestra de contraste de Playbooks no mostró fallos en 34 elementos; no se declara certificación WCAG completa. La protección de cambios sin guardar se comprobó y se conserva como comportamiento positivo.
+
+La base habitual quedó idéntica al snapshot previo; se retiraron los servidores y contenedor de pruebas propios. No se modificó código del aplicativo durante esta auditoría. [Diagnóstico, cobertura, evidencias y plan](Auditoria_UX_UI_Plan_Correccion_2026-11-20.md). Capturas y galería en artifacts/ux-ui-audit-20261120/.
+
+
+## 62. Correcciones UX/UI locales (2026-11-20)
+
+Entrega transversal de formularios, navegación del incidente, etiquetas por organización, continuidad de revisión de IA, acceso a borrador convertido, editor por pasos, progreso/seguridad de ejecuciones, preparación de cierre, filtros y cabecera de cuenta/rol. Se preservaron los cambios locales previos; no se hicieron commit ni push.
+
+Compilación Release correcta; 215 pruebas de frontend y 38 de integración PostgreSQL desechable correctas. Resumen real del modelo local válido en 11,8 s y revisión humana registrada. Guardado de editor/dependencia confirmado en revisión 2. Nueve capturas seleccionadas y galería local; snapshot de base habitual y limpieza verificados. Las últimas mejoras de copiado y errores por paso tienen pruebas de código, sin captura posterior.
+
+[Cambios, cobertura, archivos y pendientes por hallazgo](Correcciones_UX_UI_2026-11-20.md). Quedan la revisión integral de accesibilidad, historial nativo entre subpantallas y los refinamientos expresamente listados; no se presenta esta entrega como certificación WCAG ni cierre total de los 18 hallazgos.
+
+
+## 63. Padding en listados y subsección seleccionada (2026-11-21)
+
+Se añadieron márgenes interiores a las tablas de Inicio e Incidentes, incluidos sus filtros, con ajuste móvil. La navegación secundaria de Evaluación y Cierre ahora muestra la sección activa y limpia la marca de la anterior mediante aria-current.
+
+Sintaxis y 217 pruebas frontend correctas. Navegador: 24 px de inset en ambos listados; selección única comprobada en Activos, Impacto CIA y Contexto, conservando Evaluación activa. Se recargó la pestaña del usuario, sin modificar datos ni reiniciar API/gateway. Tres capturas necesarias y registro en artifacts/ux-spacing-navigation-20261121/. Archivos: ux.css, ux.js y test/ux.test.mjs. Sin push ni merge.
+
+
+## 64. Guardar Evaluación sin regresar a Resumen (2026-11-21)
+
+Activos, Capacidades, CIA, Contexto, Criticidad y Severidad conservan su subsección tras guardar. Se cierra el formulario, se muestran datos actualizados y se enfoca la confirmación, manteniendo la selección principal y secundaria. Capacidades conserva además la página del catálogo; las comparaciones antiguas no restauran snapshots previos después del guardado.
+
+Sintaxis y 222 pruebas frontend correctas. Se guardaron las seis subsecciones en el navegador sobre un incidente sintético (revisiones 5 a 10), con la selección correspondiente conservada. No hubo cambios de API ni escrituras en incidentes reales. Evidencia, alcance y archivos en artifacts/evaluation-stay-20261121/verificacion.md. Recargar la pestaña para cargar JS actualizado; sin push ni merge.
+
+
+## 65. Fiabilidad de evaluaciones y sesión activa (2026-12-07)
+
+CIA y Contexto permiten ratificar los valores existentes con un motivo válido, conservando los desconocidos. Renovación explícita por actividad real, inactividad de 30 minutos y máximo de ocho horas, con aviso. Lecturas pasivas no renuevan; logout espera la renovación pendiente. Recuperación en memoria de campos compatibles, ligada a cuenta/organización/incidente, sin contraseñas, archivos ni replay. Compilación Release correcta y cinco pruebas finales de sesión aprobadas.
+
+[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+
+
+## 66. Estados semánticos y acciones agrupadas (2026-12-07)
+
+Etiquetas con color, símbolo y texto para los estados de trabajo, revisión, omisión, cancelación, bloqueo y disponibilidad; fallback neutral. Acciones del incidente agrupadas por evaluación, respuesta, cierre y administración. Se mantienen listeners y autorización de la API. Las ocho paletas sólidas tienen muestra de contraste verificada, sin afirmar certificación WCAG.
+
+[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+
+
+## 67. Recorrido lineal del incidente (2026-12-07)
+
+Trece etapas desde registro hasta cierre, con IA opcional, paso activo, anterior/siguiente y guardado con continuación después del recibo confirmado. Datos pendientes no se marcan completos por visitar una pantalla. Vista móvil prioriza el recorrido y limita el desplazamiento horizontal al contenedor de etapas. Browser confirmó CIA sin cambiar selectores, revisión 1→2, y avance a Contexto.
+
+[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+
+
+## 68. Trabajo guiado por tarea y preparación de cierre (2026-12-07)
+
+La ejecución despliega tareas individuales y ofrece anterior/siguiente/sugerida, manteniendo dependencias, evidencias, aprobaciones y omisiones explícitas. Se corrigió duplicación detectada en navegador y se verificaron dos tareas tras navegar adelante/atrás. Resolución, riesgo residual y decisión final conservan sus reglas. Pasaron 73 pruebas de ciclo de vida y diagnóstico de cierre en PostgreSQL desechable.
+
+[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+
+
+## 69. Mantenedores por ámbito (2026-12-07)
+
+Módulo para activos y perfil de capacidades local; catálogos de incidentes/capacidades, estado global de cuentas por ID y autoría pública de playbooks para plataforma. Reutiliza administración de organizaciones/membresías existente. Recibos/revisiones validados y reenvío bloqueado ante resultados inciertos. Browser verificó altas de activo/categoría, disponibilidad, borrador público y rol Viewer sin escritura ni datos ajenos.
+
+[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+
+
+## 70. Verificación y conservación de la entrega (2026-12-07)
+
+Pasaron 125 casos seleccionados de API (52+73), más la revalidación final de cinco de sesión; frontend final 236/236 y sintaxis correcta. Datos sintéticos, PostgreSQL 17 desechable, snapshot habitual idéntico y QA retirado. Capturas en artifacts/ux-flow-20261207/evidencias/, con galería y manifiesto. Cambios anteriores preservados, sin migraciones nuevas ni operaciones GitHub. Grafo AST/HTML actualizado.
+
+[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+
+
+## 71. Recuperación del acceso bloqueado al comprobar sesión (2026-12-07)
+
+Se confirmó gateway antiguo: app.js actualizado pero módulos nuevos con 404. Entrada boot.js con captura de fallo/timeout y botón Reintentar carga; depuración detecta recursos/servidor desactualizados. Se recuperaron frontend y API habituales con lanzadores locales, conservando datos/almacenamiento. Browser confirmó spinner oculto, login visible y sin errores; gateway devuelve 401 esperado al anónimo. No se ingresaron credenciales reales. Captura 09-acceso-recuperado.png. Los servicios locales quedaron disponibles; Ctrl+F5 carga la entrega. En la verificación final Docker Desktop dejó de responder; se restableció y se arrancaron únicamente openirp-postgres y openirp-ollama existentes. PostgreSQL quedó healthy y pg_isready confirmó conexiones, sin recrear volúmenes.
+
+[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+
+## 72. Commits separados y preparación de integración en master (2026-12-07)
+
+Por solicitud del usuario se preparó la publicación del avance pendiente. Backend confirmado en `9e8be47`, rama `feature/api-playbooks-sesion-20261207`, desde el master remoto actualizado. Frontend confirmado en `8958bc5`, rama `feature/openirp-frontend`, incorporando el backend como base. La documentación, planificación y bitácora se incluyen en un commit separado.
+
+Comprobación previa: compilación Release con cero errores/advertencias, 236 pruebas frontend y sintaxis correctas; 47 casos adicionales de catálogo público, transporte IA sin razonamiento, sesión y datos de visualización aprobados en PostgreSQL 17 desechable. Se conservaron también los resultados de la entrega de usabilidad (§70). No se migró ni modificó la base habitual.
+
+El registro privado `Registro_Administrador_OpenIRP.md` se conserva localmente y se excluye por `.gitignore`; README enlaza la guía pública de aprovisionamiento. No se incluyen credenciales, respaldos, almacenamiento de evidencias ni artefactos de pruebas. Se revisó el índice antes de cada commit. Los merges conservarán el historial de las dos ramas; la salida de publicación y las referencias finales se guardan localmente en `artifacts/git-publicacion-20261207/`.

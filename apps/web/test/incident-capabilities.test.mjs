@@ -50,7 +50,7 @@ test('scope changes invalidate pending list, context, dependency, comparison and
  await new Promise(resolve=>setImmediate(resolve));c.setOrganization(other);pending.resolve(kind==='context'?{incident:item(),canEdit:true}:kind==='write'?{capability:changed(),incidentRevision:2}:page());await work;assert.equal(c.state.organization,other);assert.equal(c.state.item,null);assert.equal(c.state.capabilityBase,null);assert.equal(c.state.capabilityLatest,null);assert.deepEqual(c.state.capabilities,[]);}
 });
 test('double submit and navigation during save cannot create another evaluation',async()=>{
- const a=mock(),pending=deferred(),c=controller(a);let writes=0;a.assessIncidentCapability=()=>{writes++;return pending.promise;};await c.openCapabilities();await c.beginCapability(id);const work=c.saveCapability(fields);await c.saveCapability(fields);await c.openCapabilities();await c.open(i);pending.resolve({capability:changed(),incidentRevision:2});await work;assert.equal(writes,1);assert.equal(c.state.phase,'detail');assert.match(c.state.savedMessage,/guardada/);
+ const a=mock(),pending=deferred(),c=controller(a);let writes=0;a.assessIncidentCapability=()=>{writes++;return pending.promise;};await c.openCapabilities();await c.beginCapability(id);const work=c.saveCapability(fields);await c.saveCapability(fields);await c.openCapabilities();await c.open(i);pending.resolve({capability:changed(),incidentRevision:2});await work;assert.equal(writes,1);assert.equal(c.state.phase,'capabilities');assert.match(c.state.savedMessage,/guardada/);
 });
 test('uncertain write outcome never enables replay; explicit400 remains recoverable',async()=>{
  for(const error of [new Error('network'),{status:502},{status:500},{status:400}]){const a=mock(),c=controller(a);let writes=0;a.assessIncidentCapability=async()=>{writes++;throw error;};await c.openCapabilities();await c.beginCapability(id);await c.saveCapability(fields);assert.equal(c.state.uncertain,error.status!==400);await c.saveCapability(fields);assert.equal(writes,error.status===400?2:1);assert.equal(c.state.capabilityBase.organizationCapabilityRevision,2);}
@@ -63,8 +63,23 @@ test('terminal contexts have no editor and failed follow-up read cannot replay c
  const a=mock(),c=controller(a);await c.openCapabilities();a.incidentChangeContext=async()=>({incident:item(3,'CLOSED'),canEdit:false});await c.beginCapability(id);assert.equal(c.state.capabilityBase,null);assert.equal(c.state.capabilitiesChanged,true);
  a.incidentChangeContext=async()=>({incident:item(),canEdit:true});await c.openCapabilities();await c.beginCapability(id);let writes=0;a.assessIncidentCapability=async()=>{writes++;return{capability:changed(),incidentRevision:2};};a.incident=async()=>{throw{status:503};};await c.saveCapability(fields);await c.saveCapability(fields);assert.equal(writes,1);assert.equal(c.state.phase,'error');assert.equal(c.state.capabilityBase,null);
 });
-test('capability gateway is exact, bounded and cannot modify general profile or global catalog',()=>{
+test('capability gateway is exact, bounded and keeps bounded profile and global catalog routes',()=>{
  const root=`https://localhost:7443/api/organizations/${o}`,p=root+`/incidents/${i}/capabilities`;
  assert.equal(resolveRoute(new URL(p+'?skip=50&limit=50')),'GET');assert.equal(resolveRoute(new URL(p+'/'+id),'PUT'),'PUT');
- for(const path of [p+'?skip=1&skip=2',p+'?limit=0',p+'?limit=101',p+'?skip=1000001',p+'?includeInactive=true',p+'/'+id+'?force=true',root+'/capabilities/'+id,'https://localhost:7443/api/catalogs/capabilities/'+id])assert.ok(!resolveRoute(new URL(path),'PUT'));
+ for(const path of [p+'?skip=1&skip=2',p+'?limit=0',p+'?limit=101',p+'?skip=1000001',p+'?includeInactive=invalid',p+'/'+id+'?force=true',root+'/capabilities/'+id+'?force=true','https://localhost:7443/api/catalogs/capabilities/'+id+'?force=true'])assert.ok(!resolveRoute(new URL(path),'PUT'));
+});
+
+test('saving a capability reloads its original catalog page and keeps Evaluation selected',async()=>{
+ const a=mock(),c=controller(a);const requested=[];
+ a.incidentCapabilities=async(o,i,skip)=>{requested.push(skip);return skip===0?page(1,[cap()],50):page(1,[cap({capabilityId:other})]);};
+ await c.openCapabilities();await c.loadCapabilities();await c.beginCapability(other);
+ a.assessIncidentCapability=async()=>({capability:changed('Unavailable',{capabilityId:other}),incidentRevision:2});
+ a.incident=async()=>item(2);
+ a.incidentCapabilities=async(o,i,skip)=>{requested.push(skip);return page(2,[changed('Unavailable',{capabilityId:other})]);};
+ await c.saveCapability({...fields,availability:'Unavailable'});
+ assert.equal(c.state.phase,'capabilities');assert.equal(c.state.item.revision,2);
+ assert.equal(c.state.capabilityBase,null);assert.equal(c.state.editBase,null);
+ assert.equal(c.state.capabilities[0].effectiveAvailability,'Unavailable');
+ assert.equal(c.state.capabilityLocations[other],50);assert.equal(requested.at(-1),50);
+ assert.match(c.state.savedMessage,/guardada/);
 });

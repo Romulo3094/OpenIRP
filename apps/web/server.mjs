@@ -4,6 +4,12 @@ import { fileURLToPath } from 'node:url';
 
 const publicDir = new URL('./public/', import.meta.url);
 const files = new Map([
+  ['/boot.js', ['boot.js', 'text/javascript; charset=utf-8']],
+  ['/maintenance.js', ['maintenance.js', 'text/javascript; charset=utf-8']],
+  ['/workbench.js', ['workbench.js', 'text/javascript; charset=utf-8']],
+  ['/session-activity.js', ['session-activity.js', 'text/javascript; charset=utf-8']],
+  ['/ux.css', ['ux.css', 'text/css; charset=utf-8']],
+  ['/ux.js', ['ux.js', 'text/javascript; charset=utf-8']],
   ['/administration-view.js', ['administration-view.js', 'text/javascript; charset=utf-8']],
   ['/administration-api.js', ['administration-api.js', 'text/javascript; charset=utf-8']],
   ['/incident-ai-view.js', ['incident-ai-view.js', 'text/javascript; charset=utf-8']],
@@ -65,6 +71,7 @@ const files = new Map([
   ['/mark.svg', ['mark.svg', 'image/svg+xml']]
 ]);
 const routes = new Map([
+  ['/api/auth/session', 'GET'], ['/api/auth/session/activity', 'POST'],
   ['/api/auth/csrf', 'GET'], ['/api/auth/login', 'POST'],
   ['/api/auth/logout', 'POST'], ['/api/organizations', 'GET']
 ]);
@@ -139,6 +146,23 @@ const membershipList = new RegExp('^' + membershipRoot + '$', 'i');
 const membershipDetail = new RegExp('^' + membershipRoot + '/' + uuid + '$', 'i');
 
 export function resolveRoute(url, requestedMethod = 'GET') {
+  if (/^\/api\/platform\/playbooks(?:\/|$)/.test(url.pathname)) {
+    if (/\/(?:clones|origin)(?:\/|$)/.test(url.pathname)) return undefined;
+    const mapped = new URL(url);
+    mapped.pathname = url.pathname.replace('/api/platform/playbooks','/api/organizations/00000000-0000-4000-8000-000000000001/playbooks');
+    return resolveRoute(mapped, requestedMethod);
+  }
+  if (new RegExp(`^/api/users/${uuid}/status$`,'i').test(url.pathname)) return url.search ? null : 'PATCH';
+  if (new RegExp(`^/api/catalogs/(?:incident-categories|capabilities)/${uuid}$`,'i').test(url.pathname)) return url.search ? null : 'PUT';
+  if (new RegExp(`^/api/organizations/${uuid}/assets/${uuid}$`,'i').test(url.pathname)) return url.search ? null : requestedMethod==='PUT'?'PUT':'GET';
+  if (new RegExp(`^/api/organizations/${uuid}/capabilities/${uuid}$`,'i').test(url.pathname)) return url.search ? null : 'PUT';
+  if (new RegExp(`^/api/organizations/${uuid}/capabilities$`,'i').test(url.pathname)) {
+    for (const [key,value] of url.searchParams) if (!['skip','limit'].includes(key) || url.searchParams.getAll(key).length!==1 || !/^(0|[1-9][0-9]*)$/.test(value)) return null;
+    const skip=Number(url.searchParams.get('skip')??0),limit=Number(url.searchParams.get('limit')??50);
+    return skip<=1000000&&limit>=1&&limit<=100?'GET':null;
+  }
+  if (new RegExp(`^/api/organizations/${uuid}/assets$`,'i').test(url.pathname) && requestedMethod==='POST') return url.search?null:'POST';
+
   if (url.pathname === '/api/organizations/administration-context') return url.search ? null : 'GET';
   if (url.pathname === '/api/organizations' && requestedMethod === 'POST') return url.search ? null : 'POST';
   if (membershipList.test(url.pathname)) return url.search ? null : requestedMethod === 'POST' ? 'POST' : 'GET';
@@ -256,7 +280,12 @@ export function resolveRoute(url, requestedMethod = 'GET') {
     return Number.isSafeInteger(after) && limit >= 1 && limit <= 100 ? 'GET' : null;
   }
   if (['/api/catalogs/incident-categories', '/api/catalogs/capabilities'].includes(url.pathname)) {
-    for (const [key,value] of url.searchParams) if (!['skip','limit'].includes(key) || url.searchParams.getAll(key).length !== 1 || !/^(0|[1-9][0-9]*)$/.test(value)) return null;
+    if (requestedMethod === 'POST') return url.search ? null : 'POST';
+    for (const [key,value] of url.searchParams) {
+      if (url.searchParams.getAll(key).length!==1) return null;
+      if (key==='includeInactive') { if (!['true','false'].includes(value)) return null; }
+      else if (!['skip','limit'].includes(key) || !/^(0|[1-9][0-9]*)$/.test(value)) return null;
+    }
     const skip = Number(url.searchParams.get('skip') ?? 0), limit = Number(url.searchParams.get('limit') ?? 50);
     return skip <= 1000000 && limit >= 1 && limit <= 100 ? 'GET' : null;
   }
@@ -296,11 +325,16 @@ export function createAccessServer({ tls, ca, port = 7443, upstream = 'https://l
         res.writeHead(415).end();
         return;
       }
-      const isDraftWrite = (method === 'POST' && draftRoot.test(url.pathname)) ||
-        (method === 'PUT' && draftWrite.test(url.pathname));
+      // Published-catalog authoring has the same bounded payloads as private authoring.
+      // Route/method authorization above still uses the actual request path.
+      const authoringPath = url.pathname.startsWith('/api/platform/playbooks')
+        ? url.pathname.replace('/api/platform/playbooks', '/api/organizations/00000000-0000-4000-8000-000000000001/playbooks')
+        : url.pathname;
+      const isDraftWrite = (method === 'POST' && draftRoot.test(authoringPath)) ||
+        (method === 'PUT' && draftWrite.test(authoringPath));
       const inference = method === 'POST' && aiGenerate.test(url.pathname);
       const bodyLimit = inference || aiDecision.test(url.pathname) ? 32768 : upload ? 10 * 1024 * 1024 + 65536 :
-        evidenceList.test(url.pathname) || evidenceWrite.test(url.pathname) ? 131072 : isDraftWrite ? 1048576 : ((executionControlCommand.test(url.pathname) || executionControlRequest.test(url.pathname) || executionList.test(url.pathname) || cloneWrite.test(url.pathname) || reviewSubmit.test(url.pathname) || versionWithdraw.test(url.pathname) || versions.test(url.pathname)) ? 32768 : method === 'PUT' ? 49152 :
+        evidenceList.test(url.pathname) || evidenceWrite.test(url.pathname) ? 131072 : isDraftWrite ? 1048576 : ((executionControlCommand.test(url.pathname) || executionControlRequest.test(url.pathname) || executionList.test(url.pathname) || cloneWrite.test(url.pathname) || reviewSubmit.test(authoringPath) || versionWithdraw.test(authoringPath) || versions.test(authoringPath)) ? 32768 : method === 'PUT' ? 49152 :
         method === 'POST' && ['/closure-risk-reviews', '/incidents', '/reported', '/from-inventory']
           .some(suffix => url.pathname.endsWith(suffix)) ? 32768 : 8192);
       let body;

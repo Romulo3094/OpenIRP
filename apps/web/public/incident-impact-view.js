@@ -16,7 +16,6 @@ export class IncidentImpactView{
   const fields={reason:$('cia-reason').value};let issue='',focus='cia-reason';
   for(const field of Object.keys(impactFields)){const value=$('cia-'+field).value;fields[field]=value==='unknown'?null:value;if(!['unknown','None','Low','Medium','High'].includes(value)){issue='Selecciona un nivel o Desconocido para cada dimensión.';focus='cia-'+field;}}
   if(!fields.reason.trim()||fields.reason.length>2000){issue='Explica el motivo de la evaluación, hasta 2000 caracteres.';focus='cia-reason';}
-  if(!issue&&Object.keys(impactFields).every(field=>fields[field]===s.editBase[field]))issue='No has cambiado ninguna dimensión del impacto.';
   if(issue){text('impact-validation',issue);$(focus).setAttribute('aria-invalid','true');$(focus).focus();return;}
   await this.view.controller.saveImpact(fields);
  }

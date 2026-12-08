@@ -12,12 +12,12 @@ const page=(items=[])=>({items,nextSkip:null});
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return{promise,resolve,reject};};
 const mock=()=>({incident:async()=>item(),incidentAssets:async()=>page([row()]),incidentChangeContext:async()=>({incident:item(),canEdit:true}),inventoryAssets:async()=>page([inv()]),changeIncidentAsset:async()=>({asset:row(),incidentRevision:2}),incidentEvents:async()=>({items:[],nextAfterRevision:null})});
 function controller(a=mock(),expire=()=>{}){const c=new IncidentController(a,()=>{},expire);c.setOrganizations([{id:o},{id:other}]);c.setOrganization(o);c.emit({phase:'detail',item:item()});return c;}
-test('asset gateway exposes scoped exact routes and no inventory administration',()=>{
+test('asset gateway exposes scoped exact routes and inventory writes',()=>{
  const root=`https://localhost:7443/api/organizations/${o}`,p=root+`/incidents/${i}`;
  for(const path of [root+'/assets?skip=50&limit=50',p+'/assets'])assert.equal(resolveRoute(new URL(path)),'GET');
  assert.equal(resolveRoute(new URL(p+'/assets/reported'),'POST'),'POST');assert.equal(resolveRoute(new URL(p+'/assets/from-inventory'),'POST'),'POST');assert.equal(resolveRoute(new URL(p+`/assets/${id}/link`),'PUT'),'PUT');assert.equal(resolveRoute(new URL(p+'/state'),'PUT'),'PUT');
- for(const path of [p+'/assets?includeInactive=true',p+'/assets?skip=1&skip=2',p+'/assets?limit=101',p+'/assets?skip=1000001',p+'/state?force=true',p+'/assets/reported?admin=true',root+`/assets/${id}`,p+'/closure-requests/force'])assert.ok(!resolveRoute(new URL(path)));
- assert.equal(resolveRoute(new URL(root+'/assets'),'POST'),'GET'); // server rejects method with405
+ for(const path of [p+'/assets?includeInactive=invalid',p+'/assets?skip=1&skip=2',p+'/assets?limit=101',p+'/assets?skip=1000001',p+'/state?force=true',p+'/assets/reported?admin=true',root+`/assets/${id}?force=true`,p+'/closure-requests/force'])assert.ok(!resolveRoute(new URL(path)));
+ assert.equal(resolveRoute(new URL(root+'/assets'),'POST'),'POST'); // API authorizes the inventory mutation
 });
 test('asset client preserves unknown criticality, refreshes CSRF and whitelists observation fields',async()=>{
  const calls=[];const a=new AccessApi(async(path,options)=>{calls.push({path,options});return new Response(JSON.stringify(path.endsWith('/csrf')?{token:'qa'}:{asset:row(),incidentRevision:2}));});
@@ -57,7 +57,7 @@ test('read-only and terminal contexts never open a write form; evaluation is reg
 });
 test('inactive inventory cannot be submitted and overlapping saves produce one write',async()=>{
  const a=mock(),c=controller(a);a.inventoryAssets=async()=>page([inv({status:'Retired'})]);await c.openAssets();await c.beginAsset('attach');await assert.rejects(c.saveAsset(fields));
- a.inventoryAssets=async()=>page([inv()]);await c.beginAsset('attach');const pending=deferred();let writes=0;a.changeIncidentAsset=()=>{writes++;return pending.promise;};const work=c.saveAsset(fields);await c.saveAsset(fields);await c.openAssets();await c.beginAsset('evaluate');pending.resolve({asset:row({assetId,linkedAtRevision:2}),incidentRevision:2});await work;assert.equal(writes,1);assert.equal(c.state.phase,'detail');
+ a.inventoryAssets=async()=>page([inv()]);await c.beginAsset('attach');const pending=deferred();let writes=0;a.changeIncidentAsset=()=>{writes++;return pending.promise;};const work=c.saveAsset(fields);await c.saveAsset(fields);await c.openAssets();await c.beginAsset('evaluate');pending.resolve({asset:row({assetId,linkedAtRevision:2}),incidentRevision:2});await work;assert.equal(writes,1);assert.equal(c.state.phase,'assets');
 });
 test('denied asset reads clear every private snapshot and expire only current session',async()=>{
  const a=mock();let expired=0;const c=controller(a,()=>expired++);await c.openAssets();await c.beginAsset('attach');a.incident=async()=>{throw{status:403};};await c.assetLatest();assert.equal(c.state.phase,'error');assert.equal(c.state.editBase,null);assert.deepEqual(c.state.assets,[]);assert.deepEqual(c.state.inventory,[]);

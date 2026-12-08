@@ -1,3 +1,6 @@
+import { MaintenanceView } from './maintenance.js';
+import { SessionActivity } from './session-activity.js';
+import { mountUx, syncUx, parseIncidentLink } from './ux.js';
 import { AdministrationView } from './administration-view.js';
 import { administrationContext } from './administration-api.js';
 import { PlaybookDraftView } from './playbook-draft-view.js';
@@ -7,6 +10,9 @@ import { IncidentView } from './incident-view.js';
 import { HomeController, summarize, statusLabels, severityLabels } from './home.js';
 
 const api = new AccessApi();
+const sessionActivity = new SessionActivity(api);
+const initialIncidentLink = parseIncidentLink(location.hash);
+let restoredIncidentLink = false;
 const $ = id => document.getElementById(id);
 const form = $('login-form');
 let busy = false;
@@ -16,7 +22,7 @@ let adminContext = null;
 const home = new HomeController(api, renderHome, () => showLogin('Tu sesión finalizó. Inicia sesión nuevamente.'));
 let activePanel='home';
 // The view emits its initial state during construction; defer the control synchronization.
-const incidents = new IncidentView(api,{expired:()=>showLogin('Tu sesión finalizó. Inicia sesión nuevamente.'),saved:()=>{void home.page(0);},busyChanged:()=>queueMicrotask(syncWorkControls)});
+const incidents = new IncidentView(api,{expired:()=>showLogin('Tu sesión finalizó. Inicia sesión nuevamente.'),saved:()=>{sessionActivity.drafts.clear();void home.page(0);},busyChanged:()=>queueMicrotask(syncWorkControls),openDraft:id=>openAiDraft(id)});
 const playbooks=new PlaybookView(api,()=>showLogin('Tu sesión finalizó. Inicia sesión nuevamente.'));
 const drafts = new PlaybookDraftView(api, {
   expired: () => showLogin('Tu sesión finalizó. Inicia sesión nuevamente.'),
@@ -30,9 +36,24 @@ const admin = new AdministrationView(api, {
   sessionChanged: () => queueMicrotask(() => void checkSession()),
   canSave: () => !busy
 });
-const panels = { home: 'Inicio', incidents: 'Incidentes', playbooks: 'Playbooks', admin: 'Administración' };
+const maintenance = new MaintenanceView(api, {
+ changed:()=>queueMicrotask(syncWorkControls), expired:()=>showLogin('Tu sesión finalizó. Inicia sesión nuevamente.'),
+ openPublic:()=>{ if(!adminContext?.canCreateOrganization||!leaveWork())return;panel('playbooks');playbooks.deactivate();drafts.organization='platform';$('draft-refresh').textContent='Actualizar playbooks públicos';$('draft-workspace').querySelector(':scope > p').textContent='Catálogo público de plataforma. Las publicaciones serán compartidas con usuarios autenticados; requieren revisión y decisión explícitas. Guardar solo crea un borrador.';const searchLabel=$('draft-list').querySelector('.ux-filter label');if(searchLabel?.firstChild)searchLabel.firstChild.textContent='Buscar playbooks públicos en esta página';$('draft-title').textContent='Administración de playbooks públicos';$('playbook-published').hidden=true;$('playbook-author').hidden=true;$('draft-workspace').hidden=false;void drafts.list(); },
+ openOrganizations:()=>{if(leaveWork())panel('admin');}
+});
+const maintenanceButton=document.createElement('button');maintenanceButton.id='nav-maintenance';maintenanceButton.type='button';maintenanceButton.className='nav-item';maintenanceButton.textContent='Mantenedores';$('nav-admin').after(maintenanceButton);
+maintenanceButton.addEventListener('click',()=>{if(leaveWork()){panel('maintenance');if(!maintenance.kind)void maintenance.open(maintenance.org?'assets':'incident-categories');$('maintenance-title').focus();}});
+const panels = { home: 'Inicio', incidents: 'Incidentes', playbooks: 'Playbooks', admin: 'Administración', maintenance:'Mantenedores' };
+mountUx(incidents);
+function openAiDraft(id) {
+  if (!id || !leaveWork()) return;
+  panel('playbooks');
+  if (enterDraftWorkspace()) void drafts.open(id);
+}
 function updateAdminAccess() {
   const current = organizations.find(org => org.id === home.state.organization);
+  maintenance.setContext(adminContext, home.state.organization);
+  $('nav-maintenance').hidden = !maintenance.available;
   admin.setAccess(adminContext, current, activePanel === 'admin');
   $('nav-admin').hidden = !admin.available;
   if (activePanel === 'admin' && !admin.available) panel('home');
@@ -46,11 +67,12 @@ function closeDrafts() {
 }
 
 function leaveWork() {
-  return !busy && incidents.leaveConfirmed() && drafts.leaveConfirmed() && admin.confirmLeave();
+  return !busy && incidents.leaveConfirmed() && drafts.leaveConfirmed() && admin.confirmLeave() && maintenance.confirmLeave();
 }
 
 function syncWorkControls(){
-  const saving = incidents.saving || drafts.saving || admin.saving;
+  sessionActivity.setIdentity(authenticated ? adminContext?.userId : null, home.state.organization);
+  const saving = incidents.saving || drafts.saving || admin.saving || maintenance.busy;
   const locked = busy || saving;
   $('organization-select').disabled=locked||!organizations.length;
   $('home-logout').disabled=locked;
@@ -59,14 +81,16 @@ function syncWorkControls(){
   $('draft-exit').disabled = locked;
   $('playbook-clone').disabled = locked;
   admin.syncControls();
+  syncUx({state:incidents.state,activePanel,context:adminContext,organization:home.state.organization,authenticated,saving:locked});
 }
 function panel(name){
   if (activePanel === 'playbooks' && name !== 'playbooks') {
     playbooks.deactivate();
     closeDrafts();
   }
-  activePanel=name;$('home-view').setAttribute('aria-labelledby',name === 'admin' ? 'admin-title' : name === 'playbooks' ? 'playbook-title' : name === 'incidents' ? 'incident-title' : 'home-title');$('playbook-workspace').hidden=name!=='playbooks';$('home-overview').hidden=name!=='home';$('incident-workspace').hidden=name!=='incidents';
+  activePanel=name;$('home-view').setAttribute('aria-labelledby',name === 'maintenance' ? 'maintenance-title' : name === 'admin' ? 'admin-title' : name === 'playbooks' ? 'playbook-title' : name === 'incidents' ? 'incident-title' : 'home-title');$('playbook-workspace').hidden=name!=='playbooks';$('home-overview').hidden=name!=='home';$('incident-workspace').hidden=name!=='incidents';
   $('admin-workspace').hidden = name !== 'admin';
+  maintenance.root.hidden = name !== 'maintenance';
   for (const value of Object.keys(panels)) {
     const button = $('nav-' + value);
     button.classList.toggle('nav-current', name === value);
@@ -93,6 +117,10 @@ function enterDraftWorkspace() {
   if (!organization || !leaveWork()) return false;
   playbooks.deactivate();
   drafts.organization = organization;
+  $('draft-refresh').textContent='Actualizar playbooks privados';
+  $('draft-workspace').querySelector(':scope > p').textContent='Catálogo privado de la organización activa. Guardar conserva el playbook como borrador.';
+  const searchLabel=$('draft-list').querySelector('.ux-filter label');if(searchLabel?.firstChild)searchLabel.firstChild.textContent='Buscar playbooks privados en esta página';
+  $('draft-title').textContent='Autoría de playbooks de la organización';
   $('playbook-published').hidden = true;
   $('playbook-author').hidden = true;
   $('draft-workspace').hidden = false;
@@ -176,11 +204,13 @@ function passwordHidden() {
   $('toggle-password').setAttribute('aria-pressed', 'false');
 }
 function showLogin(message = '', focus = true) {
+  if(authenticated)sessionActivity.prepareRecovery();
   const entering = $('access-shell').hidden;
   authenticated = false;
   organizations = [];
   adminContext = null;
   admin.clear();
+  maintenance.clear();
   home.clear();
   incidents.clear();playbooks.clear();panel('home');
   $('organization-select').replaceChildren();
@@ -206,7 +236,7 @@ function showSession(available, context, focus = true) {
   home.setOrganizations(available);
   incidents.setOrganizations(available);
   playbooks.setOrganizations(available);
-  if (drafts.organization && !available.some(org => org.id === drafts.organization)) closeDrafts();
+  if (drafts.organization && drafts.organization !== 'platform' && !available.some(org => org.id === drafts.organization)) closeDrafts();
   incidents.setOrganization(home.state.organization);
   playbooks.setOrganization(home.state.organization);
   const selected = home.state.organization;
@@ -288,16 +318,16 @@ form.addEventListener('submit', async event => {
           : 'No pudimos completar el acceso. Comprueba tu conexión y vuelve a intentarlo.';
     showLogin(message, false);
     $('password').focus();
-  } finally { $('password').value = ''; passwordHidden(); setBusy(false); }
+  } finally { $('password').value = ''; passwordHidden(); setBusy(false); await restoreIncidentLink(); }
 });
 async function logout() {
   if (!leaveWork()) return;
   notice('home-notice'); setBusy(true, 'logout');
-  try { await api.logout(); showLogin(); notice('login-notice', 'Cerraste tu sesión correctamente.'); }
+  try { await sessionActivity.pause(); await api.logout(); showLogin(); notice('login-notice', 'Cerraste tu sesión correctamente.'); }
   catch (error) {
     if (error instanceof ApiError && error.status === 401) showLogin('Tu sesión ya no está activa. Inicia sesión nuevamente.');
     else notice('home-notice', 'No pudimos confirmar el cierre de sesión. Comprueba tu conexión y vuelve a intentarlo.');
-  } finally { setBusy(false); }
+  } finally { if(authenticated)sessionActivity.paused=false;setBusy(false); }
 }
 $('logout').addEventListener('click', logout);
 $('home-logout').addEventListener('click', logout);
@@ -319,6 +349,19 @@ $('organization-select').addEventListener('change', () => {
 $('home-refresh').addEventListener('click', () => { void home.page(home.state.skip); });
 $('previous-page').addEventListener('click', () => { void home.page(Math.max(0, home.state.skip - 50)); });
 $('next-page').addEventListener('click', () => { if (home.state.nextSkip !== null) void home.page(home.state.nextSkip); });
+async function restoreIncidentLink() {
+  if(restoredIncidentLink || !authenticated || !initialIncidentLink)return;
+  restoredIncidentLink=true;
+  const {organization,incident}=initialIncidentLink;
+  if(!organizations.some(org=>org.id===organization)) {
+    history.replaceState(null,'',location.pathname);
+    notice('home-notice','El enlace no está disponible para tu sesión. Selecciona una organización autorizada.');return;
+  }
+  $('organization-select').value=organization;
+  incidents.setOrganization(organization);playbooks.setOrganization(organization);
+  void home.select(organization);panel('incidents');
+  await incidents.open(incident);syncWorkControls();
+}
 async function readAdminContext() {
   try { return await administrationContext(api); }
   catch (error) {
@@ -341,7 +384,7 @@ async function checkSession(focus = false) {
       notice('home-notice', 'No pudimos comprobar tu sesión. Recarga la página para volver a intentarlo.');
     }
     else showLogin('No pudimos conectar con el servicio. Puedes volver a intentarlo al iniciar sesión.', focus);
-  } finally { setBusy(false); }
+  } finally { setBusy(false); document.dispatchEvent(new Event('openirp:startup-complete')); await restoreIncidentLink(); }
 }
 document.addEventListener('visibilitychange', () => { if (authenticated && !document.hidden) void checkSession(); });
 window.addEventListener('pageshow', event => { if (event.persisted) void checkSession(); });
