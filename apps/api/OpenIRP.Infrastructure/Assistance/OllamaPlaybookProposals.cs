@@ -25,7 +25,10 @@ public sealed partial class OllamaLocalAssistant
             &&(r.StepCode is null||codes.Contains(r.StepCode)))
             &&input.Requirements.Select(r=>(r.Code,r.StepCode)).Distinct().Count()==input.Requirements.Count;
     }
-    public static bool FitsProposalBudget(PlaybookProposalInput input)=>ValidProposalInput(input)&&FitsBudget(input,ProposalPrompt(input));
+    // A full published template needs more room than a single task. Small requests retain 4096.
+    private const int MaximumProposalContextWindow=8192;
+    public static bool FitsProposalBudget(PlaybookProposalInput input)=>ValidProposalInput(input)&&FitsBudget(input,ProposalPrompt(input),MaximumProposalContextWindow);
+    private static int ProposalContextWindow(PlaybookProposalInput input)=>FitsBudget(input,ProposalPrompt(input))?4096:MaximumProposalContextWindow;
     public static object ProposalResponseSchema(PlaybookProposalInput input)=>new
     {
         type="object",additionalProperties=false,

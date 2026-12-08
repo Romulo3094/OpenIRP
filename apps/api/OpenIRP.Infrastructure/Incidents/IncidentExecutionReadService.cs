@@ -26,7 +26,7 @@ public sealed partial class IncidentService
         {
             if (skip is < 0 or > 1000000 || limit is < 1 or > 100) throw Error(400, "invalid_execution_pagination");
             var rows = await db.PlaybookExecutions.AsNoTracking().Where(e => e.OrganizationId == organization && e.IncidentId == incident)
-                .OrderBy(e => e.Id).Skip(skip).Take(limit + 1).Select(e => new ExecutionSummary(e.Id, e.VersionId, e.Status, e.Revision, e.CreatedAt)).ToListAsync(ct);
+                .OrderBy(e => e.Id).Skip(skip).Take(limit + 1).Select(e => new ExecutionSummary(e.Id, e.VersionId, e.Status, e.Revision, e.CreatedAt) { VersionTitle = db.PlaybookVersions.Where(v => v.Id == e.VersionId && v.PlaybookId == e.PlaybookId).Select(v => v.Title).FirstOrDefault() }).ToListAsync(ct);
             return new ExecutionPage(rows.Take(limit).ToList(), rows.Count > limit ? skip + limit : null);
         }, ct);
     public Task<ExecutionItem> GetAsync(Guid actor, Guid organization, Guid incident, Guid execution, CancellationToken ct = default) =>

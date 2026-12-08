@@ -1,0 +1,313 @@
+[
+  {
+    "key": "phishing",
+    "categoryCode": "PHISHING",
+    "title": "Phishing · Respuesta inicial",
+    "objective": "Validar y contener una campaña de phishing dirigida al personal.",
+    "instructions": "OpenIRP starter:phishing:v1\nAdaptación resumida en español por OpenIRP (2026-11-20), basada en IRM-16-Phishing.pdf, de CERT Société Générale con la colaboración de CERT aDvens. Fuente: https://github.com/certsocietegenerale/IRM/blob/main/EN/IRM-16-Phishing.pdf\nOriginal y adaptación del contenido: CC BY 3.0 Unported, https://creativecommons.org/licenses/by/3.0/ . Se modificaron redacción, selección y estructura; se añadieron controles de aprobación y evidencia de OpenIRP. Material ofrecido sin garantías; sin respaldo ni aprobación de los autores originales.\nRevisar y adaptar a la organización antes de ejecutar. No ejecutar muestras ni compartir datos sensibles con servicios públicos. Registrar evidencia de cada tarea; si una acción no aplica, justificar la omisión mediante el flujo de OpenIRP. Las acciones técnicas son manuales y requieren autorización. El cierre del incidente exige la evaluación vigente de riesgo residual de ORG_ADMIN.",
+    "steps": [
+      {
+        "code": "PREPARE",
+        "position": 10,
+        "phase": "Preparación",
+        "instructions": "Confirmar responsables, canal de reporte y acceso a registros de correo. Avisar al equipo de respuesta.",
+        "isRequired": true,
+        "requiresApproval": false,
+        "requiresEvidence": true
+      },
+      {
+        "code": "IDENTIFY",
+        "position": 20,
+        "phase": "Identificación",
+        "instructions": "Preservar el correo original y sus cabeceras. Identificar destinatarios, enlaces, adjuntos e interacción del usuario. Analizar muestras solo en un entorno aislado.",
+        "isRequired": true,
+        "requiresApproval": false,
+        "requiresEvidence": true
+      },
+      {
+        "code": "CONTAIN",
+        "position": 30,
+        "phase": "Contención",
+        "instructions": "Con autorización, bloquear indicadores confirmados y poner en cuarentena los mensajes de la campaña. Registrar alcance, impacto y reversión. Advertir a los destinatarios por un canal confiable.",
+        "isRequired": true,
+        "requiresApproval": true,
+        "requiresEvidence": true
+      },
+      {
+        "code": "REMEDIATE",
+        "position": 40,
+        "phase": "Erradicación",
+        "instructions": "Si hubo exposición de credenciales, activar el procedimiento de compromiso de cuenta. Si se ejecutó un adjunto, escalar al equipo de análisis de malware.",
+        "isRequired": true,
+        "requiresApproval": true,
+        "requiresEvidence": true
+      },
+      {
+        "code": "RECOVER",
+        "position": 50,
+        "phase": "Recuperación",
+        "instructions": "Comprobar que cesaron los mensajes y accesos maliciosos; vigilar dominios y cuentas afectados. Validar los servicios antes de retirar medidas temporales.",
+        "isRequired": true,
+        "requiresApproval": true,
+        "requiresEvidence": true
+      },
+      {
+        "code": "LESSONS",
+        "position": 60,
+        "phase": "Lecciones aprendidas",
+        "instructions": "Documentar causa, cronología, indicadores y mejoras de filtros y concienciación. Registrar impacto y responsables de seguimiento.",
+        "isRequired": true,
+        "requiresApproval": false,
+        "requiresEvidence": true
+      }
+    ],
+    "dependencies": [
+      {
+        "predecessorCode": "PREPARE",
+        "successorCode": "IDENTIFY"
+      },
+      {
+        "predecessorCode": "IDENTIFY",
+        "successorCode": "CONTAIN"
+      },
+      {
+        "predecessorCode": "CONTAIN",
+        "successorCode": "REMEDIATE"
+      },
+      {
+        "predecessorCode": "REMEDIATE",
+        "successorCode": "RECOVER"
+      },
+      {
+        "predecessorCode": "RECOVER",
+        "successorCode": "LESSONS"
+      }
+    ],
+    "requirements": [
+      {
+        "capabilityCode": "IT_STAFF",
+        "stepCode": null,
+        "level": "Required"
+      },
+      {
+        "capabilityCode": "SECURITY_LOGS",
+        "stepCode": "IDENTIFY",
+        "level": "Recommended"
+      },
+      {
+        "capabilityCode": "MFA",
+        "stepCode": "REMEDIATE",
+        "level": "Recommended"
+      }
+    ]
+  },
+  {
+    "key": "account-compromise",
+    "categoryCode": "ACCOUNT_COMPROMISE",
+    "title": "Compromiso de cuenta · Respuesta inicial",
+    "objective": "Contener acceso no autorizado a una cuenta y recuperar su control de forma verificable.",
+    "instructions": "OpenIRP starter:account-compromise:v1\nAdaptación resumida en español por OpenIRP (2026-11-20), basada en IRM-22-Business_Email_Compromise.pdf, de CERT Société Générale con la colaboración de CERT aDvens. Fuente: https://github.com/certsocietegenerale/IRM/blob/main/EN/IRM-22-Business_Email_Compromise.pdf\nOriginal y adaptación del contenido: CC BY 3.0 Unported, https://creativecommons.org/licenses/by/3.0/ . Se modificaron redacción, selección y estructura; se añadieron controles de aprobación y evidencia de OpenIRP. Material ofrecido sin garantías; sin respaldo ni aprobación de los autores originales.\nRevisar y adaptar a la organización antes de ejecutar. No ejecutar muestras ni compartir datos sensibles con servicios públicos. Registrar evidencia de cada tarea; si una acción no aplica, justificar la omisión mediante el flujo de OpenIRP. Las acciones técnicas son manuales y requieren autorización. El cierre del incidente exige la evaluación vigente de riesgo residual de ORG_ADMIN.",
+    "steps": [
+      {
+        "code": "PREPARE",
+        "position": 10,
+        "phase": "Preparación",
+        "instructions": "Confirmar propietario, responsable de identidad y canal alternativo de contacto. Coordinar con seguridad; si hay fraude, involucrar a finanzas.",
+        "isRequired": true,
+        "requiresApproval": false,
+        "requiresEvidence": true
+      },
+      {
+        "code": "IDENTIFY",
+        "position": 20,
+        "phase": "Identificación",
+        "instructions": "Preservar registros de autenticación y auditoría, correos y reglas del buzón. Delimitar cuentas, privilegios, datos expuestos y posibles transacciones fraudulentas.",
+        "isRequired": true,
+        "requiresApproval": false,
+        "requiresEvidence": true
+      },
+      {
+        "code": "CONTAIN",
+        "position": 30,
+        "phase": "Contención",
+        "instructions": "Con autorización, restringir la cuenta afectada, revocar sesiones y tokens y cambiar credenciales desde un equipo confiable. Verificar que el administrador de recuperación no esté comprometido.",
+        "isRequired": true,
+        "requiresApproval": true,
+        "requiresEvidence": true
+      },
+      {
+        "code": "REMEDIATE",
+        "position": 40,
+        "phase": "Erradicación",
+        "instructions": "Retirar reglas, delegaciones y permisos de aplicaciones no autorizados. Revisar mecanismos de recuperación y MFA. Corregir el acceso inicial y verificar cuentas relacionadas.",
+        "isRequired": true,
+        "requiresApproval": true,
+        "requiresEvidence": true
+      },
+      {
+        "code": "RECOVER",
+        "position": 50,
+        "phase": "Recuperación",
+        "instructions": "Restituir acceso gradualmente tras comprobar identidad y controles de autenticación. Vigilar actividad anómala. Ante fraude, coordinar con finanzas y el banco mediante contactos verificados.",
+        "isRequired": true,
+        "requiresApproval": true,
+        "requiresEvidence": true
+      },
+      {
+        "code": "LESSONS",
+        "position": 60,
+        "phase": "Lecciones aprendidas",
+        "instructions": "Registrar causa, alcance e impacto. Actualizar controles y verificación de pagos. Escalar accesos privilegiados o múltiples cuentas al equipo especializado.",
+        "isRequired": true,
+        "requiresApproval": false,
+        "requiresEvidence": true
+      }
+    ],
+    "dependencies": [
+      {
+        "predecessorCode": "PREPARE",
+        "successorCode": "IDENTIFY"
+      },
+      {
+        "predecessorCode": "IDENTIFY",
+        "successorCode": "CONTAIN"
+      },
+      {
+        "predecessorCode": "CONTAIN",
+        "successorCode": "REMEDIATE"
+      },
+      {
+        "predecessorCode": "REMEDIATE",
+        "successorCode": "RECOVER"
+      },
+      {
+        "predecessorCode": "RECOVER",
+        "successorCode": "LESSONS"
+      }
+    ],
+    "requirements": [
+      {
+        "capabilityCode": "IT_STAFF",
+        "stepCode": null,
+        "level": "Required"
+      },
+      {
+        "capabilityCode": "SECURITY_LOGS",
+        "stepCode": "IDENTIFY",
+        "level": "Recommended"
+      },
+      {
+        "capabilityCode": "MFA",
+        "stepCode": "RECOVER",
+        "level": "Recommended"
+      }
+    ]
+  },
+  {
+    "key": "ransomware",
+    "categoryCode": "RANSOMWARE",
+    "title": "Ransomware · Contención y recuperación",
+    "objective": "Limitar la propagación, preservar evidencia y recuperar servicios desde un estado confiable.",
+    "instructions": "OpenIRP starter:ransomware:v1\nAdaptación resumida en español por OpenIRP (2026-11-20), basada en IRM-17-Ransomware.pdf, de CERT Société Générale con la colaboración de CERT aDvens. Fuente: https://github.com/certsocietegenerale/IRM/blob/main/EN/IRM-17-Ransomware.pdf\nOriginal y adaptación del contenido: CC BY 3.0 Unported, https://creativecommons.org/licenses/by/3.0/ . Se modificaron redacción, selección y estructura; se añadieron controles de aprobación y evidencia de OpenIRP. Material ofrecido sin garantías; sin respaldo ni aprobación de los autores originales.\nRevisar y adaptar a la organización antes de ejecutar. No ejecutar muestras ni compartir datos sensibles con servicios públicos. Registrar evidencia de cada tarea; si una acción no aplica, justificar la omisión mediante el flujo de OpenIRP. Las acciones técnicas son manuales y requieren autorización. El cierre del incidente exige la evaluación vigente de riesgo residual de ORG_ADMIN.",
+    "steps": [
+      {
+        "code": "PREPARE",
+        "position": 10,
+        "phase": "Preparación",
+        "instructions": "Activar al equipo de respuesta y responsables de continuidad. Identificar servicios críticos y respaldos protegidos.",
+        "isRequired": true,
+        "requiresApproval": false,
+        "requiresEvidence": true
+      },
+      {
+        "code": "CONTAIN",
+        "position": 20,
+        "phase": "Contención",
+        "instructions": "Priorizar aislamiento de red de equipos afectados y protección de respaldos. Registrar decisiones; evitar apagados o reinicios improvisados que destruyan evidencia volátil. Escalar si el aislamiento no es viable.",
+        "isRequired": true,
+        "requiresApproval": true,
+        "requiresEvidence": true
+      },
+      {
+        "code": "IDENTIFY",
+        "position": 30,
+        "phase": "Identificación",
+        "instructions": "Preservar notas de rescate, registros e indicadores. Determinar equipos, cuentas, recursos compartidos y posible exfiltración; buscar el acceso inicial y movimiento lateral.",
+        "isRequired": true,
+        "requiresApproval": false,
+        "requiresEvidence": true
+      },
+      {
+        "code": "REMEDIATE",
+        "position": 40,
+        "phase": "Erradicación",
+        "instructions": "Conservar evidencia antes de reconstruir. Eliminar persistencia y accesos del atacante, corregir vulnerabilidades y renovar credenciales afectadas desde sistemas confiables.",
+        "isRequired": true,
+        "requiresApproval": true,
+        "requiresEvidence": true
+      },
+      {
+        "code": "RECOVER",
+        "position": 50,
+        "phase": "Recuperación",
+        "instructions": "Validar integridad y ausencia de compromiso en respaldos y destino. Restaurar en entorno aislado, probar servicios y reconectar gradualmente con monitoreo. Detenerse si reaparecen indicadores.",
+        "isRequired": true,
+        "requiresApproval": true,
+        "requiresEvidence": true
+      },
+      {
+        "code": "LESSONS",
+        "position": 60,
+        "phase": "Lecciones aprendidas",
+        "instructions": "Documentar causa, pérdidas, tiempos de recuperación y mejoras de segmentación y respaldos. Coordinar comunicaciones y obligaciones con responsables autorizados.",
+        "isRequired": true,
+        "requiresApproval": false,
+        "requiresEvidence": true
+      }
+    ],
+    "dependencies": [
+      {
+        "predecessorCode": "PREPARE",
+        "successorCode": "CONTAIN"
+      },
+      {
+        "predecessorCode": "CONTAIN",
+        "successorCode": "IDENTIFY"
+      },
+      {
+        "predecessorCode": "IDENTIFY",
+        "successorCode": "REMEDIATE"
+      },
+      {
+        "predecessorCode": "REMEDIATE",
+        "successorCode": "RECOVER"
+      },
+      {
+        "predecessorCode": "RECOVER",
+        "successorCode": "LESSONS"
+      }
+    ],
+    "requirements": [
+      {
+        "capabilityCode": "IT_STAFF",
+        "stepCode": null,
+        "level": "Required"
+      },
+      {
+        "capabilityCode": "DEVICE_ISOLATION",
+        "stepCode": "CONTAIN",
+        "level": "Required"
+      },
+      {
+        "capabilityCode": "BACKUPS",
+        "stepCode": "RECOVER",
+        "level": "Required"
+      },
+      {
+        "capabilityCode": "SECURITY_LOGS",
+        "stepCode": "IDENTIFY",
+        "level": "Recommended"
+      }
+    ]
+  }
+]
