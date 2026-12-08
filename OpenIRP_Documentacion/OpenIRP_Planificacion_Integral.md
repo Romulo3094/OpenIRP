@@ -1842,3 +1842,49 @@ Se incorporó el alta transaccional de organizaciones con su primer ORG_ADMIN de
 Pasaron 206 pruebas del frontend, siete pruebas de integración de identidad y la compilación Release. El navegador comprobó el alta, el cambio de rol, el bloqueo del último administrador y el aislamiento al cambiar a una organización donde la cuenta es Viewer. HTTPS confirmó que la cuenta inicial puede entrar, que la membresía puede incorporarse y editarse, y que la API rechaza solicitudes sin CSRF, precondiciones ausentes, revisiones obsoletas y accesos fuera de alcance. Se usó PostgreSQL 17 desechable. [Guía y evidencias](Frontend_Local.md).
 
 Sigue la validación integral del frontend del MVP.
+
+## 82. Catálogo público inicial de playbooks libres (2026-11-20)
+
+Se añadieron tres playbooks públicos en español para PHISHING, ACCOUNT_COMPROMISE y RANSOMWARE. Son adaptaciones resumidas de IRM 16, 22 y 17 de CERT Société Générale y CERT aDvens bajo CC BY 3.0. La atribución, fuentes, licencia, cambios y ausencia de garantías se conservan en cada guía. Cada una incluye seis tareas, cinco dependencias, evidencia obligatoria, aprobaciones de acciones sensibles y requisitos de capacidades.
+
+La instalación es un comando local explícito con PLATFORM_ADMIN activo y justificación de aprobación propia, reutilizando creación, revisión y publicación auditadas. No crea usuarios ni aplica migraciones. Un bloqueo de sesión impide importaciones simultáneas; las versiones originales identifican las entradas ya instaladas para conservar ediciones y retiros. Cada transición es transaccional; un fallo intermedio conserva borradores/revisiones para resolución administrativa, sin publicación automática en el reintento.
+
+Compilación Release correcta: cero errores y advertencias. Pasaron 93 pruebas de integración en PostgreSQL 17 desechable, incluidas cinco nuevas para publicación con atribución, permisos, conservación de cambios/retiros, prevalidación y concurrencia. También se comprobó el rechazo del comando sin habilitación explícita.
+
+Se creó un respaldo de openirp_dev con acceso restringido y se verificó su restauración completa en otro contenedor sin red antes de instalar. La base local quedó con tres guías PUBLISHED, revisión 3, seis pasos y dos registros de revisión por guía. La repetición no creó nuevas entradas. Se conservaron las 33 migraciones existentes y los cambios locales previos. No se modificó el frontend ni se publicó en GitHub.
+
+[Fuentes, licencia, uso e instalación](Catalogo_Playbooks_Libres.md). Evidencias y respaldo privado en `artifacts/public-starter-catalog/`. El grafo AST y su visualización local se actualizaron; la visualización agrupa comunidades por superar 5000 nodos.
+
+## 83. Corrección de contexto de propuestas de IA (2026-11-20)
+
+Se corrigió `ai_context_too_large` al consultar la propuesta de los playbooks iniciales. La plantilla completa excedía el presupuesto conservador de 4096 usado también para consultas de una tarea. Las propuestas ahora usan 4096 cuando caben y hasta 8192 cuando requieren el contexto adicional; la validación previa y el transporte usan el mismo presupuesto. Las consultas de resumen/explicación/adaptación conservan 4096. No se truncan pasos ni controles y los contextos que exceden el máximo siguen rechazándose antes de llamar al modelo.
+
+Se mantienen qwen3:4b-instruct, think=false, salida máxima de 384 tokens, timeout y rechazo de razonamiento/herramientas. El frontend muestra un mensaje específico para plantillas demasiado grandes, sin sugerir una actualización que no resolvería el tamaño. La aceptación y conversión siguen requiriendo revisión humana y contexto vigente.
+
+Validación: compilación Release con 0 errores y 0 advertencias; 100 pruebas de transporte; 71 de integración en PostgreSQL 17 desechable; 208 del frontend y comprobación de sintaxis. Se verificaron los tres catálogos publicados completos, incluido acceso al contexto desde el servicio de propuestas. Una consulta real de la plantilla de phishing al modelo local devolvió VALID sin razonamiento en 10116 ms. Se usó solo contenido público y contexto sintético, sin consultar incidentes reales. La base habitual y las migraciones no se modificaron.
+
+Archivos principales: Infrastructure/Assistance/OllamaLocalAssistant.cs y OllamaPlaybookProposals.cs; frontend incident-ai.js e incident-ai-view.js; regresiones ProposalTransportTests.cs, StarterCatalogProposalTransportTests.cs, PublicStarterCatalogTests.cs e incident-ai.test.mjs. Evidencias en artifacts/proposal-context-fix/. Grafo AST y visualización local actualizados.
+
+La instancia abierta bajo el depurador carga la compilación Debug: detener y volver a iniciar la depuración para recompilar/cargar la corrección; después recargar el navegador y seleccionar nuevamente la plantilla. No se cerró forzosamente la sesión de depuración del usuario.
+
+## 84. Auditoría UX/UI y corrección por iteraciones (2026-11-20)
+
+Se ejecutó la aplicación en una instancia HTTPS aislada con PostgreSQL 17 desechable y datos sintéticos. Se revisaron acceso, inicio, incidentes/evaluaciones, evidencias, IA, playbooks/publicación, ejecuciones, seguridad, administración y variantes de rol. Se completó un caso desde el registro hasta el cierre directo en revisión 12, una propuesta real de IA convertida en borrador y una publicación privada de prueba.
+
+Se conservaron 22 capturas y 27 mediciones. El diagnóstico registra 18 hallazgos y propone seis iteraciones: componentes de IA/Evidencias; detalle y navegación; respuesta y seguridad; autoría/IA; cierre guiado; administración y accesibilidad. La muestra de contraste de Playbooks no mostró fallos en 34 elementos; no se declara certificación WCAG completa. La protección de cambios sin guardar se comprobó y se conserva como comportamiento positivo.
+
+La base habitual quedó idéntica al snapshot previo; se retiraron los servidores y contenedor de pruebas propios. No se modificó código del aplicativo durante esta auditoría. [Diagnóstico, cobertura, evidencias y plan](Auditoria_UX_UI_Plan_Correccion_2026-11-20.md). Capturas y galería en artifacts/ux-ui-audit-20261120/.
+
+
+## 85. Correcciones UX/UI y verificación local (2026-11-20)
+
+Se implementaron correcciones transversales del plan de seis iteraciones: formularios compartidos, navegación contextual, etiquetas autorizadas, relectura de decisiones de IA, editor progresivo, respuesta/seguridad, secuencia de cierre, filtros y cuenta/rol. API con datos de visualización aditivos y sin migraciones nuevas; permisos y revisión humana conservados.
+
+Validación: Release sin errores/advertencias, 215 pruebas frontend, 38 integraciones PostgreSQL 17 desechable, navegador y nueve capturas locales. Modelo local sin razonamiento; resumen válido en 11,8 s y revisión humana registrada. No hubo operaciones sobre GitHub. [Estado detallado de los 18 hallazgos, límites y siguientes ajustes](Correcciones_UX_UI_2026-11-20.md).
+
+
+## 86. Flujo guiado, mantenedores y sesión activa (2026-12-07)
+
+Se implementaron las seis iteraciones autorizadas: fiabilidad de evaluaciones/sesión; estados y acciones; recorrido de trece pasos; tareas y cierre; mantenedores por ámbito; verificación. Se corrigió además el arranque bloqueado por módulos no disponibles en un gateway anterior. Release sin errores/advertencias, 236 pruebas frontend, 125 casos seleccionados de API más cinco revalidados, navegador sintético y recuperación real del formulario habitual. Sin migraciones nuevas ni modificaciones de negocio en la base habitual.
+
+[Entrega, límites de validación y evidencias](Mejoras_Usabilidad_Flujo_2026-12-07.md). Bitácora §65–71.

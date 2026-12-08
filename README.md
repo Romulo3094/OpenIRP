@@ -113,7 +113,7 @@ La arquitectura técnica está especificada en [el documento maestro](OpenIRP_Do
 ## Documentación de uso local
 
 - [Ejecución y depuración en Windows y VS Code](OpenIRP_Documentacion/Ejecucion_Depuracion_Local.md).
-- [Manual de usuario de OpenIRP](OpenIRP_Documentacion/Manual%20de%20usuario%20de%20OpenIRP.docx).
+- [Crear la cuenta administradora de OpenIRP](OpenIRP_Documentacion/Paso26_Administracion_Local.md#aprovisionar-el-primer-administrador-en-el-destino-local-verificado).
 - [Estado y alcance del frontend](OpenIRP_Documentacion/Frontend_Local.md): entregas 1 a 9, incluidos activos, capacidades, CIA, contexto, criticidad, severidad, ciclo de vida, riesgo residual y cierre administrativo; consulta de playbooks publicados y autoría de borradores privados. Incluye revisión, publicación, versionado, retiro y clonación privada. Incluye inicio y consulta de ejecuciones. Incluye asignación y avance de tareas. El punto 6 incluye aprobaciones, omisiones, excepciones, término, seguridad e historial de ejecución. El punto 7 incorpora evidencias y revisión operativa. El punto 8 incorpora la IA local supervisada. El punto 9 incorpora el alta de organizaciones y la administración de membresías. Sigue la validación integral del frontend.
 
 ## Despliegue
