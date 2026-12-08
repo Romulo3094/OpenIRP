@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\OpenIRP.Application\OpenIRP.Application.csproj" />
@@ -21,4 +21,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Playbooks/Catalog/public-playbooks.es.json" WithCulture="false" LogicalName="OpenIRP.Infrastructure.Playbooks.Catalog.public-playbooks.es.json" />
+  </ItemGroup>
 </Project>

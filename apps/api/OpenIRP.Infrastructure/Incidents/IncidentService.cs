@@ -57,8 +57,9 @@ public sealed partial class IncidentService(OpenIrpDbContext db, AuditRecorder a
             db.AuditEvents.Add(audit.Success(attempt with { ResourceId = entity.Id },
                 JsonSerializer.Serialize(new { entity.Revision, entity.CategoryId, entity.AssignedMembershipId })));
             await db.SaveChangesAsync(ct);
+            var receipt = await DisplayAsync(entity, ct);
             await tx.CommitAsync(ct);
-            return View(entity);
+            return receipt;
         }
         catch (Exception e)
         {
@@ -132,8 +133,8 @@ public sealed partial class IncidentService(OpenIrpDbContext db, AuditRecorder a
         }, ct);
 
     public Task<IncidentItem> GetAsync(Guid actor, Guid organization, Guid incident, CancellationToken ct = default) =>
-        ReadAsync(actor, organization, incident, async () => View(await db.Incidents.AsNoTracking()
-            .SingleOrDefaultAsync(e => e.OrganizationId == organization && e.Id == incident, ct) ?? throw Error(404, "incident_not_found")), ct);
+        ReadAsync(actor, organization, incident, async () => await DisplayAsync(await db.Incidents.AsNoTracking()
+            .SingleOrDefaultAsync(e => e.OrganizationId == organization && e.Id == incident, ct) ?? throw Error(404, "incident_not_found"), ct), ct);
 
     public Task<IncidentPage<IncidentItem>> ListAsync(Guid actor, Guid organization, int skip = 0, int limit = 50, CancellationToken ct = default) =>
         ReadAsync(actor, organization, null, async () =>
@@ -177,5 +178,16 @@ public sealed partial class IncidentService(OpenIrpDbContext db, AuditRecorder a
         if (entity.Revision != expected || entity.Revision == long.MaxValue) throw Error(409, "stale_incident_revision");
         entity.Revision++;
     }
+    private async Task<IncidentItem> DisplayAsync(Incident entity, CancellationToken ct)
+    {
+        var category = await db.IncidentCategories.AsNoTracking().Where(c => c.Id == entity.CategoryId).Select(c => c.Name).SingleAsync(ct);
+        var assigned = entity.AssignedMembershipId is null ? null : await (
+            from m in db.OrganizationMemberships.AsNoTracking()
+            join u in db.Users.AsNoTracking() on m.UserId equals u.Id
+            where m.OrganizationId == entity.OrganizationId && m.Id == entity.AssignedMembershipId
+            select u.Email).SingleOrDefaultAsync(ct);
+        return View(entity) with { CategoryName = category, AssignedDisplay = assigned };
+    }
+
     private static IncidentItem View(Incident e) => new(e.Id, e.OrganizationId, e.CategoryId, e.Title, e.Description, e.Status, e.AssignedMembershipId, e.Revision, e.CreatedAt, e.ConfidentialityImpact, e.IntegrityImpact, e.AvailabilityImpact, e.Scope, e.OperationalImpact, e.AssessedCriticality, e.CriticalityAssessedAtRevision, e.Severity, e.MaximumSeverityReached, e.SeverityRuleVersion, e.SeverityAssessedAtRevision, e.Resolution, ClosureView(e.ClosureRequestId, e.ClosureRequestRevision, e.ClosureRequestedByUserId, e.ClosureReviewStatus, e.ClosureDecidedByUserId, e.ClosureDecisionRevision, e.ClosureSelfApproval, e.ClosureSelfApprovalJustification));
 }

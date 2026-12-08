@@ -146,7 +146,13 @@ public sealed class IdentityAdministration(OpenIrpDbContext db, UserManager<Appl
             .Where(m => m.UserId == actor && m.Status == MembershipStatus.Active && m.Role == OrganizationRole.OrgAdmin
                 && db.Organizations.Any(o => o.Id == m.OrganizationId && o.Status == OrganizationStatus.Active))
             .Select(m => m.OrganizationId).ToListAsync(ct);
-        return new AdministrationContext(actor, canCreate, managed);
+        var roles = await db.OrganizationMemberships.AsNoTracking()
+            .Where(m => m.UserId == actor && m.Status == MembershipStatus.Active
+                && db.Organizations.Any(o => o.Id == m.OrganizationId && o.Status == OrganizationStatus.Active))
+            .ToDictionaryAsync(m => m.OrganizationId, m => m.Role.ToString(), ct);
+        return new AdministrationContext(actor, canCreate, managed) {
+            Email = await db.Users.Where(u => u.Id == actor).Select(u => u.Email).SingleAsync(ct), OrganizationRoles = roles };
+
     }
 
     public async Task<IReadOnlyList<OrganizationView>> ListOrganizationsAsync(Guid actor, CancellationToken ct = default)

@@ -13,14 +13,18 @@ public sealed record AssignExecutionTask([property: JsonRequired] Guid? Assigned
 public sealed record ChangeExecutionTask([property: JsonRequired] ExecutionTaskState TargetState,
     [property: JsonRequired] long ExpectedExecutionRevision, [property: JsonRequired] long ExpectedIncidentRevision, string Reason, Guid? CompletionEvidenceId = null);
 public sealed record ExecutionTaskItem(Guid Id, Guid StepId, string Code, int Position, string Phase, string Instructions,
-    bool IsRequired, bool RequiresApproval, bool RequiresEvidence, string Status, Guid? AssignedMembershipId, long ChangedAtRevision, Guid? CompletionEvidenceId = null);
+    bool IsRequired, bool RequiresApproval, bool RequiresEvidence, string Status, Guid? AssignedMembershipId, long ChangedAtRevision, Guid? CompletionEvidenceId = null)
+{ public string? AssignedDisplay { get; init; } }
 public sealed record ExecutionDependencyItem(Guid PredecessorTaskId, Guid SuccessorTaskId);
 public sealed record ExecutionRequirementItem(Guid CapabilityId, Guid? StepId, PlaybookRequirementLevel Level);
 public sealed record ExecutionItem(Guid Id, Guid OrganizationId, Guid IncidentId, Guid PlaybookId, Guid VersionId,
     string VersionTitle, int VersionNumber, string VersionStatus, string Status, long Revision, long IncidentRevision,
     DateTimeOffset CreatedAt, DateTimeOffset? FinishedAt, string? FinishReason, IReadOnlyList<ExecutionTaskItem> Tasks,
     IReadOnlyList<ExecutionDependencyItem> Dependencies, IReadOnlyList<ExecutionRequirementItem> Requirements);
-public sealed record ExecutionSummary(Guid Id, Guid VersionId, string Status, long Revision, DateTimeOffset CreatedAt);
+public sealed record ExecutionSummary(Guid Id, Guid VersionId, string Status, long Revision, DateTimeOffset CreatedAt)
+{
+    public string? VersionTitle { get; init; }
+}
 public sealed record ExecutionPage(IReadOnlyList<ExecutionSummary> Items, int? NextSkip);
 public sealed record ExecutionEventItem(Guid Id, long Revision, long IncidentRevision, Guid? TaskId, string Action,
     string ExecutionStatus, string? TaskStatus, Guid? AssignedMembershipId, Guid ActorUserId, Guid CorrelationId,

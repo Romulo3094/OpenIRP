@@ -47,7 +47,26 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Strict;
-    options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+    options.ExpireTimeSpan = OpenIRP.Api.Controllers.LocalSessionPolicy.Idle(builder.Configuration);
+    options.Events.OnSigningIn = context =>
+    {
+        if (!context.Properties.Items.ContainsKey(OpenIRP.Api.Controllers.LocalSessionPolicy.Started))
+            context.Properties.Items[OpenIRP.Api.Controllers.LocalSessionPolicy.Started] = (context.Options.TimeProvider ?? TimeProvider.System).GetUtcNow().ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+        return Task.CompletedTask;
+    };
+    var validateIdentity = options.Events.OnValidatePrincipal;
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        if (validateIdentity is not null) await validateIdentity(context);
+        // Identity validation may request a refresh; only the explicit activity route renews this session.
+        context.ShouldRenew = false;
+        if (context.Principal?.Identity?.IsAuthenticated == true &&
+            OpenIRP.Api.Controllers.LocalSessionPolicy.Start(context.Properties) + OpenIRP.Api.Controllers.LocalSessionPolicy.Maximum(builder.Configuration) <= (context.Options.TimeProvider ?? TimeProvider.System).GetUtcNow())
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+        }
+    };
     options.SlidingExpiration = false;
     options.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = 401; return Task.CompletedTask; };
     options.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = 403; return Task.CompletedTask; };
@@ -86,6 +105,29 @@ if (args.Contains("--bootstrap-platform-admin"))
     {
         var id = await scope.ServiceProvider.GetRequiredService<IIdentityAdministration>().BootstrapAsync(new(email, password));
         Console.WriteLine($"Initial PLATFORM_ADMIN provisioned: {id}");
+    }
+    catch (IdentityOperationException e) { Console.Error.WriteLine(e.Code); Environment.ExitCode = 1; }
+    return;
+}
+// The operator selects an existing administrator; no password reset, user creation or HTTP listener.
+if (args.Contains("--install-public-playbooks"))
+{
+    if (Environment.GetEnvironmentVariable("OPENIRP_CATALOG_INSTALL_ENABLED") != "true"
+        || !Guid.TryParse(Environment.GetEnvironmentVariable("OPENIRP_CATALOG_ACTOR_ID"), out var actor))
+    {
+        Console.Error.WriteLine("Explicit OPENIRP_CATALOG_INSTALL_ENABLED=true and OPENIRP_CATALOG_ACTOR_ID are required.");
+        Environment.ExitCode = 1;
+        return;
+    }
+    using var scope = app.Services.CreateScope();
+    try
+    {
+        var installer = new OpenIRP.Infrastructure.Playbooks.PublicPlaybookCatalogInstaller(
+            scope.ServiceProvider.GetRequiredService<OpenIrpDbContext>(),
+            scope.ServiceProvider.GetRequiredService<OpenIRP.Application.Playbooks.IPlaybookDraftService>());
+        var results = await installer.InstallAsync(actor,
+            Environment.GetEnvironmentVariable("OPENIRP_CATALOG_PUBLICATION_JUSTIFICATION") ?? "");
+        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(results));
     }
     catch (IdentityOperationException e) { Console.Error.WriteLine(e.Code); Environment.ExitCode = 1; }
     return;

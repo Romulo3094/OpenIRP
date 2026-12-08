@@ -14,7 +14,11 @@ public sealed record CreateOrganization(string Name, string Slug, string Country
 public sealed record AddMember([property: JsonRequired] Guid UserId, [property: JsonRequired] OrganizationRole Role);
 public sealed record ChangeMember([property: JsonRequired] OrganizationRole Role, [property: JsonRequired] MembershipStatus Status,
     [property: JsonRequired] DateTimeOffset? ExpectedUpdatedAt);
-public sealed record AdministrationContext(Guid UserId, bool CanCreateOrganization, IReadOnlyList<Guid> ManagedOrganizationIds);
+public sealed record AdministrationContext(Guid UserId, bool CanCreateOrganization, IReadOnlyList<Guid> ManagedOrganizationIds)
+{
+    public string? Email { get; init; }
+    public IReadOnlyDictionary<Guid, string> OrganizationRoles { get; init; } = new Dictionary<Guid, string>();
+}
 public sealed record OrganizationView(Guid Id, string Name, string Slug, string CountryCode);
 public sealed record MembershipView(Guid Id, Guid OrganizationId, Guid UserId, OrganizationRole Role,
     MembershipStatus Status, DateTimeOffset? UpdatedAt)

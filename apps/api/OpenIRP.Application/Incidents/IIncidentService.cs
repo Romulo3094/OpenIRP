@@ -17,6 +17,8 @@ public sealed record IncidentItem(Guid Id, Guid OrganizationId, Guid CategoryId,
     IncidentSeverity? Severity, IncidentSeverity? MaximumSeverityReached, string? SeverityRuleVersion, long? SeverityAssessedAtRevision,
     string? Resolution, IncidentClosureReview? ClosureReview)
 {
+    public string? CategoryName { get; init; }
+    public string? AssignedDisplay { get; init; }
     public string ClassificationStatus => SeverityRuleVersion is null ? "NotEvaluated" : Severity is null ? "Pending" : "Classified";
     public bool IsCriticalityAssessmentComplete => AssessedCriticality is not null;
     public bool IsContextAssessmentComplete => Scope is not null && OperationalImpact is not null;

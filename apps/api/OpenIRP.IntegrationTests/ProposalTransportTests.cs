@@ -110,7 +110,7 @@ public sealed partial class LocalAiTransportTests
         var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var handler=new Handler(async(_,ct)=>{entered.TrySetResult();await Task.Delay(Timeout.InfiniteTimeSpan,ct);throw new InvalidOperationException();});
         using var http=new HttpClient(handler){Timeout=Timeout.InfiniteTimeSpan};var lane=new LocalAiConcurrency();var client=Client(http,lane:lane);var input=ProposalInput();
-        Assert.Equal("ai_context_too_large",(await client.ProposeAsync(input with{Steps=[input.Steps[0] with{Instructions=new string('a',6000)}]})).ErrorCode);Assert.Equal(0,handler.Calls);
+        Assert.Equal("ai_context_too_large",(await client.ProposeAsync(input with{Steps=[input.Steps[0] with{Instructions=new string('a',8000)}]})).ErrorCode);Assert.Equal(0,handler.Calls);
         Assert.Equal("ai_timeout",(await client.ProposeAsync(input)).ErrorCode);
         using var cancel=new CancellationTokenSource();var pending=client.ProposeAsync(input,cancel.Token);await entered.Task;
         Assert.Equal("ai_busy",(await client.ExplainAsync(Input())).ErrorCode);Assert.Equal("ai_busy",(await client.AdaptAsync(Input())).ErrorCode);

@@ -192,6 +192,11 @@ public sealed partial class IncidentService
         tasks.AddRange(db.ChangeTracker.Entries<ExecutionTask>().Where(e => e.State == EntityState.Added && e.Entity.ExecutionId == entity.Id).Select(e => e.Entity));
         var steps = await db.PlaybookSteps.AsNoTracking().Where(s => s.VersionId == entity.VersionId).ToDictionaryAsync(s => s.Id, ct);
         var version = await db.PlaybookVersions.AsNoTracking().SingleAsync(v => v.Id == entity.VersionId, ct);
+        var memberIds = tasks.Where(t => t.AssignedMembershipId != null).Select(t => t.AssignedMembershipId!.Value).Distinct().ToArray();
+        var memberNames = await (from m in db.OrganizationMemberships.AsNoTracking()
+            join u in db.Users.AsNoTracking() on m.UserId equals u.Id
+            where m.OrganizationId == entity.OrganizationId && memberIds.Contains(m.Id)
+            select new { m.Id, u.Email }).ToDictionaryAsync(m => m.Id, m => m.Email, ct);
         var ids = tasks.ToDictionary(t => t.StepId, t => t.Id);
         var dependencies = await db.PlaybookStepDependencies.AsNoTracking().Where(d => d.VersionId == entity.VersionId).ToListAsync(ct);
         var requirements = await db.PlaybookCapabilityRequirements.AsNoTracking().Where(r => r.VersionId == entity.VersionId).OrderBy(r => r.Id)
@@ -199,7 +204,7 @@ public sealed partial class IncidentService
         return new(entity.Id, entity.OrganizationId, entity.IncidentId, entity.PlaybookId, entity.VersionId, version.Title, version.VersionNumber,
             version.Status, entity.Status, entity.Revision, incidentRevision, entity.CreatedAt, entity.FinishedAt, entity.FinishReason,
             tasks.OrderBy(t => steps[t.StepId].Position).Select(t => { var s = steps[t.StepId]; return new ExecutionTaskItem(t.Id, s.Id, s.Code,
-                s.Position, s.Phase, s.Instructions, s.IsRequired, s.RequiresApproval, s.RequiresEvidence, t.Status, t.AssignedMembershipId, t.ChangedAtRevision, t.CompletionEvidenceId); }).ToList(),
+                s.Position, s.Phase, s.Instructions, s.IsRequired, s.RequiresApproval, s.RequiresEvidence, t.Status, t.AssignedMembershipId, t.ChangedAtRevision, t.CompletionEvidenceId) { AssignedDisplay = t.AssignedMembershipId is Guid member ? memberNames.GetValueOrDefault(member) : null }; }).ToList(),
             dependencies.OrderBy(d => d.Id).Select(d => new ExecutionDependencyItem(ids[d.PredecessorId], ids[d.SuccessorId])).ToList(), requirements);
     }
 }
