@@ -21,10 +21,10 @@ export const contextMethods={
  },
  async saveContext(fields){
   const s=this.state;if(s.phase!=='context'||!s.contextEditing||!s.editBase||s.conflict||s.uncertain)return;
-  const g=this.generation;this.emit({phase:'saving-context',errorStatus:null});
+  const g=this.generation;this.emit({phase:'saving-context',errorStatus:null,savedMessage:''});
   try{const item=await this.api.assessIncidentContext(s.organization,s.editBase.id,s.editBase.revision,fields);if(!this.current(g))return;
-   this.emit({phase:'detail',item,contextEditing:false,editBase:null,latest:null});this.saved(item);
-   await this.open(item.id,'Evaluación de contexto operativo guardada. Consulta el estado vigente de la evaluación y la severidad.');
+   this.newGeneration();
+   this.emit({phase:'context',item,contextEditing:false,editBase:null,latest:null,latestLoading:false,latestError:null,savedMessage:'Evaluación de contexto operativo guardada. Los datos mostrados corresponden al guardado confirmado.'});this.saved(item);
   }catch(e){if(!this.current(g))return;if([401,403,404].includes(e.status))this.fail(e,{phase:'error'});else this.fail(e,{phase:'context',conflict:e.status===409,uncertain:!e.status||e.status>=500});}
  }
 };

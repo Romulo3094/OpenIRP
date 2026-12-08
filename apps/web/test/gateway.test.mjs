@@ -64,7 +64,17 @@ test('HTTPS gateway enforces route, host, origin, CSRF forwarding and cookie pre
       assert.equal(received.at(-1).cookie,'auth=catalog-reader');
       assert.equal((await request(port,path,{method:'POST'})).status,405);
     }
-    for(const path of ['/api/platform/playbooks','/api/playbooks/public?includeDraft=true',`/api/organizations/${org5a}/playbooks/${pb5a}/versions?afterNumber=-1`])assert.equal((await request(port,path)).status,404);
+    for(const path of ['/api/platform/playbooks?force=true','/api/playbooks/public?includeDraft=true',`/api/organizations/${org5a}/playbooks/${pb5a}/versions?afterNumber=-1`])assert.equal((await request(port,path)).status,404);
+
+    const publicAuthorRoot='/api/platform/playbooks';
+    const publicAuthorHeaders={origin:'https://localhost:7443','content-type':'application/json','x-csrf-token':'qa-public-author'};
+    const publicDraftPayload=JSON.stringify({title:'Public draft',description:'x'.repeat(50000)});
+    assert.equal((await request(port,publicAuthorRoot,{method:'POST',headers:publicAuthorHeaders,body:publicDraftPayload})).status,200);
+    assert.equal(received.at(-1).path,publicAuthorRoot);
+    assert.equal(received.at(-1).csrf,'qa-public-author');
+    assert.equal((await request(port,publicAuthorRoot+'/'+pb5a+'/draft',{method:'PUT',headers:publicAuthorHeaders,body:publicDraftPayload})).status,200);
+    assert.equal((await request(port,publicAuthorRoot,{method:'POST',headers:publicAuthorHeaders,body:'x'.repeat(1048577)})).status,413);
+    assert.equal((await request(port,publicAuthorRoot+'?force=true',{method:'POST',headers:publicAuthorHeaders,body:'{}'})).status,405);
 
     received.length=0; // Catalog assertions above own their request receipts.
     const csrf = await request(port, '/api/auth/csrf', { headers: { cookie: 'auth=synthetic' } });
@@ -165,9 +175,9 @@ test('HTTPS gateway enforces route, host, origin, CSRF forwarding and cookie pre
 
 
 
-    assert.equal((await request(port,writePath.replace('/incidents','/capabilities')+'/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',{method:'PUT',headers:{origin:'https://localhost:7443','content-type':'application/json'},body:'{}'})).status,405);
+    assert.equal((await request(port,writePath.replace('/incidents','/capabilities')+'/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',{method:'PUT',headers:{origin:'https://localhost:7443','content-type':'application/json'},body:'{}'})).status,200);
     assert.equal((await request(port,assetPath,{method:'POST',headers:{origin:'https://localhost:7443','content-type':'application/json'},body:'x'.repeat(32769)})).status,413);
-    assert.equal((await request(port,writePath.replace('/incidents','/assets'),{method:'POST',headers:{origin:'https://localhost:7443','content-type':'application/json'},body:'{}'})).status,405);
+    assert.equal((await request(port,writePath.replace('/incidents','/assets'),{method:'POST',headers:{origin:'https://localhost:7443','content-type':'application/json'},body:'{}'})).status,200);
 
 
   } finally { await stop(gateway); await stop(upstream); }

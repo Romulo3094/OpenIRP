@@ -30,6 +30,9 @@ export class PlaybookDraftView {
   constructor(api, { expired, changed, canSave }) {
     Object.assign(this, { api, expired, changed, canSave, generation: 0 });
     this.form = $('draft-form');
+    const toolbar=document.createElement('div');toolbar.className='ux-editor-toolbar';
+    const saveHelp=document.createElement('span');saveHelp.textContent='Los cambios se conservan solo al guardar el borrador.';
+    toolbar.append(saveHelp,$('draft-save'));this.form.prepend(toolbar);
     this.fields = this.form.elements;
     this.reviewForm = $('draft-review-form');
     this.reviewFields = this.reviewForm.elements;
@@ -158,13 +161,13 @@ export class PlaybookDraftView {
     this.skip = skip;
     this.resetEditor();
     this.renderList(null);
-    this.status('Consultando playbooks privados…');
+    this.status('Consultando playbooks de este catálogo…');
     try {
       const page = draftPage(await this.api.request(`${draftPath(organization)}?skip=${skip}&limit=50`), organization, skip);
       if (generation !== this.generation) return;
       this.nextSkip = page.nextSkip;
       this.renderList(page);
-      this.status(page.items.length ? `Página ${Math.floor(skip / 50) + 1} · ${page.items.length} playbooks` : 'No hay playbooks privados en esta página.');
+      this.status(page.items.length ? `Página ${Math.floor(skip / 50) + 1} · ${page.items.length} playbooks` : 'No hay playbooks de este catálogo en esta página.');
     } catch (error) {
       if (generation === this.generation) this.readFailure(error);
     }
@@ -248,13 +251,15 @@ export class PlaybookDraftView {
     for (const [name, title, type, max] of rowFields[kind]) {
       const label = document.createElement('label');
       label.className = type === 'checkbox' ? 'draft-checkbox' : 'field';
-      const input = document.createElement(['textarea', 'select'].includes(type) ? type : 'input');
+      const reference = ['predecessorCode','successorCode','stepCode'].includes(name);
+      const input = document.createElement(reference ? 'select' : ['textarea', 'select'].includes(type) ? type : 'input');
       input.dataset.field = name;
       if (input.tagName === 'INPUT') input.type = type;
       if (type === 'number') { input.min = '1'; input.max = max; }
       if (type === 'text' || type === 'textarea') input.maxLength = max;
       if (type === 'textarea') input.rows = 3;
-      if (name === 'capabilityId') {
+      if (reference) { input.add(new Option(values[name] || 'Selecciona un paso', values[name] || '')); input.value = values[name] ?? ''; }
+      else if (name === 'capabilityId') {
         this.setOptions(input, this.capabilities, values[name], 'Selecciona una capacidad');
       } else if (name === 'level') {
         input.replaceChildren(new Option('Obligatoria', 'Required'), new Option('Recomendada', 'Recommended'));
@@ -273,15 +278,60 @@ export class PlaybookDraftView {
     remove.textContent = `Quitar ${labels[kind].toLowerCase()}`;
     remove.addEventListener('click', () => {
       group.remove();
+      this.refreshStepReferences();
       this.dirty = true;
       $('draft-add-' + kind).focus();
     });
     group.append(remove);
     $('draft-' + kind).append(group);
+    if (kind === 'steps') {
+      const details = document.createElement('details'); details.className = 'ux-step-card'; details.open = !values.code || $('draft-steps').children.length === 1;
+      const summary = document.createElement('summary');
+      const updateSummary = () => { summary.textContent = [group.querySelector('[data-field=position]').value, group.querySelector('[data-field=code]').value || 'Nuevo paso', group.querySelector('[data-field=phase]').value].filter(Boolean).join(' · '); this.refreshStepReferences(); };
+      for (const node of [...group.children]) if (node !== legend) details.append(node);
+      details.prepend(summary); group.append(details); legend.hidden = true;
+      for (const direction of [-1,1]) {
+        const move = document.createElement('button'); move.type = 'button'; move.className = 'secondary'; move.textContent = direction < 0 ? 'Subir paso' : 'Bajar paso';
+        move.addEventListener('click', () => {
+          const other = direction < 0 ? group.previousElementSibling : group.nextElementSibling;
+          if (!other) return;
+          const a=group.querySelector('[data-field=position]'),b=other.querySelector('[data-field=position]');[a.value,b.value]=[b.value,a.value];
+          if(direction<0)group.parentElement.insertBefore(group,other);else group.parentElement.insertBefore(other,group);
+          for(const row of $('draft-steps').children){row.dispatchEvent(new Event('ux-step-update'));}
+          this.dirty=true;move.focus();
+        });
+        details.append(move);
+      }
+      group.addEventListener('input',updateSummary);group.addEventListener('ux-step-update',updateSummary);updateSummary();
+    }
+    this.refreshStepReferences();
     return group;
   }
 
+  refreshStepReferences() {
+    const codes=[...$('draft-steps').children].map(row=>row.querySelector('[data-field=code]')?.value.trim()).filter(Boolean);
+    for(const select of $('draft-form').querySelectorAll('select[data-field=predecessorCode],select[data-field=successorCode],select[data-field=stepCode]')){
+      const previous=select.value;const optional=select.dataset.field==='stepCode';
+      select.replaceChildren(new Option(optional?'Todo el playbook':'Selecciona un paso',''),...codes.map(code=>new Option(code,code)));
+      if(previous&&!codes.includes(previous))select.add(new Option('Referencia por revisar · '+previous,previous));
+      select.value=previous;
+    }
+  }
+
+  presentValidation(error) {
+    const group=error.section&&$('draft-'+error.section)?.children[error.rowIndex];
+    if(!group)return;
+    const panel=group.querySelector('details');if(panel)panel.open=true;
+    const message=document.createElement('p');message.className='field-error ux-row-error';message.id='ux-draft-validation';message.setAttribute('role','alert');message.textContent=error.message;
+    group.append(message);const input=group.querySelector('[data-field="'+error.field+'"]');
+    if(input){input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',message.id);input.focus();}
+  }
+  clearValidation() {
+    this.form.querySelectorAll('.ux-row-error').forEach(node=>node.remove());
+    this.form.querySelectorAll('[aria-invalid=true]').forEach(input=>{input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby');});
+  }
   collect() {
+    this.clearValidation();
     const content = {};
     for (const name of ['title', 'categoryId', 'objective', 'instructions']) content[name] = this.fields[name].value;
     for (const kind of Object.keys(limits)) {
@@ -301,7 +351,7 @@ export class PlaybookDraftView {
   }
 
   updateBase() {
-    $('draft-editor-title').textContent = this.base ? 'Editar borrador privado' : 'Nuevo borrador privado';
+    $('draft-editor-title').textContent = (this.base ? 'Editar borrador ' : 'Nuevo borrador ') + (this.organization === 'platform' ? 'público' : 'privado');
     $('draft-revision').textContent = this.base
       ? `Versión ${this.base.versionNumber} · Revisión ${this.base.playbook.revision}` : '';
     $('draft-reason-field').hidden = !this.base;
@@ -634,7 +684,7 @@ export class PlaybookDraftView {
         if (cloning) {
           this.status(rejected
             ? 'El origen cambió o dejó de estar disponible. Recarga la publicación antes de clonar.'
-            : 'No se pudo confirmar la clonación. Vuelve al listado de playbooks privados para comprobar si se creó el borrador.');
+            : 'No se pudo confirmar la clonación. Vuelve al listado de playbooks de este catálogo para comprobar si se creó el borrador.');
           return;
         }
         this.status(rejected
@@ -673,11 +723,13 @@ export class PlaybookDraftView {
       }
     } catch (error) {
       this.status(error.message);
+      this.presentValidation(error);
       return;
     }
     const path = draftPath(organization) + (base ? `/${base.playbook.id}/draft` : '');
     this.saving = true;
     this.fields.editor.disabled = true;
+    $('draft-save').disabled = true;
     $('draft-discard').disabled = true;
     this.changed();
     this.status('Guardando borrador…');

@@ -41,7 +41,7 @@ test('uncertain CIA outcome blocks replay while explicit400 remains recoverable'
  for(const e of [new Error('network'),{status:500},{status:502},{status:400}]){const a=mock(),c=controller(a);let writes=0;a.assessIncidentImpact=async()=>{writes++;throw e;};await c.openImpact();await c.beginImpact();await c.saveImpact(fields);await c.saveImpact(fields);assert.equal(c.state.uncertain,e.status!==400);assert.equal(writes,e.status===400?2:1);assert.equal(c.state.editBase.revision,1);}
 });
 test('CIA double submit and navigation during save produce one evaluation',async()=>{
- const a=mock(),pending=deferred(),c=controller(a);let writes=0;a.assessIncidentImpact=()=>{writes++;return pending.promise;};await c.openImpact();await c.beginImpact();const work=c.saveImpact(fields);await c.saveImpact(fields);await c.openImpact();await c.open(i);pending.resolve(result());await work;assert.equal(writes,1);assert.equal(c.state.phase,'detail');assert.match(c.state.savedMessage,/CIA guardada/);
+ const a=mock(),pending=deferred(),c=controller(a);let writes=0;a.assessIncidentImpact=()=>{writes++;return pending.promise;};await c.openImpact();await c.beginImpact();const work=c.saveImpact(fields);await c.saveImpact(fields);await c.openImpact();await c.open(i);pending.resolve(result());await work;assert.equal(writes,1);assert.equal(c.state.phase,'impact');assert.match(c.state.savedMessage,/CIA guardada/);
 });
 test('scope switches invalidate pending CIA detail, context, comparison and write',async()=>{
  for(const kind of ['detail','context','comparison','write']){const a=mock(),pending=deferred(),c=controller(a);let work;
@@ -56,7 +56,7 @@ test('CIA stale401 cannot expire newer organization but current401 does',async()
  c.setOrganization(o);c.emit({phase:'detail',item:item()});a.incidentImpact=async()=>{throw{status:401};};await c.openImpact();assert.equal(expired,1);
 });
 test('confirmed CIA write followed by failed detail query is not replayable',async()=>{
- const a=mock(),c=controller(a);await c.openImpact();await c.beginImpact();let writes=0;a.assessIncidentImpact=async()=>{writes++;return result();};a.incident=async()=>{throw{status:503};};await c.saveImpact(fields);await c.saveImpact(fields);assert.equal(writes,1);assert.equal(c.state.phase,'error');assert.equal(c.state.impactEditing,false);assert.equal(c.state.editBase,null);
+ const a=mock(),c=controller(a);await c.openImpact();await c.beginImpact();let writes=0;a.assessIncidentImpact=async()=>{writes++;return result();};a.incident=async()=>{throw{status:503};};await c.saveImpact(fields);await c.saveImpact(fields);assert.equal(writes,1);assert.equal(c.state.phase,'impact');assert.equal(c.state.impactEditing,false);assert.equal(c.state.editBase,null);
 });
 test('CIA gateway exposes only the exact write and denies force or unrelated state routes',()=>{
  const root=`https://localhost:7443/api/organizations/${o}/incidents/${i}/impact`;assert.equal(resolveRoute(new URL(root),'PUT'),'PUT');assert.equal(resolveRoute(new URL(root)),'PUT');

@@ -21,10 +21,10 @@ export const impactMethods={
  },
  async saveImpact(fields){
   const s=this.state;if(s.phase!=='impact'||!s.impactEditing||!s.editBase||s.conflict||s.uncertain)return;
-  const g=this.generation;this.emit({phase:'saving-impact',errorStatus:null});
+  const g=this.generation;this.emit({phase:'saving-impact',errorStatus:null,savedMessage:''});
   try{const item=await this.api.assessIncidentImpact(s.organization,s.editBase.id,s.editBase.revision,fields);if(!this.current(g))return;
-   this.emit({phase:'detail',item,impactEditing:false,editBase:null,latest:null});this.saved(item);
-   await this.open(item.id,'Evaluación CIA guardada. Consulta el estado vigente de la evaluación y la severidad.');
+   this.newGeneration();
+   this.emit({phase:'impact',item,impactEditing:false,editBase:null,latest:null,latestLoading:false,latestError:null,savedMessage:'Evaluación CIA guardada. Los datos mostrados corresponden al guardado confirmado.'});this.saved(item);
   }catch(e){if(!this.current(g))return;if([401,403,404].includes(e.status))this.fail(e,{phase:'error'});else this.fail(e,{phase:'impact',conflict:e.status===409,uncertain:!e.status||e.status>=500});}
  }
 };

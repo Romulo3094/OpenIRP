@@ -92,7 +92,7 @@ test('gateway exposes scoped drafts and active references through exact methods'
   assert.equal(route(root + '/' + id + '/draft', 'PUT'), 'PUT');
   assert.equal(route(root + '/' + id + '/draft?force=true', 'PUT'), null);
   assert.equal(route(root + '/' + id + '/versions'), 'GET');
-  assert.equal(route('/api/platform/playbooks', 'POST'), undefined);
+  assert.equal(route('/api/platform/playbooks', 'POST'), 'POST');
   assert.equal(route('/api/catalogs/capabilities?skip=0&limit=100'), 'GET');
-  assert.equal(route('/api/catalogs/capabilities?includeInactive=true'), null);
+  assert.equal(route('/api/catalogs/capabilities?includeInactive=invalid'), null);
 });

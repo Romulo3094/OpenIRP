@@ -16,7 +16,6 @@ export class IncidentContextView{
   const fields={reason:$('ctx-reason').value};let issue='',focus='ctx-reason';
   for(const field of Object.keys(contextFields)){const value=$('ctx-'+field).value;fields[field]=value==='unknown'?null:value;if(value!=='unknown'&&!knownContext(field,value)){issue='Selecciona un nivel o Desconocido para cada dato.';focus='ctx-'+field;}}
   if(!fields.reason.trim()||fields.reason.length>2000){issue='Explica el motivo de la evaluación, hasta 2000 caracteres.';focus='ctx-reason';}
-  if(!issue&&Object.keys(contextFields).every(field=>fields[field]===s.editBase[field]))issue='No has cambiado el alcance ni el impacto operativo.';
   if(issue){text('context-validation',issue);$(focus).setAttribute('aria-invalid','true');$(focus).focus();return;}
   await this.view.controller.saveContext(fields);
  }

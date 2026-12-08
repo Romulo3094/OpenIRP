@@ -51,7 +51,7 @@ export class IncidentView {
     $('incident-refresh').addEventListener('click',()=>void this.controller.list(this.state.skip));
     $('incident-previous').addEventListener('click',()=>void this.controller.list(Math.max(0,this.state.skip-50)));
     $('incident-next').addEventListener('click',()=>{if(this.state.nextSkip!==null)void this.controller.list(this.state.nextSkip);});
-    $('incident-back').addEventListener('click',()=>{if(this.leaveConfirmed())void this.controller.list();});
+    $('incident-back').addEventListener('click',()=>{if(!this.leaveConfirmed())return;if(this.state.item&&this.state.phase!=='detail')void this.controller.open(this.state.item.id);else void this.controller.list();});
     $('detail-refresh').addEventListener('click',()=>void this.controller.open(this.state.item.id));
     $('history-more').addEventListener('click',()=>void this.controller.history());
     $('category-more').addEventListener('click',()=>void this.controller.categories());
@@ -101,7 +101,7 @@ export class IncidentView {
     }
     text('incident-result',s.created?'Incidente registrado correctamente.':s.savedMessage??'');$('incident-result').hidden=!s.created&&!s.savedMessage;
     if(detail){
-      const i=s.item;text('detail-title',i.title);text('detail-description',i.description||'Sin descripción registrada.');text('detail-id',i.id);text('detail-status',statusLabels[i.status]??'Estado no reconocido');text('detail-severity',i.severity?severityLabels[i.severity]:'Pendiente de evaluar');text('detail-maximum',i.maximumSeverityReached?severityLabels[i.maximumSeverityReached]??'No disponible':'Sin clasificación previa');text('detail-revision',String(i.revision));text('detail-created',date(i.createdAt));text('detail-category',s.categories.find(c=>c.id===i.categoryId)?.name??i.categoryId);text('detail-assigned',s.candidates.find(c=>c.membershipId===i.assignedMembershipId)?.email??i.assignedMembershipId??'Sin responsable asignado');
+      const i=s.item;text('detail-title',i.title);text('detail-description',i.description||'Sin descripción registrada.');text('detail-id',i.id);text('detail-status',statusLabels[i.status]??'Estado no reconocido');text('detail-severity',i.severity?severityLabels[i.severity]:'Pendiente de evaluar');text('detail-maximum',i.maximumSeverityReached?severityLabels[i.maximumSeverityReached]??'No disponible':'Sin clasificación previa');text('detail-revision',String(i.revision));text('detail-created',date(i.createdAt));text('detail-category',i.categoryName??s.categories.find(c=>c.id===i.categoryId)?.name??'Categoría registrada');text('detail-assigned',i.assignedDisplay??s.candidates.find(c=>c.membershipId===i.assignedMembershipId)?.email??(i.assignedMembershipId?'Responsable asignado':'Sin responsable asignado'));
       text('detail-assessment',`Impacto CIA: ${i.isImpactAssessmentComplete?'completo':'pendiente'} · Contexto: ${i.isContextAssessmentComplete?'completo':'pendiente'} · Criticidad: ${i.isCriticalityAssessmentComplete?'completa':'pendiente'}`);
     } else { for(const id of ['detail-title','detail-description','detail-id','detail-status','detail-severity','detail-maximum','detail-revision','detail-created','detail-category','detail-assigned','detail-assessment'])text(id,''); }
     $('incident-history').replaceChildren();
@@ -133,6 +133,10 @@ export class IncidentView {
     this.aiView.render(s);
     this.callbacks.busyChanged();
     if(s.phase!==this.previousPhase&&['form','change','detail','error','list','executions'].includes(s.phase)&&!$('incident-workspace').hidden){window.scrollTo(0,0);$('incident-title').focus({preventScroll:true});}
+    if(s.savedMessage && s.savedMessage!==this.previousSavedMessage && ['assets','capabilities','impact','context','criticality','severity'].includes(s.phase) && !$('incident-workspace').hidden){
+      $('incident-result').tabIndex=-1;$('incident-result').focus();
+    }
+    this.previousSavedMessage=s.savedMessage;
     this.previousOrg=s.organization;this.previousPhase=s.phase;
   }
 }

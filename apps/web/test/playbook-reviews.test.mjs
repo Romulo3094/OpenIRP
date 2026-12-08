@@ -78,6 +78,6 @@ test('gateway routes review commands only for scoped private versions and valida
   assert.equal(route(target + '?force=true'), null);
   assert.equal(route(root + '/reviews?afterRevision=7&limit=50'), 'GET');
   assert.equal(route(root + '/reviews?limit=50&limit=50'), null);
-  assert.equal(route('/api/platform/playbooks/' + playbook + '/versions/' + version + '/review-requests'), undefined);
-  assert.equal(route('/api/platform/playbooks/' + playbook + '/versions/' + version + '/withdrawals'), undefined);
+  assert.equal(route('/api/platform/playbooks/' + playbook + '/versions/' + version + '/review-requests'), 'POST');
+  assert.equal(route('/api/platform/playbooks/' + playbook + '/versions/' + version + '/withdrawals'), 'POST');
 });
