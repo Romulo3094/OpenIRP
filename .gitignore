@@ -88,14 +88,20 @@ graphify-out/
 # Private operational evidence storage
 .openirp-data/
 
-# Codex
+# Codex: se versiona solo la configuración compartida del proyecto (hooks)
 codex-out/
-.codex
+.codex/*
+!.codex/hooks.json
 
 # Registro privado de administración local
 /OpenIRP_Documentacion/Registro_Administrador_OpenIRP.md
 
 
-# Claude
+# Claude Code: se versionan skills, hooks y settings.json; lo local (settings.local.json,
+# marcador de cambios sin registrar, worktrees, papelera) queda fuera
 claude-out/
-.claude
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/skills/
+.claude/skills/**/.trash/
