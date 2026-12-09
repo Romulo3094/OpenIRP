@@ -38,7 +38,7 @@ Plataforma web open source de respuesta a incidentes para PYMES (proyecto acadé
 | `apps/web/` | HTML/CSS/JS ES modules sin dependencias (Node 24+). `server.mjs` es un gateway HTTPS de desarrollo con **lista cerrada** de archivos y rutas. Pruebas en `test/*.test.mjs` |
 | `infra/compose.yaml` | PostgreSQL 17 (`127.0.0.1:5433`) y Ollama con GPU (`127.0.0.1:11435`) |
 | `ci/` | Lanzadores (`Start-LocalApi.ps1`, `Start-LocalWeb.ps1`, `Start-LocalWebDebug.ps1`), diagnóstico (`Test-LocalApiReadiness.ps1`) y runners de identidad |
-| `OpenIRP_Documentacion/` | Planificación maestra, bitácora, guías por iteración y entrega |
+| `OpenIRP_Documentacion/` | En la raíz: estado, bitácora y planificación maestra. Subcarpetas: `iteraciones/`, `entregas/`, `frontend/`, `operacion/`, `referencia/`, `evaluacion/` y `manual/` ([índice](OpenIRP_Documentacion/README.md)) |
 | `artifacts/` | Evidencias locales de verificación (ignoradas por Git) |
 
 Puertos locales: API `https://localhost:7743` (Swagger en `/swagger` fuera de Production) y web `https://localhost:7744`.
@@ -65,9 +65,9 @@ Los lanzadores no migran ni crean usuarios. Las migraciones EF se crean en `Open
 
 Al cerrar un cambio funcional:
 
-1. Escribir una guía específica en `OpenIRP_Documentacion/`.
+1. Escribir una guía específica en la subcarpeta que corresponda: `OpenIRP_Documentacion/iteraciones/IteracionNN_<Tema>.md` (número con dos dígitos) o `OpenIRP_Documentacion/entregas/<Tema>_<YYYY-MM-DD>.md`, y enlazarla en el [índice](OpenIRP_Documentacion/README.md).
 2. Agregar una nueva sección numerada al final de `Bitacora_Desarrollo_OpenIRP.md` y de `OpenIRP_Planificacion_Integral.md`.
-3. Actualizar `Frontend_Local.md` si cambió la web y `README.md` si cambia el uso.
+3. Actualizar `OpenIRP_Documentacion/frontend/Frontend_Local.md` si cambió la web y `README.md` si cambia el uso.
 
 No reescribir secciones históricas; las correcciones van como entradas nuevas.
 

@@ -112,9 +112,9 @@ La arquitectura técnica está especificada en [el documento maestro](OpenIRP_Do
 
 ## Documentación de uso local
 
-- [Ejecución y depuración en Windows y VS Code](OpenIRP_Documentacion/Ejecucion_Depuracion_Local.md).
-- [Crear la cuenta administradora de OpenIRP](OpenIRP_Documentacion/Paso26_Administracion_Local.md#aprovisionar-el-primer-administrador-en-el-destino-local-verificado).
-- [Estado y alcance del frontend](OpenIRP_Documentacion/Frontend_Local.md): entregas 1 a 9, incluidos activos, capacidades, CIA, contexto, criticidad, severidad, ciclo de vida, riesgo residual y cierre administrativo; consulta de playbooks publicados y autoría de borradores privados. Incluye revisión, publicación, versionado, retiro y clonación privada. Incluye inicio y consulta de ejecuciones. Incluye asignación y avance de tareas. El punto 6 incluye aprobaciones, omisiones, excepciones, término, seguridad e historial de ejecución. El punto 7 incorpora evidencias y revisión operativa. El punto 8 incorpora la IA local supervisada. El punto 9 incorpora el alta de organizaciones y la administración de membresías. Sigue la validación integral del frontend.
+- [Ejecución y depuración en Windows y VS Code](OpenIRP_Documentacion/operacion/Ejecucion_Depuracion_Local.md).
+- [Crear la cuenta administradora de OpenIRP](OpenIRP_Documentacion/iteraciones/Paso26_Administracion_Local.md#aprovisionar-el-primer-administrador-en-el-destino-local-verificado).
+- [Estado y alcance del frontend](OpenIRP_Documentacion/frontend/Frontend_Local.md): entregas 1 a 9, incluidos activos, capacidades, CIA, contexto, criticidad, severidad, ciclo de vida, riesgo residual y cierre administrativo; consulta de playbooks publicados y autoría de borradores privados. Incluye revisión, publicación, versionado, retiro y clonación privada. Incluye inicio y consulta de ejecuciones. Incluye asignación y avance de tareas. El punto 6 incluye aprobaciones, omisiones, excepciones, término, seguridad e historial de ejecución. El punto 7 incorpora evidencias y revisión operativa. El punto 8 incorpora la IA local supervisada. El punto 9 incorpora el alta de organizaciones y la administración de membresías. Sigue la validación integral del frontend.
 
 ## Despliegue
 
@@ -122,11 +122,11 @@ OpenIRP contempla un despliegue basado en contenedores Docker, con el objetivo d
 
 Para las funcionalidades de inteligencia artificial se considera el uso de Ollama como servicio de inferencia local.
 
-La base de desarrollo usa PostgreSQL 17 y Ollama mediante Docker Compose. La preparación y ejecución están documentadas en la [guía local](OpenIRP_Documentacion/Ejecucion_Depuracion_Local.md).
+La base de desarrollo usa PostgreSQL 17 y Ollama mediante Docker Compose. La preparación y ejecución están documentadas en la [guía local](OpenIRP_Documentacion/operacion/Ejecucion_Depuracion_Local.md).
 
 Para la API, configura la conexión sin subir secretos: `dotnet user-secrets set "ConnectionStrings:OpenIRP" "Host=127.0.0.1;Port=5433;Database=openirp_dev;Username=openirp;Password=TU_PASSWORD" --project apps/api/OpenIRP.Api`. Después ejecuta `dotnet run --project apps/api/OpenIRP.Api`. La configuración de desarrollo usa el puerto HTTP `5195` y HTTPS `7113` (consulta `launchSettings.json`). El endpoint `/api/health` responde de forma estática y todavía no comprueba la conectividad con PostgreSQL ni Ollama.
 
-**Estado:** la infraestructura inicial y la capa Identity están en desarrollo. La migración `InitialIdentityOrganizations` está generada y fue aplicada y verificada sobre PostgreSQL 17 temporal en GitHub Actions. **La base local `openirp_dev` fue respaldada y migrada después de comprobar que estaba vacía; el respaldo se restauró con éxito en un contenedor separado.** El aprovisionamiento offline del primer administrador, el alta transaccional de organizaciones y la protección del último administrador ya están implementados localmente, con pruebas PostgreSQL y HTTP. Consulta [la guía del Paso 26](OpenIRP_Documentacion/Paso26_Administracion_Local.md) para repetirlas y preparar tu entorno persistente.
+**Estado:** la infraestructura inicial y la capa Identity están en desarrollo. La migración `InitialIdentityOrganizations` está generada y fue aplicada y verificada sobre PostgreSQL 17 temporal en GitHub Actions. **La base local `openirp_dev` fue respaldada y migrada después de comprobar que estaba vacía; el respaldo se restauró con éxito en un contenedor separado.** El aprovisionamiento offline del primer administrador, el alta transaccional de organizaciones y la protección del último administrador ya están implementados localmente, con pruebas PostgreSQL y HTTP. Consulta [la guía del Paso 26](OpenIRP_Documentacion/iteraciones/Paso26_Administracion_Local.md) para repetirlas y preparar tu entorno persistente.
 
 **Migración en la base habitual (revisar destino y respaldo primero):** además del secreto para arrancar la API, la factoría de EF Core necesita `ConnectionStrings__OpenIRP` como variable de entorno durante `dotnet ef database update`. En PowerShell configura esa variable solo en la sesión actual y usa:
 
@@ -142,19 +142,19 @@ No apliques la migración a bases con datos existentes sin revisar antes el scri
 
 La subfase siguiente del Paso 26 incorpora eventos transaccionales, consultas de auditoría con permisos por organización y protección append-only. La migración `BasicAdministrativeAudit` ya fue aplicada a `openirp_dev` con respaldo/restauración comprobados y sin alterar los datos de negocio. La validación de esa subfase pasó 37/37 casos tanto en PostgreSQL 17 como en 18.
 
-Consulta [la guía de auditoría](OpenIRP_Documentacion/Paso26_Auditoria_Local.md) para ver endpoints, permisos SQL, archivos y límites. Para repetir con Docker usa `./ci/Test-IdentityDocker.ps1`; para PostgreSQL nativo, `./ci/Test-IdentityLocal.ps1`. No se habilitó registro público ni acceso global a tenants.
+Consulta [la guía de auditoría](OpenIRP_Documentacion/iteraciones/Paso26_Auditoria_Local.md) para ver endpoints, permisos SQL, archivos y límites. Para repetir con Docker usa `./ci/Test-IdentityDocker.ps1`; para PostgreSQL nativo, `./ci/Test-IdentityLocal.ps1`. No se habilitó registro público ni acceso global a tenants.
 
 ### Catálogos, capacidades e inventario local
 
 La Iteración 2 incorpora catálogos de capacidades/categorías, perfil organizacional con UNKNOWN implícito y activos con revisión y retirada lógica. Los permisos se comprueban por organización y las escrituras se auditan dentro de su transacción. La migración local se aplicó tras respaldo y restauración de prueba, conservando los datos previos.
 
-La validación de esa subfase pasó 68/68 casos en PostgreSQL 17 y 68/68 en PostgreSQL 18. Consulta [contratos, permisos, archivos y evidencias](OpenIRP_Documentacion/Iteracion2_Catalogos_Capacidades_Activos.md). Puedes iniciar la API con `./ci/Start-LocalApi.ps1`; los nuevos endpoints aparecen en OpenAPI de desarrollo.
+La validación de esa subfase pasó 68/68 casos en PostgreSQL 17 y 68/68 en PostgreSQL 18. Consulta [contratos, permisos, archivos y evidencias](OpenIRP_Documentacion/iteraciones/Iteracion02_Catalogos_Capacidades_Activos.md). Puedes iniciar la API con `./ci/Start-LocalApi.ps1`; los nuevos endpoints aparecen en OpenAPI de desarrollo.
 
 ### Registro inicial de incidentes local
 
 La Iteración 3 agrega registro, consulta, corrección y asignación de incidentes, con historial inmutable por revisión y auditoría transaccional. ORG_ADMIN/ANALYST activos pueden escribir en su organización; VIEWER lee. El permiso global no evita la membresía del tenant. Las revisiones obsoletas se rechazan con 409.
 
-La migración `InitialIncidentRegister` está aplicada en `openirp_dev` tras respaldar y restaurar una copia aislada, conservando datos previos. La validación de esa subfase pasó **94/94 pruebas en PostgreSQL 17 y 94/94 en PostgreSQL 18**, sin omitidas. Consulta [rutas, contratos, archivos y evidencias](OpenIRP_Documentacion/Iteracion3_Registro_Incidentes.md).
+La migración `InitialIncidentRegister` está aplicada en `openirp_dev` tras respaldar y restaurar una copia aislada, conservando datos previos. La validación de esa subfase pasó **94/94 pruebas en PostgreSQL 17 y 94/94 en PostgreSQL 18**, sin omitidas. Consulta [rutas, contratos, archivos y evidencias](OpenIRP_Documentacion/iteraciones/Iteracion03_Registro_Incidentes.md).
 
 El registro inicia en REGISTERED; las iteraciones posteriores incorporan evaluaciones, severidad y ciclo de vida con controles explícitos. No se asigna severidad baja por omisión. Las iteraciones 3–6 se publicaron en `0c70669`.
 
@@ -162,39 +162,39 @@ El registro inicia en REGISTERED; las iteraciones posteriores incorporan evaluac
 
 La Iteración 4 permite reportar activos todavía no inventariados, adjuntar activos existentes y vincularlos después conservando nombre, tipo, contexto y criticidad históricos. Cada operación exige motivo y revisión del incidente, con permisos por organización, snapshots y auditoría transaccionales. La criticidad desconocida debe expresarse como null, sin asumir un nivel bajo.
 
-La nueva migración está aplicada en la base local tras respaldo y restauración aislada verificados. Validación de esa subfase: **127/127 pruebas en PostgreSQL 17 y 127/127 en PostgreSQL 18**. Consulta [endpoints, archivos, evidencia y pendientes](OpenIRP_Documentacion/Iteracion4_Activos_Incidente.md). Los cambios nuevos de incidentes y asociaciones siguen locales, sin otro commit/push.
+La nueva migración está aplicada en la base local tras respaldo y restauración aislada verificados. Validación de esa subfase: **127/127 pruebas en PostgreSQL 17 y 127/127 en PostgreSQL 18**. Consulta [endpoints, archivos, evidencia y pendientes](OpenIRP_Documentacion/iteraciones/Iteracion04_Activos_Incidente.md). Los cambios nuevos de incidentes y asociaciones siguen locales, sin otro commit/push.
 
 ### Capacidades y limitaciones por incidente
 
 La Iteración 5 permite heredar el perfil de la organización o evaluar disponibilidad específica del incidente, con motivo, limitaciones e historial. Unknown explícito es distinto de heredar. Se comprueban las revisiones del incidente, perfil y catálogo para rechazar decisiones basadas en contexto obsoleto. ANALYST puede documentar el incidente; el perfil general sigue reservado a ORG_ADMIN.
 
-Migración local aplicada tras respaldo y restauración de prueba, conservando los datos previos. Validación de esa subfase: **156/156 pruebas en PostgreSQL 17 y 156/156 en PostgreSQL 18**, sin fallidas ni omitidas. Consulta [endpoints, archivos y evidencias](OpenIRP_Documentacion/Iteracion5_Capacidades_Incidente.md). Esta iteración se publicó junto con CIA en `0c70669`; las iteraciones 9 y 10 incorporan después severidad y ciclo de vida con cierre manual controlado.
+Migración local aplicada tras respaldo y restauración de prueba, conservando los datos previos. Validación de esa subfase: **156/156 pruebas en PostgreSQL 17 y 156/156 en PostgreSQL 18**, sin fallidas ni omitidas. Consulta [endpoints, archivos y evidencias](OpenIRP_Documentacion/iteraciones/Iteracion05_Capacidades_Incidente.md). Esta iteración se publicó junto con CIA en `0c70669`; las iteraciones 9 y 10 incorporan después severidad y ciclo de vida con cierre manual controlado.
 
 ### Evaluación de impacto CIA
 
 La Iteración 6 permite evaluar confidencialidad, integridad y disponibilidad con None/Low/Medium/High o null explícito cuando falta investigar. Exige motivo y revisión, protege datos por organización y conserva CIA en el historial de todas las modificaciones posteriores. La Iteración 9 integra estos valores en la regla versionada; CIA no autoriza cierre automáticamente.
 
-Migración local aplicada tras respaldo/restauración verificados, conservando datos previos. Validación de esa subfase: **181/181 pruebas en PostgreSQL 17 y 181/181 en PostgreSQL 18**, sin fallidas ni omitidas. Consulta [archivos, endpoints y evidencias CIA](OpenIRP_Documentacion/Iteracion6_Evaluacion_CIA.md).
+Migración local aplicada tras respaldo/restauración verificados, conservando datos previos. Validación de esa subfase: **181/181 pruebas en PostgreSQL 17 y 181/181 en PostgreSQL 18**, sin fallidas ni omitidas. Consulta [archivos, endpoints y evidencias CIA](OpenIRP_Documentacion/iteraciones/Iteracion06_Evaluacion_CIA.md).
 
-La [propuesta de severidad v1](OpenIRP_Documentacion/Propuesta_Regla_Severidad_v1.md) incluye una matriz comprobada en un prototipo matemático aislado, adoptada por el usuario e implementada en la Iteración 9. La política de desconocidos está confirmada: Pending y severity=null hasta completar todas las entradas requeridas, sin severidad provisional. Los umbrales se adoptaron para el MVP y siguen sujetos a evaluación con casos reales. Las iteraciones 3–6 y la decisión inicial sobre desconocidos se publicaron en el commit 0c70669; la adopción de la matriz corresponde a la Iteración 9 local. La siguiente subfase se desarrolla localmente.
+La [propuesta de severidad v1](OpenIRP_Documentacion/referencia/Propuesta_Regla_Severidad_v1.md) incluye una matriz comprobada en un prototipo matemático aislado, adoptada por el usuario e implementada en la Iteración 9. La política de desconocidos está confirmada: Pending y severity=null hasta completar todas las entradas requeridas, sin severidad provisional. Los umbrales se adoptaron para el MVP y siguen sujetos a evaluación con casos reales. Las iteraciones 3–6 y la decisión inicial sobre desconocidos se publicaron en el commit 0c70669; la adopción de la matriz corresponde a la Iteración 9 local. La siguiente subfase se desarrolla localmente.
 
-La [Iteración 7: alcance y afectación operacional](OpenIRP_Documentacion/Iteracion7_Contexto_Incidente.md) incorpora PUT `/api/organizations/{org}/incidents/{incident}/context`, con entradas nullable explícitas, motivo, revisión, permisos por organización y snapshots en todos los eventos. La clasificación de severidad se incorpora posteriormente en la Iteración 9.
+La [Iteración 7: alcance y afectación operacional](OpenIRP_Documentacion/iteraciones/Iteracion07_Contexto_Incidente.md) incorpora PUT `/api/organizations/{org}/incidents/{incident}/context`, con entradas nullable explícitas, motivo, revisión, permisos por organización y snapshots en todos los eventos. La clasificación de severidad se incorpora posteriormente en la Iteración 9.
 Validación de la Iteración 7: **216/216 pruebas en PostgreSQL 17 y 216/216 en PostgreSQL 18**, sin fallidas ni omitidas. Migración aplicada a la base local tras respaldo/restauración comprobados; esta nueva subfase permanece local, posterior al commit publicado `0c70669`.
 ### Criticidad evaluada del incidente
 
-La [Iteración 8](OpenIRP_Documentacion/Iteracion8_Criticidad_Incidente.md) incorpora PUT `/api/organizations/{org}/incidents/{incident}/criticality`: decisión explícita independiente de los reportes originales, justificación de reducciones, evidencia versionada y snapshots. Cambiar los activos invalida la evaluación; un reset a null no permite eludir la justificación de una reducción posterior. El cálculo de severidad se incorpora posteriormente en la Iteración 9.
+La [Iteración 8](OpenIRP_Documentacion/iteraciones/Iteracion08_Criticidad_Incidente.md) incorpora PUT `/api/organizations/{org}/incidents/{incident}/criticality`: decisión explícita independiente de los reportes originales, justificación de reducciones, evidencia versionada y snapshots. Cambiar los activos invalida la evaluación; un reset a null no permite eludir la justificación de una reducción posterior. El cálculo de severidad se incorpora posteriormente en la Iteración 9.
 
 La compilación Release pasó sin errores ni advertencias y PostgreSQL 17 pasó **259/259 pruebas**, incluidas 43 nuevas. PostgreSQL 18 también pasó **259/259 pruebas**, sin fallidas ni omitidas. La migración local se aplicó tras respaldo/restauración comprobados y mantuvo los datos previos. Las iteraciones 7 y 8 siguen locales, posteriores a `0c70669`.
 ### Severidad actual y máximo histórico
 
-La [Iteración 9](OpenIRP_Documentacion/Iteracion9_Severidad_Incidente.md) incorpora la matriz `openirp-severity-v1`, adoptada por el usuario para el MVP. Las entradas incompletas producen Pending/severity=null y conservan el máximo histórico. Los incidentes anteriores requieren una primera reevaluación explícita mediante PUT `/api/organizations/{org}/incidents/{incident}/severity`; no se recalcula la historia pasada.
+La [Iteración 9](OpenIRP_Documentacion/iteraciones/Iteracion09_Severidad_Incidente.md) incorpora la matriz `openirp-severity-v1`, adoptada por el usuario para el MVP. Las entradas incompletas producen Pending/severity=null y conservan el máximo histórico. Los incidentes anteriores requieren una primera reevaluación explícita mediante PUT `/api/organizations/{org}/incidents/{incident}/severity`; no se recalcula la historia pasada.
 
 Los cambios de entradas recalculan transaccionalmente para incidentes con regla activa. La API guarda entradas/regla/revisión y PostgreSQL impide rebajar el máximo. Las ediciones ordinarias conservan la clasificación; el ciclo de vida y cierre se incorporan en la Iteración 10. Los umbrales siguen sujetos a evaluación con casos reales.
 
 Release sin errores ni advertencias y **314/314 pruebas correctas en PostgreSQL 17**, sin omitidas. PostgreSQL 18 también pasó **314/314 pruebas**, sin fallidas ni omitidas. Son 55 casos nuevos: 20 del evaluador y 35 de integración. Migración local aplicada tras respaldo/restauración verificados, conservando los datos. Las iteraciones 7–9 permanecen locales, sin nuevo commit/push.
 ### Ciclo de vida y cierre
 
-La [Iteración 10](OpenIRP_Documentacion/Iteracion10_Ciclo_Vida_Cierre.md) incorpora evaluación, respuesta, resolución, descarte/reapertura y cierre manual. LOW/MEDIUM cierra el responsable asignado activo; HIGH/CRITICAL histórico exige decisión ORG_ADMIN. La aprobación cierra en la misma transacción y la autoaprobación queda identificada con justificación adicional. Todos los niveles requieren además aceptación vigente de riesgo por ORG_ADMIN conforme a la Iteración 26.
+La [Iteración 10](OpenIRP_Documentacion/iteraciones/Iteracion10_Ciclo_Vida_Cierre.md) incorpora evaluación, respuesta, resolución, descarte/reapertura y cierre manual. LOW/MEDIUM cierra el responsable asignado activo; HIGH/CRITICAL histórico exige decisión ORG_ADMIN. La aprobación cierra en la misma transacción y la autoaprobación queda identificada con justificación adicional. Todos los niveles requieren además aceptación vigente de riesgo por ORG_ADMIN conforme a la Iteración 26.
 
 Toda modificación invalida una revisión pendiente y los estados terminales requieren reapertura antes de editar. Pending/NotEvaluated impide cerrar. La historia de resoluciones y decisiones se conserva.
 
@@ -207,7 +207,7 @@ Toda modificación invalida una revisión pendiente y los estados terminales req
 
 ### Catálogo de playbooks y borradores
 
-La [Iteración 11](OpenIRP_Documentacion/Iteracion11_Catalogo_Borradores_Playbooks.md) incorpora catálogos administrativos PUBLIC/PRIVATE con primer borrador, pasos, dependencias sin ciclos y requisitos de capacidades. PLATFORM_ADMIN administra los borradores globales; ORG_ADMIN, los de su organización. Borradores públicos no significa acceso anónimo.
+La [Iteración 11](OpenIRP_Documentacion/iteraciones/Iteracion11_Catalogo_Borradores_Playbooks.md) incorpora catálogos administrativos PUBLIC/PRIVATE con primer borrador, pasos, dependencias sin ciclos y requisitos de capacidades. PLATFORM_ADMIN administra los borradores globales; ORG_ADMIN, los de su organización. Borradores públicos no significa acceso anónimo.
 
 Las ediciones son transaccionales, auditadas y protegidas por revisión. PostgreSQL impide referencias de pasos entre versiones y cambios de identidad/propietario. Esta subfase solo admite versión 1 DRAFT; revisión, publicación inmutable, retirada y clonación siguen a continuación.
 
@@ -215,7 +215,7 @@ Las ediciones son transaccionales, auditadas y protegidas por revisión. Postgre
 
 ### Publicación y vigencia de versiones
 
-La [Iteración 12](OpenIRP_Documentacion/Iteracion12_Publicacion_Versiones_Playbooks.md) añade revisión, rechazo/publicación, autoaprobación explícita justificada, nuevas versiones desde publicaciones del mismo playbook y retirada. El contenido revisado/publicado queda protegido en PostgreSQL, incluidos pasos y requisitos.
+La [Iteración 12](OpenIRP_Documentacion/iteraciones/Iteracion12_Publicacion_Versiones_Playbooks.md) añade revisión, rechazo/publicación, autoaprobación explícita justificada, nuevas versiones desde publicaciones del mismo playbook y retirada. El contenido revisado/publicado queda protegido en PostgreSQL, incluidos pasos y requisitos.
 
 La versión vigente procede de un puntero explícito. Retirarla deja el catálogo sin vigente hasta otra publicación; editar un borrador posterior conserva el contenido anterior para sus lectores. Usuarios activos consultan publicaciones globales y miembros activos las privadas de su organización.
 
@@ -223,7 +223,7 @@ La versión vigente procede de un puntero explícito. Retirarla deja el catálog
 
 ### Clonación autorizada de playbooks
 
-La [Iteración 13](OpenIRP_Documentacion/Iteracion13_Clonacion_Playbooks.md) permite copiar publicaciones vigentes a playbooks independientes en DRAFT, con nuevos UUID para todo el grafo y procedencia inmutable. Admite fuentes públicas y privadas de la misma organización; impide exportar contenido privado a otro tenant o al ámbito público.
+La [Iteración 13](OpenIRP_Documentacion/iteraciones/Iteracion13_Clonacion_Playbooks.md) permite copiar publicaciones vigentes a playbooks independientes en DRAFT, con nuevos UUID para todo el grafo y procedencia inmutable. Admite fuentes públicas y privadas de la misma organización; impide exportar contenido privado a otro tenant o al ámbito público.
 
 No hereda aprobaciones ni publica automáticamente. Las referencias de catálogo deben seguir activas, y una edición o retirada concurrente de la fuente se resuelve bajo el gate compartido con comprobación de revisión.
 
@@ -231,7 +231,7 @@ No hereda aprobaciones ni publica automáticamente. Las referencias de catálogo
 
 ### Ejecuciones y tareas iniciales
 
-La [Iteración 14](OpenIRP_Documentacion/Iteracion14_Ejecuciones_Tareas.md) permite iniciar una publicación vigente sobre un incidente en respuesta, generar tareas, asignarlas y avanzar según dependencias. Completar/cancelar queda auditado y no cierra el incidente automáticamente.
+La [Iteración 14](OpenIRP_Documentacion/iteraciones/Iteracion14_Ejecuciones_Tareas.md) permite iniciar una publicación vigente sobre un incidente en respuesta, generar tareas, asignarlas y avanzar según dependencias. Completar/cancelar queda auditado y no cierra el incidente automáticamente.
 
 Una ejecución activa bloquea cambiar categoría o abandonar respuesta. Las versiones retiradas bloquean avance salvo continuidad autorizada para el aviso de seguridad vigente. Aprobaciones, evidencias y omisiones conservan sus controles específicos.
 
@@ -240,7 +240,7 @@ Una ejecución activa bloquea cambiar categoría o abandonar respuesta. Las vers
 
 ### Aprobación de pasos de ejecución
 
-La [Iteración 15](OpenIRP_Documentacion/Iteracion15_Aprobaciones_Pasos.md) permite al responsable solicitar autorización de pasos y a ORG_ADMIN aprobar/rechazar. La autoaprobación exige excepción explícita justificada. Reasignar invalida solicitudes/aprobaciones previas, incluso con la misma membresía; cada decisión queda en historia append-only.
+La [Iteración 15](OpenIRP_Documentacion/iteraciones/Iteracion15_Aprobaciones_Pasos.md) permite al responsable solicitar autorización de pasos y a ORG_ADMIN aprobar/rechazar. La autoaprobación exige excepción explícita justificada. Reasignar invalida solicitudes/aprobaciones previas, incluso con la misma membresía; cada decisión queda en historia append-only.
 
 La autorización no reemplaza dependencias ni evidencias, no permite omitir tareas y no resuelve/cierra incidentes. Se conservan los bloqueos por versión retirada. Hay tres endpoints nuevos con ámbito por organización/incidente/tarea y CSRF.
 
@@ -251,7 +251,7 @@ La autorización no reemplaza dependencias ni evidencias, no permite omitir tare
 
 ### Evidencias de incidente y tarea
 
-La [Iteración 16](OpenIRP_Documentacion/Iteracion16_Evidencias_Incidente_Tarea.md) incorpora TEXT y REFERENCE, registro/consulta/historial y retirada justificada por ORG_ADMIN. Los vínculos y contenido son inmutables; las retiradas ocultan título/contenido y conservan la trazabilidad.
+La [Iteración 16](OpenIRP_Documentacion/iteraciones/Iteracion16_Evidencias_Incidente_Tarea.md) incorpora TEXT y REFERENCE, registro/consulta/historial y retirada justificada por ORG_ADMIN. Los vínculos y contenido son inmutables; las retiradas ocultan título/contenido y conservan la trazabilidad.
 
 Completar un paso RequiresEvidence exige seleccionar una evidencia activa de esa tarea exacta. La tarea conserva completionEvidenceId como soporte histórico incluso si la evidencia se retira después. Siguen aplicando STEP_APPROVAL, dependencias y permisos. FILE y RESTRICTED permanecen pendientes.
 
@@ -260,7 +260,7 @@ Completar un paso RequiresEvidence exige seleccionar una evidencia activa de esa
 
 ### Archivos privados de evidencia
 
-La [Iteración 17](OpenIRP_Documentacion/Iteracion17_Archivos_Privados_Evidencia.md) añade carga multipart PDF/PNG/JPEG/TXT hasta 10 MB, SHA-256, descarga autenticada, historial y recuperación administrativa. Los archivos se conservan en un directorio privado; retirar bloquea nuevas descargas y no purga los bytes.
+La [Iteración 17](OpenIRP_Documentacion/iteraciones/Iteracion17_Archivos_Privados_Evidencia.md) añade carga multipart PDF/PNG/JPEG/TXT hasta 10 MB, SHA-256, descarga autenticada, historial y recuperación administrativa. Los archivos se conservan en un directorio privado; retirar bloquea nuevas descargas y no purga los bytes.
 
 ci/Start-LocalApi.ps1 configura por defecto .openirp-data/evidence (ignorado por Git/grafos); admite -EvidenceRoot y la variable EvidenceFiles__RootPath. Usando otro arranque, configurar una raíz absoluta privada. La validación de formatos/hash no sustituye antivirus. El acceso RESTRICTED requiere ORG_ADMIN local. Los archivos retirados se conservan sin purga automática.
 
@@ -268,19 +268,19 @@ ci/Start-LocalApi.ps1 configura por defecto .openirp-data/evidence (ignorado por
 
 ### Omisiones autorizadas de tareas
 
-La [Iteración 18](OpenIRP_Documentacion/Iteracion18_Omisiones_Autorizadas.md) incorpora solicitud y decisión
+La [Iteración 18](OpenIRP_Documentacion/iteraciones/Iteracion18_Omisiones_Autorizadas.md) incorpora solicitud y decisión
 SKIP_AUTHORIZATION con impacto, riesgo residual y contexto de dependencias. ORG_ADMIN revisa cada omisión;
 la autoaprobación exige excepción justificada. La aprobación cambia la tarea a SKIPPED transaccionalmente.
 Un paso omitido no satisface dependencias ni equivale a una acción completada. Finalizar la ejecución no cierra el incidente.
 
 Cualquier cambio intermedio del incidente/ejecución invalida el contexto de la solicitud. Se conserva el historial.
-Las tres rutas de solicitud, decisión y consulta aparecen también en [Swagger local](OpenIRP_Documentacion/Swagger_Local.md).
+Las tres rutas de solicitud, decisión y consulta aparecen también en [Swagger local](OpenIRP_Documentacion/operacion/Swagger_Local.md).
 Las excepciones individuales y su revocación están implementadas. Siguen pendientes alternativas verificadas y suficiencia técnica; la evaluación y aceptación de riesgo de cierre está implementada en la Iteración 26; la continuidad por seguridad se describe en la Iteración 23.
 Los cambios nuevos continúan locales.
 
 ### Cobertura declarada de capacidades
 
-La [Iteración 19](OpenIRP_Documentacion/Iteracion19_Cobertura_Capacidades_Ejecucion.md) compara los requisitos
+La [Iteración 19](OpenIRP_Documentacion/iteraciones/Iteracion19_Cobertura_Capacidades_Ejecucion.md) compara los requisitos
 de ejecución/tarea con las capacidades efectivas actuales del incidente. Expone disponibilidad declarada,
 brechas, desconocidos, referencias inactivas y contexto de revisión, conservando REQUIRED/RECOMMENDED y limitaciones.
 
@@ -290,7 +290,7 @@ Los estados y requisitos históricos se conservan; el perfil y catálogo mostrad
 
 ### Excepciones individuales de dependencias
 
-La [Iteración 20](OpenIRP_Documentacion/Iteracion20_Excepciones_Dependencias.md) permite solicitar y decidir
+La [Iteración 20](OpenIRP_Documentacion/iteraciones/Iteracion20_Excepciones_Dependencias.md) permite solicitar y decidir
 una excepción para cada predecesor omitido. Exige revisión ORG_ADMIN, impacto, riesgo residual y contexto vigente.
 No modifica la versión ni marca al predecesor como completado; conserva aprobación de paso y evidencia.
 
@@ -301,17 +301,17 @@ Una autorización se invalida al reasignar o cambiar el contexto relevante. Las 
 GET `.../executions/{execution}/tasks/{task}/dependency-readiness` muestra predecesores directos,
 excepciones vigentes y metadatos de su última solicitud/decisión. Una aprobación histórica puede haber caducado.
 La satisfacción de dependencias no sustituye los otros controles de avance.
-[Contrato y alcance de Iteración 21](OpenIRP_Documentacion/Iteracion21_Vigencia_Dependencias.md).
+[Contrato y alcance de Iteración 21](OpenIRP_Documentacion/iteraciones/Iteracion21_Vigencia_Dependencias.md).
 
 ## Revocación de excepciones
 
 ORG_ADMIN puede revocar una aprobación de dependencia con motivo y revisiones vigentes. Si la tarea está en curso, queda BLOCKED en la misma transacción. El historial se conserva y una aprobación revocada no vuelve a habilitar su arista. GET dependency-readiness muestra la referencia de revocación.
-[API y verificaciones de Iteración 22](OpenIRP_Documentacion/Iteracion22_Revocacion_Excepciones.md).
+[API y verificaciones de Iteración 22](OpenIRP_Documentacion/iteraciones/Iteracion22_Revocacion_Excepciones.md).
 
 ## Bloqueo de seguridad y continuidad
 
 La retirada explícita por seguridad genera un aviso identificado. ORG_ADMIN puede autorizar continuidad o cancelar una ejecución con el ID vigente, motivo y revisiones. Otro aviso invalida autorizaciones anteriores; se conservan aprobación de paso, dependencias y evidencia.
-[API y verificación de Iteración 23](OpenIRP_Documentacion/Iteracion23_Bloqueo_Seguridad_Continuidad.md).
+[API y verificación de Iteración 23](OpenIRP_Documentacion/iteraciones/Iteracion23_Bloqueo_Seguridad_Continuidad.md).
 
 ## Alcance y limitaciones
 
@@ -404,24 +404,24 @@ Consulta el archivo `LICENSE` para conocer los términos completos una vez incor
 GET `/api/organizations/{organization}/incidents/{incident}/closure-readiness` reúne los controles actuales,
 las acciones disponibles al lector y conteos de ejecuciones, tareas y evidencias en una instantánea consistente.
 Es informativo: requiere revisión humana y no certifica riesgo residual ni integridad física de archivos.
-[Contrato, límites y verificaciones de Iteración 24](OpenIRP_Documentacion/Iteracion24_Preparacion_Cierre.md).
+[Contrato, límites y verificaciones de Iteración 24](OpenIRP_Documentacion/iteraciones/Iteracion24_Preparacion_Cierre.md).
 
-La [Iteración 25](OpenIRP_Documentacion/Iteracion25_Contexto_Revision_Cierre.md) agrega closureContextToken y
+La [Iteración 25](OpenIRP_Documentacion/iteraciones/Iteracion25_Contexto_Revision_Cierre.md) agrega closureContextToken y
 expectedClosureContext opcional en las tres escrituras de cierre para detectar contexto desactualizado.
-La [Iteración 26](OpenIRP_Documentacion/Iteracion26_Evaluacion_Riesgo_Cierre.md) exige evaluación y aceptación
+La [Iteración 26](OpenIRP_Documentacion/iteraciones/Iteracion26_Evaluacion_Riesgo_Cierre.md) exige evaluación y aceptación
 vigente de ORG_ADMIN en TODOS los cierres. GET/POST `.../incidents/{incident}/closure-risk-reviews` consulta
 historia y registra evaluación explícita; rechazo o contexto cambiado impiden cerrar. La aprobación adicional
 por máximo histórico HIGH/CRITICAL se conserva. Historial inmutable y guards SQL; sin inventar evaluaciones
 para cierres anteriores. La huella por sí sola no es aceptación de riesgo.
 
-La [Iteración 27](OpenIRP_Documentacion/Iteracion27_Soporte_Evidencias_Ejecucion.md) añade GET
+La [Iteración 27](OpenIRP_Documentacion/iteraciones/Iteracion27_Soporte_Evidencias_Ejecucion.md) añade GET
 `.../incidents/{incident}/executions/{execution}/evidence-readiness`: soporte actual de evidencia seleccionada
 por tarea, referencias retiradas y metadatos FILE no disponibles, en una instantánea con RiskContextToken.
 Requiere revisión humana; no certifica integridad física ni suficiencia técnica y no modifica el cierre.
 
 ## Funciones manuales previas a IA
 
-Las [iteraciones 28–32](OpenIRP_Documentacion/Entrega_PreIA_Iteraciones28_32.md) incorporan revisión técnica humana
+Las [iteraciones 28–32](OpenIRP_Documentacion/entregas/Entrega_PreIA_Iteraciones28_32.md) incorporan revisión técnica humana
 de evidencias y alternativas por tarea, con método, soporte, decisión y contexto vigente. GET
 `.../executions/{execution}/operational-reviews` consulta historia; POST
 `.../executions/{execution}/tasks/{task}/operational-reviews` registra revisión ORG_ADMIN local.
@@ -438,7 +438,7 @@ ejecuta acciones externas ni certifica automáticamente suficiencia técnica o a
 
 ## IA local: explicación supervisada de pasos
 
-La [Iteración 33](OpenIRP_Documentacion/Iteracion33_Asistencia_Local_Explicacion_Pasos.md) incorpora GET
+La [Iteración 33](OpenIRP_Documentacion/iteraciones/Iteracion33_Asistencia_Local_Explicacion_Pasos.md) incorpora GET
 `.../tasks/{task}/assistance-context`, POST `.../tasks/{task}/assistance` y GET
 `.../tasks/{task}/assistance-assessments`. Usa solo **qwen3:4b-instruct sin thinking**, con `think=false`
 y `/no_think`, contexto mínimo autorizado y respuesta estructurada no confiable hasta revisión humana.
@@ -471,12 +471,12 @@ El catálogo público y las cuatro modalidades IA supervisadas ya están disponi
 
 Hay Dockerfiles de API/web y un stack **nuevo e independiente** infra/compose.app.yaml (HTTPS localhost:8443), opción dev con recarga y opción IA CPU/GPU. Después de la preparación inicial explícita, `docker compose -f infra/compose.app.yaml up -d api web` inicia sin compilación manual por sesión. No utiliza ni reemplaza openirp_dev; no migra ni aprovisiona cuentas automáticamente.
 
-[Instalación Docker, SMTP, endpoints, verificación y límites](OpenIRP_Documentacion/Mejoras_Integrales_2026-12-08.md) · [Protocolo académico](OpenIRP_Documentacion/Evaluacion_Empirica_Protocolo_v1.md) · [Estado vigente](OpenIRP_Documentacion/Estado_Proyecto.md).
+[Instalación Docker, SMTP, endpoints, verificación y límites](OpenIRP_Documentacion/entregas/Mejoras_Integrales_2026-12-08.md) · [Protocolo académico](OpenIRP_Documentacion/evaluacion/Evaluacion_Empirica_Protocolo_v1.md) · [Estado vigente](OpenIRP_Documentacion/Estado_Proyecto.md).
 
 Verificación: Release 0 errores/advertencias; API 1471/1471 PG17 y 1471/1471 PG18; frontend 245/245; ocho recorridos de navegador. Los workflows CI están configurados localmente y se ejecutarán al publicar esta entrega; no se hizo una nueva publicación durante este trabajo.
 
 ## Guía de uso actualizada
 
-[Manual de usuario de OpenIRP en Word](<OpenIRP_Documentacion/Manual de usuario de OpenIRP.docx>), edición del 9 de diciembre de 2026: 18 páginas con el recorrido completo desde el acceso y la declaración hasta riesgo residual, cierre y exportación. Incluye búsqueda global, mantenedores, sesión, invitaciones privadas, comparación de versiones e interpretación de estados. SMTP requiere configuración administrativa previa.
+[Manual de usuario de OpenIRP en Word](<OpenIRP_Documentacion/manual/Manual de usuario de OpenIRP.docx>), edición del 9 de diciembre de 2026: 18 páginas con el recorrido completo desde el acceso y la declaración hasta riesgo residual, cierre y exportación. Incluye búsqueda global, mantenedores, sesión, invitaciones privadas, comparación de versiones e interpretación de estados. SMTP requiere configuración administrativa previa.
 
-[Contenido actualizado y verificación documental](OpenIRP_Documentacion/Actualizacion_Manual_Usuario_2026-12-09.md).
+[Contenido actualizado y verificación documental](OpenIRP_Documentacion/manual/Actualizacion_Manual_Usuario_2026-12-09.md).

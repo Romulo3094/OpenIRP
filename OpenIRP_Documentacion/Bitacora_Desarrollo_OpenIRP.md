@@ -11,9 +11,9 @@ Este archivo conserva el estado del trabajo y permite retomarlo sin depender del
 
 ## 1. Punto de reanudación
 
-Último avance: **[cierre de API — Iteraciones38–40](Cierre_API_Iteraciones38_40.md)**. Conversión PRIVATE ORG_ADMIN transaccional con decisión única, contenido/procedencia intactos, contexto vigente y auditoría; publicación ordinaria posterior. Release0/0, suite global final **1426/1426 PG17.11 y 1426/1426 PG18.6**, sin fallidas/omitidas e incluidos32 nuevos. EF sin cambios pendientes. Base habitual33 migraciones, respaldo restaurado/ensayado y datos conservados; HTTPS/Swagger y diagnóstico comprobados. [Arranque y pruebas](API_MVP_Entrega_Local.md). Frontend/README y eliminación deClass1.cs preservados, sin commit/push/merge.
+Último avance: **[cierre de API — Iteraciones38–40](entregas/Cierre_API_Iteraciones38_40.md)**. Conversión PRIVATE ORG_ADMIN transaccional con decisión única, contenido/procedencia intactos, contexto vigente y auditoría; publicación ordinaria posterior. Release0/0, suite global final **1426/1426 PG17.11 y 1426/1426 PG18.6**, sin fallidas/omitidas e incluidos32 nuevos. EF sin cambios pendientes. Base habitual33 migraciones, respaldo restaurado/ensayado y datos conservados; HTTPS/Swagger y diagnóstico comprobados. [Arranque y pruebas](entregas/API_MVP_Entrega_Local.md). Frontend/README y eliminación deClass1.cs preservados, sin commit/push/merge.
 
-La entrega histórica de Iteración36 fue **SUMMARIZE_INCIDENT estructurado sin razonamiento (Iteración 36)**: estado/códigos/desconocidos y conteos, sin textos libres/personas/activos/evidencias. Solo administrador local o analista asignado al incidente completo; historial y decisión humana únicos por evaluación, contexto exacto y auditoría atómica, sin autorizar ejecución/cierre. [Contrato y evidencias](Iteracion36_Resumen_Local_Incidentes.md). **396/396 por motor** PG17.11/PG18.6, incluidos **59 nuevos**, sin nueva suite global. Real sintética VALID sin razonamiento en **12796 ms**, medición puntual. Base habitual a **30 migraciones**, con respaldo restaurado y ensayo; Swagger/HTTPS comprobados en 7743. Frontend intacto. Próximo: PROPOSE_PLAYBOOK y conversión PRIVATE supervisados.
+La entrega histórica de Iteración36 fue **SUMMARIZE_INCIDENT estructurado sin razonamiento (Iteración 36)**: estado/códigos/desconocidos y conteos, sin textos libres/personas/activos/evidencias. Solo administrador local o analista asignado al incidente completo; historial y decisión humana únicos por evaluación, contexto exacto y auditoría atómica, sin autorizar ejecución/cierre. [Contrato y evidencias](iteraciones/Iteracion36_Resumen_Local_Incidentes.md). **396/396 por motor** PG17.11/PG18.6, incluidos **59 nuevos**, sin nueva suite global. Real sintética VALID sin razonamiento en **12796 ms**, medición puntual. Base habitual a **30 migraciones**, con respaldo restaurado y ensayo; Swagger/HTTPS comprobados en 7743. Frontend intacto. Próximo: PROPOSE_PLAYBOOK y conversión PRIVATE supervisados.
 
 La **evaluación y aceptación de riesgo en todos los cierres (Iteración 26)** continúa obligatoria. ORG_ADMIN registra evaluación y aceptación/rechazo con revisión y contexto; solo una aceptación vigente permite cerrar o solicitar/aprobar cierre. Historial inmutable, supersesión sin borrado y guards SQL. La solicitud de aprobación no invalida por sí misma la evaluación, pero cambios de contexto o reapertura sí requieren nueva evaluación. HIGH/CRITICAL mantiene su aprobación adicional. El corte histórico de Iteración 33 tenía 27 migraciones; el estado habitual actual está en §6. Iteración 27: regresión relacionada 187/187 por motor, incluidas 31 nuevas; sin nueva suite global completa. Verificaciones de Iteración 26: 285/285 por motor; global inicial 957/958 y cobertura combinada de 958 IDs aprobados por motor, sin afirmar una ejecución global final de 958/958.
 
@@ -24,10 +24,10 @@ El avance de API de las iteraciones 18–33 y Swagger se incluye en la publicaci
 ## 2. Fuentes de referencia
 
 - [Planificación integral — documento maestro](OpenIRP_Planificacion_Integral.md). Sus primeras secciones describen el diseño; las secciones de implementación y sus verificaciones distinguen qué está desarrollado.
-- [Administración local y aprovisionamiento inicial](Paso26_Administracion_Local.md).
-- [Auditoría local](Paso26_Auditoria_Local.md).
-- [Regla de severidad v1](Propuesta_Regla_Severidad_v1.md).
-- [Frontend local](Frontend_Local.md).
+- [Administración local y aprovisionamiento inicial](iteraciones/Paso26_Administracion_Local.md).
+- [Auditoría local](iteraciones/Paso26_Auditoria_Local.md).
+- [Regla de severidad v1](referencia/Propuesta_Regla_Severidad_v1.md).
+- [Frontend local](frontend/Frontend_Local.md).
 - Guías por iteración en la tabla siguiente.
 - Evidencias, TRX, SQL, conteos y respaldos bajo artifacts/, fuera del seguimiento Git habitual.
 
@@ -35,49 +35,49 @@ El avance de API de las iteraciones 18–33 y Swagger se incluye en la publicaci
 
 | Entrega | Implementado | Referencia |
 |---|---|---|
-| Paso 26: identidad y organizaciones | Aprovisionamiento offline controlado del primer PLATFORM_ADMIN; organización y primer ORG_ADMIN en transacción; membresías, roles, estados y protección del último administrador activo. | [Administración](Paso26_Administracion_Local.md) |
-| Auditoría administrativa | Auditoría de operaciones, correlación, consulta autorizada y protecciones append-only; confirmación conjunta de cambios e historial en los flujos soportados. | [Auditoría](Paso26_Auditoria_Local.md) |
-| Iteración 2 | Catálogos, capacidades organizacionales, disponibilidad/limitaciones y activos; ámbitos y permisos por organización. | [Guía 2](Iteracion2_Catalogos_Capacidades_Activos.md) |
-| Iteración 3 | Registro, consulta, edición, responsable, revisiones e historial de incidentes por organización. | [Guía 3](Iteracion3_Registro_Incidentes.md) |
-| Iteración 4 | Activos afectados: reporte, asociación al inventario y vinculación posterior; snapshots históricos que no se reescriben al cambiar el inventario. | [Guía 4](Iteracion4_Activos_Incidente.md) |
-| Iteración 5 | Evaluación de capacidades por incidente, limitaciones y herencia del perfil organizacional sin modificarlo. | [Guía 5](Iteracion5_Capacidades_Incidente.md) |
-| Iteración 6 | Evaluación explícita de confidencialidad, integridad y disponibilidad (CIA); valores desconocidos conservados como null. | [Guía 6](Iteracion6_Evaluacion_CIA.md) |
-| Iteración 7 | Alcance y afectación operacional del incidente, con evaluación e historial. | [Guía 7](Iteracion7_Contexto_Incidente.md) |
-| Iteración 8 | Criticidad evaluada, justificación de reducciones e invalidación de la evaluación cuando cambia el contexto de activos. | [Guía 8](Iteracion8_Criticidad_Incidente.md) |
-| Iteración 9 | Severidad determinista v1, Pending estricto, reevaluación explícita de casos anteriores y máximo histórico no decreciente. | [Guía 9](Iteracion9_Severidad_Incidente.md) |
-| Iteración 10 | Evaluación, respuesta, resolución, cierre, descarte y reapertura; revisión administrativa de cierre por máximo histórico HIGH/CRITICAL. | [Guía 10](Iteracion10_Ciclo_Vida_Cierre.md) |
-| Iteración 11 | Playbooks PUBLIC/PRIVATE y borradores estructurados: pasos, flags, requisitos de capacidades y dependencias acíclicas. | [Guía 11](Iteracion11_Catalogo_Borradores_Playbooks.md) |
-| Iteración 12 | Revisión, rechazo/publicación, versiones inmutables, vigencia explícita, nuevas versiones y retirada administrativa. | [Guía 12](Iteracion12_Publicacion_Versiones_Playbooks.md) |
-| Iteración 13 | Clonación controlada a borradores independientes, UUID nuevos, procedencia inmutable y protección de contenido privado entre organizaciones. | [Guía 13](Iteracion13_Clonacion_Playbooks.md) |
-| Iteración 14 | Ejecuciones ligadas a una versión, tareas, responsables, estados, dependencias, finalización/cancelación e historial transaccional. | [Guía 14](Iteracion14_Ejecuciones_Tareas.md) |
-| Iteración 15 | Solicitud y decisión de aprobación de pasos; excepción de autoaprobación, decisión única, invalidación por reasignación y controles SQL. | [Guía 15](Iteracion15_Aprobaciones_Pasos.md) |
-| Iteración 16 | Evidencias TEXT/REFERENCE, consulta/retirada/historial y selección explícita de evidencia activa de tarea al completar. | [Guía 16](Iteracion16_Evidencias_Incidente_Tarea.md) |
-| Iteración 17 | Archivos privados FILE, carga multipart y SHA-256; descarga autorizada, recuperación, estados e historial; conservación de retiradas sin purga. | [Guía 17](Iteracion17_Archivos_Privados_Evidencia.md) |
-| Iteración 18 | Solicitud y decisión administrativa de omisiones, impacto/riesgo/contexto, SKIPPED terminal e historial atómico. | [Guía 18](Iteracion18_Omisiones_Autorizadas.md) |
-| Iteración 19 | Cobertura declarada de requisitos/capacidades por ejecución o tarea, procedencia y revisiones; consulta informativa sin cambios de estado. | [Guía 19](Iteracion19_Cobertura_Capacidades_Ejecucion.md) |
-| Iteración 20 | Excepción administrativa independiente por arista con predecesor omitido, contexto vigente, historial y controles SQL/aplicación. | [Guía 20](Iteracion20_Excepciones_Dependencias.md) |
-| Iteración 21 | Consulta por tarea de dependencias satisfechas/excepciones vigentes, separadas del historial; snapshot, ámbito y permisos actuales. | [Guía 21](Iteracion21_Vigencia_Dependencias.md) |
-| Iteración 22 | Revocación append-only por aprobación, bloqueo atómico de tarea en curso, nueva autorización independiente y metadatos de vigencia. | [Guía 22](Iteracion22_Revocacion_Excepciones.md) |
-| Iteración 23 | Retirada de seguridad por versión, bloqueo vigente, continuidad/cancelación organizacional e historia inmutable. | [Guía 23](Iteracion23_Bloqueo_Seguridad_Continuidad.md) |
-| Iteración 24 | Consulta informativa y consistente de preparación para el cierre, acciones según lector y agregados sin certificar riesgo residual ni archivos. | [Guía 24](Iteracion24_Preparacion_Cierre.md) |
-| Iteración 25 | Huella de contexto en la misma instantánea, precondición opcional en cierre y token validado en historial. Política de evaluación ORG_ADMIN para todos los cierres aprobada, aún pendiente de aplicar. | [Guía 25](Iteracion25_Contexto_Revision_Cierre.md) |
-| Iteración 26 | Evaluación y aceptación vigente ORG_ADMIN en todos los cierres, historial inmutable, contexto semántico y defensa SQL; preserva cierres históricos. | [Guía 26](Iteracion26_Evaluacion_Riesgo_Cierre.md) |
-| Iteración 27 | Soporte actual de evidencias seleccionadas por tarea, brechas y metadatos FILE, snapshot con huella de riesgo; consulta informativa sin certificar bytes ni suficiencia técnica. | [Guía 27](Iteracion27_Soporte_Evidencias_Ejecucion.md) |
-| Iteración 28 | Revisión técnica humana de evidencia seleccionada, contexto vigente, decisión e historial inmutable. | [Guía 28](Iteracion28_Revision_Tecnica_Evidencias.md) |
-| Iteración 29 | Alternativa operativa con procedimiento, soporte y validación humana; no sustituye autorización por arista. | [Guía 29](Iteracion29_Alternativas_Operativas_Validadas.md) |
-| Iteración 30 | Avisos transitivos por procedencia, genéricos al receptor, bloqueo y decisión independiente por ejecución. | [Guía 30](Iteracion30_Propagacion_Avisos_Seguridad.md) |
-| Iteración 31 | RESTRICTED exclusivo de ORG_ADMIN local para TEXT/REFERENCE/FILE, con filtro y control al completar. | [Guía 31](Iteracion31_Evidencias_RESTRICTED.md) |
-| Iteración 32 | Verificación administrativa auditable y diagnóstico acotado sin purga ni liberación automática de cuarentena. | [Guía 32](Iteracion32_Diagnostico_Archivos_Privados.md) |
-| Iteración 33 | EXPLAIN_STEP local sin thinking; contexto mínimo, validación estricta, evaluación/auditoría atómicas y operación manual intacta. | [Guía 33](Iteracion33_Asistencia_Local_Explicacion_Pasos.md) |
-| Iteración 34 | Revisión humana ACCEPTED/REJECTED única, vigencia explícita, contexto actual, aislamiento y auditoría atómica; sin autorizar ejecución. | [Guía 34](Iteracion34_Revision_Humana_Asistencia.md) |
-| Iteración 35 | ADAPT_STEP local sin thinking, capacidades efectivas e incertidumbres, revisión humana y controles originales intactos. | [Guía 35](Iteracion35_Adaptacion_Local_Pasos.md) |
-| Iteración 36 | Resumen estructurado del incidente, minimización, asignación completa, contexto exacto y revisión humana; sin ejecutar ni autorizar cierre. | [Guía 36](Iteracion36_Resumen_Local_Incidentes.md) |
+| Paso 26: identidad y organizaciones | Aprovisionamiento offline controlado del primer PLATFORM_ADMIN; organización y primer ORG_ADMIN en transacción; membresías, roles, estados y protección del último administrador activo. | [Administración](iteraciones/Paso26_Administracion_Local.md) |
+| Auditoría administrativa | Auditoría de operaciones, correlación, consulta autorizada y protecciones append-only; confirmación conjunta de cambios e historial en los flujos soportados. | [Auditoría](iteraciones/Paso26_Auditoria_Local.md) |
+| Iteración 2 | Catálogos, capacidades organizacionales, disponibilidad/limitaciones y activos; ámbitos y permisos por organización. | [Guía 2](iteraciones/Iteracion02_Catalogos_Capacidades_Activos.md) |
+| Iteración 3 | Registro, consulta, edición, responsable, revisiones e historial de incidentes por organización. | [Guía 3](iteraciones/Iteracion03_Registro_Incidentes.md) |
+| Iteración 4 | Activos afectados: reporte, asociación al inventario y vinculación posterior; snapshots históricos que no se reescriben al cambiar el inventario. | [Guía 4](iteraciones/Iteracion04_Activos_Incidente.md) |
+| Iteración 5 | Evaluación de capacidades por incidente, limitaciones y herencia del perfil organizacional sin modificarlo. | [Guía 5](iteraciones/Iteracion05_Capacidades_Incidente.md) |
+| Iteración 6 | Evaluación explícita de confidencialidad, integridad y disponibilidad (CIA); valores desconocidos conservados como null. | [Guía 6](iteraciones/Iteracion06_Evaluacion_CIA.md) |
+| Iteración 7 | Alcance y afectación operacional del incidente, con evaluación e historial. | [Guía 7](iteraciones/Iteracion07_Contexto_Incidente.md) |
+| Iteración 8 | Criticidad evaluada, justificación de reducciones e invalidación de la evaluación cuando cambia el contexto de activos. | [Guía 8](iteraciones/Iteracion08_Criticidad_Incidente.md) |
+| Iteración 9 | Severidad determinista v1, Pending estricto, reevaluación explícita de casos anteriores y máximo histórico no decreciente. | [Guía 9](iteraciones/Iteracion09_Severidad_Incidente.md) |
+| Iteración 10 | Evaluación, respuesta, resolución, cierre, descarte y reapertura; revisión administrativa de cierre por máximo histórico HIGH/CRITICAL. | [Guía 10](iteraciones/Iteracion10_Ciclo_Vida_Cierre.md) |
+| Iteración 11 | Playbooks PUBLIC/PRIVATE y borradores estructurados: pasos, flags, requisitos de capacidades y dependencias acíclicas. | [Guía 11](iteraciones/Iteracion11_Catalogo_Borradores_Playbooks.md) |
+| Iteración 12 | Revisión, rechazo/publicación, versiones inmutables, vigencia explícita, nuevas versiones y retirada administrativa. | [Guía 12](iteraciones/Iteracion12_Publicacion_Versiones_Playbooks.md) |
+| Iteración 13 | Clonación controlada a borradores independientes, UUID nuevos, procedencia inmutable y protección de contenido privado entre organizaciones. | [Guía 13](iteraciones/Iteracion13_Clonacion_Playbooks.md) |
+| Iteración 14 | Ejecuciones ligadas a una versión, tareas, responsables, estados, dependencias, finalización/cancelación e historial transaccional. | [Guía 14](iteraciones/Iteracion14_Ejecuciones_Tareas.md) |
+| Iteración 15 | Solicitud y decisión de aprobación de pasos; excepción de autoaprobación, decisión única, invalidación por reasignación y controles SQL. | [Guía 15](iteraciones/Iteracion15_Aprobaciones_Pasos.md) |
+| Iteración 16 | Evidencias TEXT/REFERENCE, consulta/retirada/historial y selección explícita de evidencia activa de tarea al completar. | [Guía 16](iteraciones/Iteracion16_Evidencias_Incidente_Tarea.md) |
+| Iteración 17 | Archivos privados FILE, carga multipart y SHA-256; descarga autorizada, recuperación, estados e historial; conservación de retiradas sin purga. | [Guía 17](iteraciones/Iteracion17_Archivos_Privados_Evidencia.md) |
+| Iteración 18 | Solicitud y decisión administrativa de omisiones, impacto/riesgo/contexto, SKIPPED terminal e historial atómico. | [Guía 18](iteraciones/Iteracion18_Omisiones_Autorizadas.md) |
+| Iteración 19 | Cobertura declarada de requisitos/capacidades por ejecución o tarea, procedencia y revisiones; consulta informativa sin cambios de estado. | [Guía 19](iteraciones/Iteracion19_Cobertura_Capacidades_Ejecucion.md) |
+| Iteración 20 | Excepción administrativa independiente por arista con predecesor omitido, contexto vigente, historial y controles SQL/aplicación. | [Guía 20](iteraciones/Iteracion20_Excepciones_Dependencias.md) |
+| Iteración 21 | Consulta por tarea de dependencias satisfechas/excepciones vigentes, separadas del historial; snapshot, ámbito y permisos actuales. | [Guía 21](iteraciones/Iteracion21_Vigencia_Dependencias.md) |
+| Iteración 22 | Revocación append-only por aprobación, bloqueo atómico de tarea en curso, nueva autorización independiente y metadatos de vigencia. | [Guía 22](iteraciones/Iteracion22_Revocacion_Excepciones.md) |
+| Iteración 23 | Retirada de seguridad por versión, bloqueo vigente, continuidad/cancelación organizacional e historia inmutable. | [Guía 23](iteraciones/Iteracion23_Bloqueo_Seguridad_Continuidad.md) |
+| Iteración 24 | Consulta informativa y consistente de preparación para el cierre, acciones según lector y agregados sin certificar riesgo residual ni archivos. | [Guía 24](iteraciones/Iteracion24_Preparacion_Cierre.md) |
+| Iteración 25 | Huella de contexto en la misma instantánea, precondición opcional en cierre y token validado en historial. Política de evaluación ORG_ADMIN para todos los cierres aprobada, aún pendiente de aplicar. | [Guía 25](iteraciones/Iteracion25_Contexto_Revision_Cierre.md) |
+| Iteración 26 | Evaluación y aceptación vigente ORG_ADMIN en todos los cierres, historial inmutable, contexto semántico y defensa SQL; preserva cierres históricos. | [Guía 26](iteraciones/Iteracion26_Evaluacion_Riesgo_Cierre.md) |
+| Iteración 27 | Soporte actual de evidencias seleccionadas por tarea, brechas y metadatos FILE, snapshot con huella de riesgo; consulta informativa sin certificar bytes ni suficiencia técnica. | [Guía 27](iteraciones/Iteracion27_Soporte_Evidencias_Ejecucion.md) |
+| Iteración 28 | Revisión técnica humana de evidencia seleccionada, contexto vigente, decisión e historial inmutable. | [Guía 28](iteraciones/Iteracion28_Revision_Tecnica_Evidencias.md) |
+| Iteración 29 | Alternativa operativa con procedimiento, soporte y validación humana; no sustituye autorización por arista. | [Guía 29](iteraciones/Iteracion29_Alternativas_Operativas_Validadas.md) |
+| Iteración 30 | Avisos transitivos por procedencia, genéricos al receptor, bloqueo y decisión independiente por ejecución. | [Guía 30](iteraciones/Iteracion30_Propagacion_Avisos_Seguridad.md) |
+| Iteración 31 | RESTRICTED exclusivo de ORG_ADMIN local para TEXT/REFERENCE/FILE, con filtro y control al completar. | [Guía 31](iteraciones/Iteracion31_Evidencias_RESTRICTED.md) |
+| Iteración 32 | Verificación administrativa auditable y diagnóstico acotado sin purga ni liberación automática de cuarentena. | [Guía 32](iteraciones/Iteracion32_Diagnostico_Archivos_Privados.md) |
+| Iteración 33 | EXPLAIN_STEP local sin thinking; contexto mínimo, validación estricta, evaluación/auditoría atómicas y operación manual intacta. | [Guía 33](iteraciones/Iteracion33_Asistencia_Local_Explicacion_Pasos.md) |
+| Iteración 34 | Revisión humana ACCEPTED/REJECTED única, vigencia explícita, contexto actual, aislamiento y auditoría atómica; sin autorizar ejecución. | [Guía 34](iteraciones/Iteracion34_Revision_Humana_Asistencia.md) |
+| Iteración 35 | ADAPT_STEP local sin thinking, capacidades efectivas e incertidumbres, revisión humana y controles originales intactos. | [Guía 35](iteraciones/Iteracion35_Adaptacion_Local_Pasos.md) |
+| Iteración 36 | Resumen estructurado del incidente, minimización, asignación completa, contexto exacto y revisión humana; sin ejecutar ni autorizar cierre. | [Guía 36](iteraciones/Iteracion36_Resumen_Local_Incidentes.md) |
 
-El cierre funcional local y sus evidencias están en [Iteraciones38–40](Cierre_API_Iteraciones38_40.md). Los límites de producción se detallan más abajo.
+El cierre funcional local y sus evidencias están en [Iteraciones38–40](entregas/Cierre_API_Iteraciones38_40.md). Los límites de producción se detallan más abajo.
 
 ### Frontend existente
 
-La [guía del frontend](Frontend_Local.md) documenta Acceso, Inicio y entrega3A de Incidentes: login/logout, selección de organización, registro, detalle/historial y listado paginado con indicadores de la página visible. Usa HTML/CSS/JavaScript modular y un gateway HTTPS local con Node.js 24+.
+La [guía del frontend](frontend/Frontend_Local.md) documenta Acceso, Inicio y entrega3A de Incidentes: login/logout, selección de organización, registro, detalle/historial y listado paginado con indicadores de la página visible. Usa HTML/CSS/JavaScript modular y un gateway HTTPS local con Node.js 24+.
 
 El frontend completo sigue en desarrollo por módulos. En la entrega3A se verificaron26/26 pruebas y escritorio/móvil con API/PostgreSQL desechables. La corrección mínima de cookie inválida pasó6/6 por motor; ver §35 y la guía. Edición/asignación, evaluación, playbooks, ejecución, evidencias, IA y administración se continuarán por partes.
 
@@ -104,7 +104,7 @@ El frontend completo sigue en desarrollo por módulos. En la entrega3A se verifi
 5. Conservar el máximo histórico aunque la severidad actual disminuya.
 6. CIA, alcance, afectación operacional y criticidad siguen siendo entradas explícitas. Las reducciones de criticidad requieren la justificación que corresponda.
 
-La regla exacta y sus umbrales están en [Propuesta_Regla_Severidad_v1.md](Propuesta_Regla_Severidad_v1.md) y la guía de Iteración 9.
+La regla exacta y sus umbrales están en [Propuesta_Regla_Severidad_v1.md](referencia/Propuesta_Regla_Severidad_v1.md) y la guía de Iteración 9.
 
 ### Playbooks, ejecuciones y cierre
 
@@ -131,7 +131,7 @@ La regla exacta y sus umbrales están en [Propuesta_Regla_Severidad_v1.md](Propu
 
 ## 5. Cierre funcional y etapa productiva posterior
 
-El alcance funcional del MVP local está completo y verificado en [Iteraciones38–40](Cierre_API_Iteraciones38_40.md). EXPLAIN_STEP, ADAPT_STEP, SUMMARIZE_INCIDENT, revisión humana, PROPOSE_PLAYBOOK y conversión PRIVATE están implementados; no volver a registrarlos como pendientes. Los siguientes trabajos pertenecen a una entrega productiva/evaluación definida, sin promesa de fechas:
+El alcance funcional del MVP local está completo y verificado en [Iteraciones38–40](entregas/Cierre_API_Iteraciones38_40.md). EXPLAIN_STEP, ADAPT_STEP, SUMMARIZE_INCIDENT, revisión humana, PROPOSE_PLAYBOOK y conversión PRIVATE están implementados; no volver a registrarlos como pendientes. Los siguientes trabajos pertenecen a una entrega productiva/evaluación definida, sin promesa de fechas:
 
 | Bloque | Trabajo posterior |
 |---|---|
@@ -320,9 +320,9 @@ Captura obtenida antes de crear este archivo; no incluye la propia bitácora nue
 
 ```text
 ## feature/paso26-identidad-organizaciones...origin/feature/paso26-identidad-organizaciones
- M OpenIRP_Documentacion/Iteracion6_Evaluacion_CIA.md
+ M OpenIRP_Documentacion/iteraciones/Iteracion06_Evaluacion_CIA.md
  M OpenIRP_Documentacion/OpenIRP_Planificacion_Integral.md
- M OpenIRP_Documentacion/Propuesta_Regla_Severidad_v1.md
+ M OpenIRP_Documentacion/referencia/Propuesta_Regla_Severidad_v1.md
  M README.md
  M apps/api/OpenIRP.Api/Program.cs
  M apps/api/OpenIRP.Application/Incidents/IIncidentService.cs
@@ -336,16 +336,16 @@ Captura obtenida antes de crear este archivo; no incluye la propia bitácora nue
  M apps/api/OpenIRP.IntegrationTests/IncidentCapabilityTests.cs
  M apps/api/OpenIRP.IntegrationTests/IncidentImpactTests.cs
  M ci/grant-runtime.sql
-?? OpenIRP_Documentacion/Frontend_Local.md
-?? OpenIRP_Documentacion/Iteracion10_Ciclo_Vida_Cierre.md
-?? OpenIRP_Documentacion/Iteracion11_Catalogo_Borradores_Playbooks.md
-?? OpenIRP_Documentacion/Iteracion12_Publicacion_Versiones_Playbooks.md
-?? OpenIRP_Documentacion/Iteracion13_Clonacion_Playbooks.md
-?? OpenIRP_Documentacion/Iteracion14_Ejecuciones_Tareas.md
-?? OpenIRP_Documentacion/Iteracion15_Aprobaciones_Pasos.md
-?? OpenIRP_Documentacion/Iteracion7_Contexto_Incidente.md
-?? OpenIRP_Documentacion/Iteracion8_Criticidad_Incidente.md
-?? OpenIRP_Documentacion/Iteracion9_Severidad_Incidente.md
+?? OpenIRP_Documentacion/frontend/Frontend_Local.md
+?? OpenIRP_Documentacion/iteraciones/Iteracion10_Ciclo_Vida_Cierre.md
+?? OpenIRP_Documentacion/iteraciones/Iteracion11_Catalogo_Borradores_Playbooks.md
+?? OpenIRP_Documentacion/iteraciones/Iteracion12_Publicacion_Versiones_Playbooks.md
+?? OpenIRP_Documentacion/iteraciones/Iteracion13_Clonacion_Playbooks.md
+?? OpenIRP_Documentacion/iteraciones/Iteracion14_Ejecuciones_Tareas.md
+?? OpenIRP_Documentacion/iteraciones/Iteracion15_Aprobaciones_Pasos.md
+?? OpenIRP_Documentacion/iteraciones/Iteracion07_Contexto_Incidente.md
+?? OpenIRP_Documentacion/iteraciones/Iteracion08_Criticidad_Incidente.md
+?? OpenIRP_Documentacion/iteraciones/Iteracion09_Severidad_Incidente.md
 ?? apps/api/OpenIRP.Api/Controllers/ExecutionsController.cs
 ?? apps/api/OpenIRP.Api/Controllers/IncidentContextController.cs
 ?? apps/api/OpenIRP.Api/Controllers/IncidentCriticalityController.cs
@@ -422,7 +422,7 @@ Captura obtenida antes de crear este archivo; no incluye la propia bitácora nue
 
 ## 12. Actualización 2026-10-26 — Iteración 16
 
-Se incorporaron evidencias TEXT/REFERENCE de incidente/tarea y selección explícita de completionEvidenceId para finalizar tareas. [Guía completa y archivos editados](Iteracion16_Evidencias_Incidente_Tarea.md).
+Se incorporaron evidencias TEXT/REFERENCE de incidente/tarea y selección explícita de completionEvidenceId para finalizar tareas. [Guía completa y archivos editados](iteraciones/Iteracion16_Evidencias_Incidente_Tarea.md).
 
 - Registro por ORG_ADMIN/ANALYST activos; consulta por miembros activos autorizados; retirada solo ORG_ADMIN. PLATFORM_ADMIN no obtiene acceso privado implícito.
 - Contenido/ámbito inmutables. FILE y RESTRICTED continúan rechazados.
@@ -442,7 +442,7 @@ Siguiente alcance: ampliar evidencias a archivos privados con estados de almacen
 
 ## 13. Actualización 2026-10-26 — Iteración 17
 
-[Guía completa de archivos privados y archivos editados](Iteracion17_Archivos_Privados_Evidencia.md).
+[Guía completa de archivos privados y archivos editados](iteraciones/Iteracion17_Archivos_Privados_Evidencia.md).
 
 El usuario aprobó PDF/PNG/JPEG/TXT hasta 10 MB y conservación privada de retiradas sin borrado automático. Se implementaron carga multipart, SHA-256, metadata inmutable, descarga autorizada y recuperación ORG_ADMIN con estados PENDING/AVAILABLE/FAILED/QUARANTINED.
 
@@ -465,7 +465,7 @@ Siguen pendientes RESTRICTED, retención/purga física y conciliación de stagin
 
 ## 14. Actualización 2026-10-26 — Iteración 18 y Swagger
 
-[Guía de omisiones](Iteracion18_Omisiones_Autorizadas.md) y [Swagger local](Swagger_Local.md).
+[Guía de omisiones](iteraciones/Iteracion18_Omisiones_Autorizadas.md) y [Swagger local](operacion/Swagger_Local.md).
 La API de iteraciones 7–17 quedó publicada en 9cec6a0; los cambios nuevos no se han publicado.
 Se mantienen intactos frontend y configuraciones locales.
 
@@ -496,7 +496,7 @@ archivos/retención/antimalware e IA supervisada.
 
 ## 15. Actualización 2026-10-26 — Iteración 19
 
-[Guía de cobertura declarada](Iteracion19_Cobertura_Capacidades_Ejecucion.md).
+[Guía de cobertura declarada](iteraciones/Iteracion19_Cobertura_Capacidades_Ejecucion.md).
 Dos GET comparan requisitos de la versión ligada a la ejecución con capacidades efectivas actuales del incidente.
 La tarea incorpora requisitos globales y de su paso; no elimina referencias duplicadas entre ámbitos distintos.
 Se conserva Unknown explícito, herencia, catálogo inactivo, REQUIRED/RECOMMENDED, notas, limitaciones y revisiones.
@@ -531,7 +531,7 @@ cierre de riesgos, RESTRICTED/operación de archivos e IA supervisada.
 
 ## 16. Actualización 2026-10-26 — Iteración 20
 
-[Guía de excepciones individuales de dependencias](Iteracion20_Excepciones_Dependencias.md).
+[Guía de excepciones individuales de dependencias](iteraciones/Iteracion20_Excepciones_Dependencias.md).
 
 Responsable solicita; ORG_ADMIN decide por vínculo hacia un predecesor SKIPPED con autorización original.
 Exige impacto/riesgo y contexto versionado del incidente/capacidades; aprobación propia requiere excepción explícita.
@@ -565,7 +565,7 @@ revocación específica, cierre de riesgos, RESTRICTED/operación de archivos e 
 
 ## 17. Actualización 2026-10-26 — Iteración 21
 
-[Guía de vigencia de dependencias](Iteracion21_Vigencia_Dependencias.md).
+[Guía de vigencia de dependencias](iteraciones/Iteracion21_Vigencia_Dependencias.md).
 
 Consulta tipada por tarea: satisfacción actual separada de la última solicitud/decisión histórica.
 Una aprobación caducada no satisface el vínculo. Lectura RepeatableRead, consulta por lote y predicado SQL compartido.
@@ -587,7 +587,7 @@ Archivos nuevos: DependencyReadinessContracts.cs, IncidentDependencyReadinessSer
 
 ## 18. Actualización 2026-10-27 — Iteración 22
 
-[Guía de revocación de excepciones](Iteracion22_Revocacion_Excepciones.md).
+[Guía de revocación de excepciones](iteraciones/Iteracion22_Revocacion_Excepciones.md).
 
 Revocación administrativa por aprobación concreta. Registra historia nueva y bloquea una tarea en curso atómicamente,
 sin exigir elegibilidad del responsable para retirar autorización. Exige administrador actual, ámbito, motivo y revisiones.
@@ -610,7 +610,7 @@ Archivos e integraciones detallados en la guía; nuevos entidad/mapeo/contrato/s
 
 ## 19. Actualización 2026-10-27 — Iteración 23
 
-[Guía de bloqueo y continuidad](Iteracion23_Bloqueo_Seguridad_Continuidad.md).
+[Guía de bloqueo y continuidad](iteraciones/Iteracion23_Bloqueo_Seguridad_Continuidad.md).
 
 Avisos fuente por versión con ID inmutable; continuidad/cancelación por ORG_ADMIN de cada ejecución.
 El aviso nuevo invalida decisiones anteriores. Se preservan controles, versiones y estado histórico de tareas.
@@ -633,7 +633,7 @@ Archivos nuevos/integraciones detallados en la guía. Continúan alternativas, c
 
 ## 20. Actualización 2026-10-27 — Iteración 24
 
-[Guía y archivos](Iteracion24_Preparacion_Cierre.md).
+[Guía y archivos](iteraciones/Iteracion24_Preparacion_Cierre.md).
 
 
 - Release .NET SDK 10.0.403: cero errores y advertencias. EF no detecta diferencias pendientes de modelo.
@@ -651,7 +651,7 @@ Grafos finales: MCP 3449 nodos/10287 relaciones; Graphify AST/HTML 2947 nodos/81
 
 ## 21. Actualización 2026-10-27 — Iteración 25
 
-[Guía, contrato y archivos](Iteracion25_Contexto_Revision_Cierre.md).
+[Guía, contrato y archivos](iteraciones/Iteracion25_Contexto_Revision_Cierre.md).
 
 Decisión del usuario: evaluación vigente de ORG_ADMIN obligatoria en TODOS los cierres. Esta entrega implementa la huella y precondición opcional; el registro y requisito obligatorio se implementarán en la siguiente subfase. No afirmar que están habilitados.
 
@@ -671,7 +671,7 @@ Se preservan frontend, Swagger, configuración y WIP previo. Continúan evaluaci
 
 ## 22. Actualización 2026-10-27 — Iteración 26
 
-[Guía, contrato y archivos](Iteracion26_Evaluacion_Riesgo_Cierre.md).
+[Guía, contrato y archivos](iteraciones/Iteracion26_Evaluacion_Riesgo_Cierre.md).
 
 La política aprobada de evaluación ORG_ADMIN en todos los cierres está IMPLEMENTADA. No es solo una huella informativa. Mantiene independientes las decisiones de riesgo, aprobación de cierre, pasos, omisión y continuidad de ejecución.
 
@@ -696,7 +696,7 @@ Pendientes: alternativas verificadas y suficiencia técnica, propagación de avi
 
 ## 23. Iteración 27 — Soporte de evidencias por ejecución (2026-10-27)
 
-[Contrato, límites y verificaciones](Iteracion27_Soporte_Evidencias_Ejecucion.md).
+[Contrato, límites y verificaciones](iteraciones/Iteracion27_Soporte_Evidencias_Ejecucion.md).
 
 GET `.../incidents/{incident}/executions/{execution}/evidence-readiness` detalla el soporte actual de la evidencia seleccionada por cada tarea exacta, referencias retiradas, metadatos FILE no disponibles, omisiones y trabajo pendiente. Lectura RepeatableRead con RiskContextToken del mismo snapshot y lote acotado de hasta cien tareas. No devuelve contenido privado ni abre archivos; FileIntegrityVerified=false, TechnicalSufficiencyVerified=false y RequiresHumanReview=true. No cambia tareas, autorizaciones ni la política de aceptación ORG_ADMIN de todos los cierres.
 
@@ -714,7 +714,7 @@ GET `.../incidents/{incident}/executions/{execution}/evidence-readiness` detalla
 
 El usuario autorizó avanzar hasta antes de IA local y confirmó las tres políticas descritas en la guía integrada. Las cinco entregas se implementaron y verificaron. Release sin errores/advertencias; EF sin diferencias pendientes. Global inicial: 1017/1019 por motor; dos fixtures corregidos. Final: 42/42 por motor, incluidos 35 casos nuevos; negocio byte-idéntico a las suites globales. Unión por IDs: 1023 casos distintos aprobados por motor, sin afirmar suite global final de 1023/1023.
 
-Base habitual openirp_dev local actualizada de 23 a 26 migraciones tras respaldo restaurado, ensayo de actualización y comparación exacta antes/después; conteos previos e historial conservados. HTTPS y diagnóstico sin borrado verificados. [Resultados, contratos e inventario](Entrega_PreIA_Iteraciones28_32.md).
+Base habitual openirp_dev local actualizada de 23 a 26 migraciones tras respaldo restaurado, ensayo de actualización y comparación exacta antes/después; conteos previos e historial conservados. HTTPS y diagnóstico sin borrado verificados. [Resultados, contratos e inventario](entregas/Entrega_PreIA_Iteraciones28_32.md).
 
 La siguiente etapa funcional es IA local supervisada; no se inició. Persisten los pendientes productivos de §5. Sin commit/push/merge; HEAD 9cec6a075c918ca88bf02fdda6b8ad750c8cf4a3. Frontend y trabajo local anterior preservados. Procesos propios temporales detenidos; PostgreSQL/Ollama habituales conservados.
 
@@ -725,21 +725,21 @@ El usuario ratificó usar IA sin razonamiento. Se implementaron las tres rutas d
 
 Final relacionado: 259/259 PostgreSQL 17 y 259/259 PostgreSQL 18.3, incluidos 55 casos nuevos; no suite global nueva. Prueba real sintética 1/1 con digest observado, última duración 2506 ms; no latencia garantizada. Release limpio y EF sin diferencias. Migración 27 aplicada solo a openirp_dev local tras respaldo restaurado y ensayo; todos los conteos y funciones anteriores conservados, cero evaluaciones/usuarios nuevos en base habitual.
 
-[Contrato, activación, resultados e inventario](Iteracion33_Asistencia_Local_Explicacion_Pasos.md). IA deshabilitada por defecto; habilitar LocalAI__Enabled=true para probar localmente. Pendientes revisión humana definitiva, otros tipos/propuestas/borradores y política de originales cifrados. Sin commit/push/merge, sin cambios de frontend. HEAD 9cec6a075c918ca88bf02fdda6b8ad750c8cf4a3. Procesos propios temporales cerrados; servicios habituales preservados.
+[Contrato, activación, resultados e inventario](iteraciones/Iteracion33_Asistencia_Local_Explicacion_Pasos.md). IA deshabilitada por defecto; habilitar LocalAI__Enabled=true para probar localmente. Pendientes revisión humana definitiva, otros tipos/propuestas/borradores y política de originales cifrados. Sin commit/push/merge, sin cambios de frontend. HEAD 9cec6a075c918ca88bf02fdda6b8ad750c8cf4a3. Procesos propios temporales cerrados; servicios habituales preservados.
 
 
 ## 26. Publicación del avance de API y exclusión de frontend (2026-10-27)
 
 El usuario autorizó commit y push de todo el avance, excluyendo frontend hasta nuevo aviso. Se prepara la rama feature/paso26-identidad-organizaciones con la API y pruebas de las iteraciones 18–33, Swagger, migraciones hasta LocalAssistanceAssessments, herramientas operativas, AGENTS.md, exclusiones y documentación. Las referencias anteriores a trabajo local/sin push describen el estado histórico de cada entrega.
 
-Quedan fuera apps/web/, ci/Start-LocalWeb.ps1, OpenIRP_Documentacion/Frontend_Local.md y la sección de frontend del README. Se conservan localmente sin sobrescribir sus archivos; tampoco se incluyen secretos, almacenamiento privado, respaldos, resultados generados o grafos locales ignorados. Las menciones históricas al frontend en la bitácora no publican su implementación.
+Quedan fuera apps/web/, ci/Start-LocalWeb.ps1, OpenIRP_Documentacion/frontend/Frontend_Local.md y la sección de frontend del README. Se conservan localmente sin sobrescribir sus archivos; tampoco se incluyen secretos, almacenamiento privado, respaldos, resultados generados o grafos locales ignorados. Las menciones históricas al frontend en la bitácora no publican su implementación.
 
 Validación de API reutilizada: código idéntico al snapshot verificado de Iteración 33; 259/259 casos relacionados en PostgreSQL 17 y 18.3 (55 nuevos incluidos), caso real sintético sin thinking aprobado, Release sin errores/advertencias. No hay una nueva ejecución global completa. El commit se realiza después de comprobar alcance del índice, secretos y espacios; el resultado del push debe verificarse contra la referencia remota, sin force ni merge.
 
 
 ## 27. Iteración 34 — Revisión humana de asistencia (2026-10-27)
 
-[Guía de reanudación](Iteracion34_Revision_Humana_Asistencia.md). Implementada y verificada localmente. ACCEPTED/REJECTED única por evaluación válida, motivo obligatorio, autorización vigente de administrador local o analista asignado, precondiciones de revisión explícitas y auditoría atómica. Aceptar exige recomendación vigente; rechazar admite antiguas. El historial conserva la decisión sin conceder ejecución ni aprobación, y muestra si la aceptación sigue vigente. IA sin thinking intacta; revisar no llama al modelo y funciona con IA deshabilitada.
+[Guía de reanudación](iteraciones/Iteracion34_Revision_Humana_Asistencia.md). Implementada y verificada localmente. ACCEPTED/REJECTED única por evaluación válida, motivo obligatorio, autorización vigente de administrador local o analista asignado, precondiciones de revisión explícitas y auditoría atómica. Aceptar exige recomendación vigente; rechazar admite antiguas. El historial conserva la decisión sin conceder ejecución ni aprobación, y muestra si la aceptación sigue vigente. IA sin thinking intacta; revisar no llama al modelo y funciona con IA deshabilitada.
 
 Respaldo openirp_dev de 27 migraciones restaurado y ensayo a 28 con conteos/funciones previas conservados. Aplicada posteriormente a openirp_dev local (127.0.0.1:5433, propietario openirp), tras matriz y hashes validados y comprobar que no cambió desde el respaldo. Resultado idéntico al ensayo: 28 migraciones, conteos y funciones anteriores conservados, ocho capacidades/tres categorías, nueva tabla vacía y sin usuarios/datos de negocio fabricados. Evidencias en artifacts/ai-review. Frontend e instrucciones locales preservados. El commit anterior 85ec1ad se publicó según solicitud expresa; no supone publicación automática de esta iteración.
 
@@ -748,7 +748,7 @@ Verificación de Iteración 34: Release final cero errores/advertencias; EF sin 
 
 ## 28. Iteración 35 — ADAPT_STEP local supervisado (2026-10-29)
 
-[Guía y pendientes](Iteracion35_Adaptacion_Local_Pasos.md). Adaptación de orientación según capacidades efectivas y desconocidos, con prompt propio y modelo qwen3:4b-instruct sin razonamiento. El esquema acotado no admite pasos/flags/DAG de reemplazo y la API no cambia esos datos; la corrección del texto requiere revisión humana. Historial y decisiones independientes por evaluación, aceptación vigente/rechazo histórico autorizado, revalidación tras inferir y auditoría atómica. No se ejecutan acciones ni se sustituyen aprobación/riesgo de cierre.
+[Guía y pendientes](iteraciones/Iteracion35_Adaptacion_Local_Pasos.md). Adaptación de orientación según capacidades efectivas y desconocidos, con prompt propio y modelo qwen3:4b-instruct sin razonamiento. El esquema acotado no admite pasos/flags/DAG de reemplazo y la API no cambia esos datos; la corrección del texto requiere revisión humana. Historial y decisiones independientes por evaluación, aceptación vigente/rechazo histórico autorizado, revalidación tras inferir y auditoría atómica. No se ejecutan acciones ni se sustituyen aprobación/riesgo de cierre.
 
 Release cero errores/advertencias, EF sin diferencias pendientes; **337/337 por motor**, incluidos **39 nuevos**, sin fallidas/omitidas y sin nueva suite global. Enfocadas 39/39 y real sintética 1/1 se solapan con la selección y no se suman. Real VALID sin thinking en **12963 ms**, medida puntual. [Matriz](../artifacts/adapt-step/validation.json). Runtime limitado guarda/revisa ambos tipos; pruebas incluyen aislamiento, revocaciones, contexto cambiante, JSON estructural/razonamiento rechazados, cancelación/slot común, rollback y downgrade protegido.
 
@@ -759,14 +759,14 @@ Windows reserva hoy 7113/7443 (IPv4/IPv6, error10013); se verificaron HTTPS/Swag
 
 ## 29. Iteración 36 — SUMMARIZE_INCIDENT (2026-10-29)
 
-[Contrato](Iteracion36_Resumen_Local_Incidentes.md). Resumen de estado estructurado y conteos, excluyendo textos libres, personas, activos y evidencias. Autorización exige administrador local o analista asignado al incidente completo, sin permisos implícitos por tarea/PLATFORM_ADMIN. Nuevas evaluaciones y revisiones append-only con contexto exacto, decisión única y auditoría atómica. No cambia estados/revisiones ni autoriza ejecución o cierre. Transporte local sin razonamiento compartido con EXPLAIN/ADAPT.
+[Contrato](iteraciones/Iteracion36_Resumen_Local_Incidentes.md). Resumen de estado estructurado y conteos, excluyendo textos libres, personas, activos y evidencias. Autorización exige administrador local o analista asignado al incidente completo, sin permisos implícitos por tarea/PLATFORM_ADMIN. Nuevas evaluaciones y revisiones append-only con contexto exacto, decisión única y auditoría atómica. No cambia estados/revisiones ni autoriza ejecución o cierre. Transporte local sin razonamiento compartido con EXPLAIN/ADAPT.
 
 Implementada y verificada. Release final cero errores/advertencias, EF sin diferencias pendientes; **396/396 por motor** (PG17.11/PG18.6), incluidos **59 nuevos**, sin fallidas/omitidas ni nueva suite global. Enfocadas59/59 iniciales y real1/1 se solapan con selección, no se suman. Real VALID en **12796 ms** sin razonamiento, medida puntual. HTTPS/Swagger/OpenAPI y cinco operaciones nuevas verificadas en7743. Respaldo29 restaurado y ensayo30 con conteos/IDs/funciones anteriores conservados; aplicado después solo a openirp_dev local127.0.0.1:5433 propietarioopenirp tras matriz/hashes/ausencia de cambios desde respaldo. **30 migraciones**, ocho capacidades/tres categorías, dos tablas nuevas vacías y sin cuentas/negocio fabricados; resultado igual al ensayo. Artefactos en artifacts/incident-summary. Generación de pruebas dividida por límite Windows; fixtures corregidos antes de probar. Fuentes/ensamblados finales congelados tras ajuste del guard EF para no descartar cambios pendientes. Frontend, README y migraciones previas preservados; sin commit/push/merge. Matriz [validation.json](../artifacts/incident-summary/validation.json), conservación [dev-preserved.txt](../artifacts/incident-summary/dev-preserved.txt). MCP4566/14463 y Graphify AST3782/10963/277 actualizados sin IA externa. Servidores/API propios de prueba cerrados y servicios habituales conservados. Próximo: PROPOSE_PLAYBOOK y conversión supervisada a PRIVATE; retención/cifrado, RLS/separación, archivos productivos y validación empírica pendientes.
 
 
 ## 30. Iteración37A — contrato determinista de propuestas (2026-10-30)
 
-[Alcance y pendientes](Iteracion37_Propuestas_Playbooks.md). PlaybookProposalCompiler admite solo anotaciones por código existente, conserva instrucciones originales y copia estructura/control desde la plantilla. Política estructural compartida con borradores manuales mediante PlaybookDraftValidator. No autoriza, llama al modelo, publica ni guarda propuestas. El texto sigue requiriendo criterio humano; generación e integración transaccional todavía pendientes.
+[Alcance y pendientes](iteraciones/Iteracion37_Propuestas_Playbooks.md). PlaybookProposalCompiler admite solo anotaciones por código existente, conserva instrucciones originales y copia estructura/control desde la plantilla. Política estructural compartida con borradores manuales mediante PlaybookDraftValidator. No autoriza, llama al modelo, publica ni guarda propuestas. El texto sigue requiriendo criterio humano; generación e integración transaccional todavía pendientes.
 
 Release con SDK10.0.403: cero errores y advertencias. Selección relacionada **95/95 en PostgreSQL18.6**, incluidos **51 casos nuevos** del compilador, sin fallidas ni omitidas. No es una ejecución global ni una prueba del transporte futuro. EF sin diferencias pendientes de modelo. Migraciones y bootstrap verificados únicamente en base temporal, cuyo servidor se detuvo después. No se repitió PG17 porque Docker estaba detenido. MCP4636 nodos/14652 relaciones; Graphify AST/HTML3840/11094/280 comunidades, sin IA externa.
 
@@ -775,7 +775,7 @@ No hubo nueva migración, endpoint, inferencia real, commit/push/merge ni cambio
 
 ## 31. Iteración37B — contexto autorizado y transporte de propuestas (2026-10-30)
 
-[Contrato y pendientes](Iteracion37_Propuestas_Playbooks.md). GET playbook-proposal-context en ámbito de organización/incidente, solo ORG_ADMIN local activo. Acepta fuente PUBLIC o PRIVATE propia publicada vigente, con categoría/capacidades activas y sin retirada de seguridad efectiva. Instantánea RepeatableRead y huella proposal-v1 vinculada a revisiones/risk-v1/hashes. La entrada no envía IDs/personas/narrativas/evidencias ni títulos/objetivos/instrucciones generales; sí instrucciones originales de pasos. Requisitos no prueban disponibilidad. Transporte local qwen3:4b-instruct sin thinking, slot común y Parse estricto compartido con Compile.
+[Contrato y pendientes](iteraciones/Iteracion37_Propuestas_Playbooks.md). GET playbook-proposal-context en ámbito de organización/incidente, solo ORG_ADMIN local activo. Acepta fuente PUBLIC o PRIVATE propia publicada vigente, con categoría/capacidades activas y sin retirada de seguridad efectiva. Instantánea RepeatableRead y huella proposal-v1 vinculada a revisiones/risk-v1/hashes. La entrada no envía IDs/personas/narrativas/evidencias ni títulos/objetivos/instrucciones generales; sí instrucciones originales de pasos. Requisitos no prueban disponibilidad. Transporte local qwen3:4b-instruct sin thinking, slot común y Parse estricto compartido con Compile.
 
 Release final con SDK10.0.403: cero errores y advertencias. Selección relacionada **292/292 PostgreSQL17 y 292/292 PostgreSQL18.6**, con **54 casos nuevos** incluidos por motor, sin fallidas/omitidas. No es una nueva suite global. Los mismos nombres de casos se aprobaron en ambos motores. EF sin diferencias pendientes en ambos. Prueba real sintética **1/1**, VALID con qwen3:4b-instruct sin razonamiento en **14706ms**, medición puntual sin garantía de latencia; es un caso ya incluido con transporte simulado en la selección y no se suma como caso distinto. MCP4739 nodos/15129 relaciones y Graphify AST/HTML3929/11358/283 comunidades actualizados sin IA externa.
 
@@ -784,7 +784,7 @@ No se habilitó POST, persistencia PENDING, decisión o conversión: continúan 
 
 ## 32. Iteración37C — generación HTTP e historial de propuestas (2026-10-30)
 
-[Guía y pendientes](Iteracion37_Propuestas_Playbooks.md). Generación ORG_ADMIN local con contexto/precondiciones y CSRF, modelo local no-thinking fuera de transacciones, validación de notas/plantilla y revalidación después de inferir bajo gate común. Evaluación y auditoría atómicas; VALID/PENDING sin autorizar ejecución/publicación, errores y STALE sin notas; revocación deniega guardar. Historial/detalle con vigencia por lote. Nueva tabla26columnas, FK/índices/checks, inmutabilidad EF/SQL, actor/ámbito/fuente exactos y auditoría diferida. Snapshot completo de plantilla separado del Input mínimo; no se guarda respuesta original del proveedor. Decisión/conversión aún pendientes.
+[Guía y pendientes](iteraciones/Iteracion37_Propuestas_Playbooks.md). Generación ORG_ADMIN local con contexto/precondiciones y CSRF, modelo local no-thinking fuera de transacciones, validación de notas/plantilla y revalidación después de inferir bajo gate común. Evaluación y auditoría atómicas; VALID/PENDING sin autorizar ejecución/publicación, errores y STALE sin notas; revocación deniega guardar. Historial/detalle con vigencia por lote. Nueva tabla26columnas, FK/índices/checks, inmutabilidad EF/SQL, actor/ámbito/fuente exactos y auditoría diferida. Snapshot completo de plantilla separado del Input mínimo; no se guarda respuesta original del proveedor. Decisión/conversión aún pendientes.
 
 Release final: **0 errores y advertencias**, SDK10.0.403; EF sin diferencias pendientes en los dos motores. Regresión relacionada inicial: **456/457 PostgreSQL17.11 y 456/457 PostgreSQL18.6**, con un único fallo por motor en el fixture antiguo de TRUNCATE, cuya lista omitía la nueva tabla referenciada. Tras corregir solo ese fixture: **6/6 por motor**; ensamblados de negocio idénticos por hash. Unión de casos/parametrizaciones TRX: **457 casos distintos aprobados por motor**, incluidos **40 nuevos**, sin una nueva ejecución final única de457/457 ni una suite global completa. La primera prueba enfocada fue25/38: los13 fallos de lectura provenían del alias is_current y se corrigieron antes de la regresión. No se ocultan ni suman ejecuciones solapadas.
 
@@ -800,7 +800,7 @@ Al cierre se detectó y el usuario confirmó la eliminación de apps/api/OpenIRP
 
 ## 33. Iteración37D — rechazo definitivo de propuestas (2026-10-30)
 
-[Contrato y siguiente conversión](Iteracion37_Propuestas_Playbooks.md). POST reject exige ORG_ADMIN local activo y revisión/risk-v1 actuales; Cookie/CSRF/no-store y JSON sin campos desconocidos. Solo evaluaciones VALID no decididas, con rechazo histórico autorizado y vigencia observada. Una decisión REJECTED por evaluación, historial append-only y auditoría atómica; errores de sink revierten y permiten nuevo intento. DTO incluye Decision/DecisionContext y estado REJECTED sin autorización de ejecución/publicación; IsCurrent sigue indicando contexto. Sin cambios al incidente/plantilla ni inferencia. Nueva tabla12columnas, dos FK, cuatro índices, tres triggers y un checker nuevo; protector anterior reutilizado, funciones previas conservadas.
+[Contrato y siguiente conversión](iteraciones/Iteracion37_Propuestas_Playbooks.md). POST reject exige ORG_ADMIN local activo y revisión/risk-v1 actuales; Cookie/CSRF/no-store y JSON sin campos desconocidos. Solo evaluaciones VALID no decididas, con rechazo histórico autorizado y vigencia observada. Una decisión REJECTED por evaluación, historial append-only y auditoría atómica; errores de sink revierten y permiten nuevo intento. DTO incluye Decision/DecisionContext y estado REJECTED sin autorización de ejecución/publicación; IsCurrent sigue indicando contexto. Sin cambios al incidente/plantilla ni inferencia. Nueva tabla12columnas, dos FK, cuatro índices, tres triggers y un checker nuevo; protector anterior reutilizado, funciones previas conservadas.
 
 Release: **0 errores y advertencias**, SDK10.0.403; EF sin diferencias pendientes. Selección relacionada final **143/143 PostgreSQL17 y 143/143 PostgreSQL18.6**, sin fallidas/omitidas, incluidos **34 nuevos** casos de rechazo. No es una nueva suite global. Cubre decisión única secuencial/concurrente, contexto obsoleto, rechazo histórico, cuentas/membresías/roles/organización actuales, aislamiento, inmutabilidad EF/SQL, auditoría y rollback/reintento, SQL limitado, downgrade protegido y HTTP/CSRF/JSON estricto. Se actualizaron los fixtures de TRUNCATE para incluir la nueva dependencia antes de ejecutar la selección. No cambió código después de la verificación.
 
@@ -821,26 +821,26 @@ HTTPS7743: health/OpenAPI/Swagger200, seis operaciones de propuestas401 anónima
 
 [Matriz y hashes](../artifacts/playbook-proposal-conversion/validation.json), [conservación local](../artifacts/playbook-proposal-conversion/dev-preserved.txt), [inventario de archivos](../artifacts/playbook-proposal-conversion/edited-files.json).
 
-[Alcance aceptado y etapa productiva separada](Cierre_API_Iteraciones38_40.md). Diagnóstico y runbook reproducibles,32 casos de conversión incluidos en la regresión global. La cuenta local privilegiada se informa; no se certifican RLS/antimalware/retención/pertinencia empírica. Sin nuevas inferencias en conversión, sin originales persistidos, sin purga ni fallback. No se modificó frontend/README ni se repusoClass1.cs; sin commit/push/merge.
+[Alcance aceptado y etapa productiva separada](entregas/Cierre_API_Iteraciones38_40.md). Diagnóstico y runbook reproducibles,32 casos de conversión incluidos en la regresión global. La cuenta local privilegiada se informa; no se certifican RLS/antimalware/retención/pertinencia empírica. Sin nuevas inferencias en conversión, sin originales persistidos, sin purga ni fallback. No se modificó frontend/README ni se repusoClass1.cs; sin commit/push/merge.
 
 
 ## 35. Frontend — entrega3A de Incidentes (2026-10-30)
 
-[Guía consolidada y siguiente desarrollo](Frontend_Local.md#entrega-3a--incidentes-registro-detalle-e-historial). Listado/registro/detalle/historial con paleta azul, aislamiento de respuestas y escritura sin reintentos, incertidumbre explícita y permisos de servidor; gateway de alcance preciso y upstream HTTPS local configurable. Sintaxis y26/26 frontend, captura y revisión1280×900/390×844 con API/PostgreSQL17 real desechable; Viewer403 y registro/historial reales. Dos incidentes/eventos temporales, snapshot habitual idéntico33 migraciones y procesos propios detenidos.
+[Guía consolidada y siguiente desarrollo](frontend/Frontend_Local.md#entrega-3a--incidentes-registro-detalle-e-historial). Listado/registro/detalle/historial con paleta azul, aislamiento de respuestas y escritura sin reintentos, incertidumbre explícita y permisos de servidor; gateway de alcance preciso y upstream HTTPS local configurable. Sintaxis y26/26 frontend, captura y revisión1280×900/390×844 con API/PostgreSQL17 real desechable; Viewer403 y registro/historial reales. Dos incidentes/eventos temporales, snapshot habitual idéntico33 migraciones y procesos propios detenidos.
 
 Ajuste de integración Program.cs: expirar cookie Application inválida antes del mismo401, sin ejecutar endpoints ni relajar permisos; acceso explícito posterior recuperable. Release0/0 y6/6 casos por motor PG17/18, incluidos3 nuevos; EF consistente, sin nueva suite global ni migración. Los1426 globales previos son históricos del ensamblado anterior. Código de negocio/SQL/migraciones previos preservados y Class1.cs sigue eliminado. Evidencias/hashes/inventario en artifacts/frontend-iteration3; sin commit/push/merge. Próximo3B: edición y asignación con revisión, motivo y manejo409; no desarrollar todos los módulos de una vez.
 
 
 ## 36. Frontend — entrega3B de edición y responsables (2026-10-31)
 
-[Contrato, resultados y próximos pasos](Frontend_Local.md). Edición/asignación con motivo/revisión, candidato activo de la misma organización y retirada explícita. Se conserva el borrador ante409, se compara otra revisión sin escribir y se exige reinicio explícito. Limpieza de campos/opciones/instantáneas al perder ámbito o permisos y rechazo de respuestas tardías; UTF-8 con límite de PUT49152 bytes en gateway. Dos GET mínimos para contexto/candidatos, solo escritores locales, sin ampliar administración/globales; reglas de escritura y esquema intactos.
+[Contrato, resultados y próximos pasos](frontend/Frontend_Local.md). Edición/asignación con motivo/revisión, candidato activo de la misma organización y retirada explícita. Se conserva el borrador ante409, se compara otra revisión sin escribir y se exige reinicio explícito. Limpieza de campos/opciones/instantáneas al perder ámbito o permisos y rechazo de respuestas tardías; UTF-8 con límite de PUT49152 bytes en gateway. Dos GET mínimos para contexto/candidatos, solo escritores locales, sin ampliar administración/globales; reglas de escritura y esquema intactos.
 
 Frontend39/39; Release0/0 y relacionadas91/91 PG17/18, incluidos15 nuevos y EF consistente. Primera selección88/91 por motor, solo fixtures de fecha persistida y transición inválida; corregidos y repetidos91/91 con negocio idéntico por hash. Sin nueva suite global. Navegador real con datos desechables: conflicto1/2 preservado, guardado3, asignación4 y retirada5; Viewer denegado. Dos incidentes/seis eventos temporales, snapshot habitual idéntico33 migraciones, limpieza propia y servicios habituales conservados. Una única captura necesaria en artifacts/frontend-iteration3b/evidencias. Regla futura en AGENTS.md. Matriz/hashes/inventario en artifacts/frontend-iteration3b. Sin commit/push/merge; Class1.cs sigue eliminado y trabajo anterior preservado. Próximo4A, sin desarrollar todos los módulos a la vez.
 
 
 ## 37. Frontend4A · Activos afectados e inicio de evaluación (2026-10-31)
 
-Completada consulta paginada, registro de observación con criticidad null explícita, asociación de inventario activo, vínculo que conserva observación y transición inicial REGISTERED→UNDER_EVALUATION. Motivo/revisión/CSRF, permisos de servidor, conflictos e incertidumbre sin replay, aislamiento y limpieza de campos/opciones. No código API ni migración nueva. [Contrato, límites y verificación](Frontend_Local.md#entrega-4a--activos-afectados-e-inicio-de-evaluación-2026-10-31).
+Completada consulta paginada, registro de observación con criticidad null explícita, asociación de inventario activo, vínculo que conserva observación y transición inicial REGISTERED→UNDER_EVALUATION. Motivo/revisión/CSRF, permisos de servidor, conflictos e incertidumbre sin replay, aislamiento y limpieza de campos/opciones. No código API ni migración nueva. [Contrato, límites y verificación](frontend/Frontend_Local.md#entrega-4a--activos-afectados-e-inicio-de-evaluación-2026-10-31).
 
 52/52 frontend, Release0/0 y53 casos únicos por motor PG17/18 en selecciones32+21 sin fallidas/omitidas; EF consistente, sin regresión global nueva. Browser real con datos desechables registra revisiones3/4/5/6 tras conflicto1→2; Viewer denegado y observación desconocida conservada. Snapshot de la base habitual idéntico antes/después, sin escrituras/migraciones/semillas; los servicios habituales quedan activos y solo los propios de QA fueron retirados. Una captura móvil necesaria en artifacts/frontend-iteration4a/evidencias, resto comprobado por DOM/contratos. Evidencias en artifacts/frontend-iteration4a/validation.json.
 
@@ -851,7 +851,7 @@ Sin commit/push/merge. Próximo4B: capacidades de respuesta; después CIA/contex
 
 Consulta paginada, disponibilidad efectiva/origen/vigencia, perfil organizacional y evaluación/limitaciones específicas. Unknown explícito frente a heredar/null, restablecimiento auditable sin borrar identidad, catálogo inactivo solo herencia. Revisión de incidente/perfil/catálogo congeladas; conflicto409 por cambio de perfil incluso con incidente sin cambios, comparación sin adoptar contexto y sin replay. Revisión humana obligatoria como criterio de uso; no se certifica equivalencia/suficiencia. API existente sin cambios/migraciones.
 
-65/65 frontend, Release0/0 y44/44 relacionados por motor PG17/18,29 de capacidades y15 de contexto. EF consistente; no nueva regresión global. Browser real desechable: perfil1→2 con incidente1, conflicto conservado, Unknown en2 y herencia en3 con limitaciones/assessmentId intactos; Viewer denegado. Snapshot habitual idéntico, servidores ajenos preservados y QA propio retirado. Una captura necesaria archivada; pruebas y fuentes en artifacts/frontend-iteration4b/validation.json. [Contrato y siguiente paso](Frontend_Local.md).
+65/65 frontend, Release0/0 y44/44 relacionados por motor PG17/18,29 de capacidades y15 de contexto. EF consistente; no nueva regresión global. Browser real desechable: perfil1→2 con incidente1, conflicto conservado, Unknown en2 y herencia en3 con limitaciones/assessmentId intactos; Viewer denegado. Snapshot habitual idéntico, servidores ajenos preservados y QA propio retirado. Una captura necesaria archivada; pruebas y fuentes en artifacts/frontend-iteration4b/validation.json. [Contrato y siguiente paso](frontend/Frontend_Local.md).
 
 Sin commit/push/merge. Siguiente4C impacto CIA, luego contexto/criticidad/severidad/cierre. Registro administrativo de organizaciones sigue planificado con PLATFORM_ADMIN y primer ORG_ADMIN, sin registro público. Reiniciar gateway preexistente y recargar para cargar módulos/rutas nuevos; no se intervino el proceso del usuario.
 
@@ -860,7 +860,7 @@ Sin commit/push/merge. Siguiente4C impacto CIA, luego contexto/criticidad/severi
 
 Consulta y evaluación de confidencialidad/integridad/disponibilidad, null desconocido distinto de None sin impacto, parciales y retorno a desconocido. Motivo/revisión/CSRF, comparación sin adoptar versión y replay bloqueado ante incertidumbre. Historial muestra cada snapshot CIA sin reescribir anteriores. CIA completa no completa contexto/criticidad/severidad; API existente conserva autoridad y no se modificó su código ni migraciones.
 
-79/79 frontend, Release0/0 y40/40 relacionados por motor PG17/18 (25 CIA y15 contexto), EF consistente; sin global nueva. Browser real con conflicto1→2, parcial3, completa4 y desconocida5, historial inalterado/severidad null, Viewer denegado y campos privados limpios por organización. Snapshot habitual idéntico, solo QA propio retirado, una captura móvil necesaria archivada. [Guía y evidencias](Frontend_Local.md), artifacts/frontend-iteration4c/validation.json.
+79/79 frontend, Release0/0 y40/40 relacionados por motor PG17/18 (25 CIA y15 contexto), EF consistente; sin global nueva. Browser real con conflicto1→2, parcial3, completa4 y desconocida5, historial inalterado/severidad null, Viewer denegado y campos privados limpios por organización. Snapshot habitual idéntico, solo QA propio retirado, una captura móvil necesaria archivada. [Guía y evidencias](frontend/Frontend_Local.md), artifacts/frontend-iteration4c/validation.json.
 
 Sin commit/push/merge. Próximo4D contexto operativo; luego criticidad/severidad/cierre. Reiniciar gateway preexistente desde su terminal y recargar para cargar módulos/ruta nuevos; procesos ajenos conservados.
 
@@ -869,7 +869,7 @@ Sin commit/push/merge. Próximo4D contexto operativo; luego criticidad/severidad
 
 Consulta/evaluación de alcance e impacto operativo, con null desconocido separado de None y enums por campo. Parcial/completo/retorno a desconocido con motivo/revisión/CSRF. Historial conserva ambos valores originales. Conflicto/comparación sin rebase ni replay, resultados inciertos bloqueados, aislamiento y permisos de servidor. API existente sin cambios ni migraciones.
 
-91/91 frontend, Release0/0 y50/50 relacionados por motor PG17/18 (35 contexto y15 contexto de edición), EF consistente, sin global nueva. Browser real: conflicto1→2, parcial3, completo4 y desconocido5; snapshots intactos/severidad null, Viewer denegado y campos limpiados al cambiar organización. Snapshot habitual idéntico y solo QA propio retirado. Evidencia visual legible en contexto-operativo-valores-mobile.jpg; dos intentos fullPage recortados conservados y documentados. [Guía y evidencias](Frontend_Local.md), artifacts/frontend-iteration4d/validation.json.
+91/91 frontend, Release0/0 y50/50 relacionados por motor PG17/18 (35 contexto y15 contexto de edición), EF consistente, sin global nueva. Browser real: conflicto1→2, parcial3, completo4 y desconocido5; snapshots intactos/severidad null, Viewer denegado y campos limpiados al cambiar organización. Snapshot habitual idéntico y solo QA propio retirado. Evidencia visual legible en contexto-operativo-valores-mobile.jpg; dos intentos fullPage recortados conservados y documentados. [Guía y evidencias](frontend/Frontend_Local.md), artifacts/frontend-iteration4d/validation.json.
 
 Sin commit/push/merge. Próximo4E criticidad, luego severidad/cierre. Reiniciar gateway desde su terminal y recargar para nuevas rutas/módulos; servidores ajenos conservados.
 
@@ -878,7 +878,7 @@ Sin commit/push/merge. Próximo4E criticidad, luego severidad/cierre. Reiniciar 
 
 Consulta y evaluación vigente, High/Medium/Low/NotApplicable o null, distinguiendo desconocida registrada de sin evaluación vigente. Motivo y justificación separados; servidor revalida máximos reportados/decisión anterior aunque haya reset. Activos originales conservados e invalidación por registrar/asociar/vincular activos. Historial muestra nivel, fuentes y justificación; revisión fija, conflictos/comparación sin replay, aislamiento y permisos de servidor. API existente sin cambios/migraciones.
 
-104/104 frontend, Release0/0 y58/58 relacionados por motor PG17/18, EF consistente, sin global nueva. Fixture inicial103/104 corregido y repetido completo. Browser confirma conflicto2→3, High4/desconocida5, reducción400 y Low6 justificada, invalidación7/High8 y descarte directo tras segundo conflicto8→9. Recibos HTTP prueban historia/originales intactos y severidad null; Viewer denegado y campos privados limpios. Snapshot habitual idéntico, solo QA propio retirado, una captura móvil archivada. [Guía y evidencias](Frontend_Local.md), artifacts/frontend-iteration4e/validation.json.
+104/104 frontend, Release0/0 y58/58 relacionados por motor PG17/18, EF consistente, sin global nueva. Fixture inicial103/104 corregido y repetido completo. Browser confirma conflicto2→3, High4/desconocida5, reducción400 y Low6 justificada, invalidación7/High8 y descarte directo tras segundo conflicto8→9. Recibos HTTP prueban historia/originales intactos y severidad null; Viewer denegado y campos privados limpios. Snapshot habitual idéntico, solo QA propio retirado, una captura móvil archivada. [Guía y evidencias](frontend/Frontend_Local.md), artifacts/frontend-iteration4e/validation.json.
 
 Sin commit/push/merge. Próximo4F severidad, después ciclo de vida/cierre. Reiniciar gateway y recargar para nuevas rutas/módulos; servidores del usuario conservados.
 
@@ -887,7 +887,7 @@ Sin commit/push/merge. Próximo4F severidad, después ciclo de vida/cierre. Rein
 
 Consulta de Sin evaluar/Pendiente/Clasificada, nivel actual, máximo histórico, regla/revisión y seis entradas; reevaluación explícita con motivo y revisión. La API calcula la matriz v1 sin nivel manual ni atribución retroactiva a eventos antiguos. Historial conserva las entradas originales; máximo no decreciente, conflictos/comparación sin replay y limpieza por organización/sesión. API existente sin cambios ni migraciones.
 
-116/116 frontend, Release0/0 y70/70 relacionados por motor PG17/18, mismos IDs y EF consistente; sin global nueva. Browser/HTTP desechables: Critical4, conflicto4→5 y cálculo6; Low7 y Pending8/9 conservan máximoCritical. Historia/entradas intactas, edición5 sin cálculo inventado, Viewer denegado403 y lectura cruzada404. Snapshot habitual idéntico, solo QA propio retirado y una captura móvil archivada. [Guía y evidencias](Frontend_Local.md), artifacts/frontend-iteration4f/validation.json.
+116/116 frontend, Release0/0 y70/70 relacionados por motor PG17/18, mismos IDs y EF consistente; sin global nueva. Browser/HTTP desechables: Critical4, conflicto4→5 y cálculo6; Low7 y Pending8/9 conservan máximoCritical. Historia/entradas intactas, edición5 sin cálculo inventado, Viewer denegado403 y lectura cruzada404. Snapshot habitual idéntico, solo QA propio retirado y una captura móvil archivada. [Guía y evidencias](frontend/Frontend_Local.md), artifacts/frontend-iteration4f/validation.json.
 
 Sin commit/push/merge. Próximo4G ciclo de vida y preparación de cierre, después riesgo/cierre por subfases. Arrancar o reiniciar gateway y recargar para módulos/ruta nuevos; procesos ajenos preservados. Administración de organizaciones sigue planificada y conserva aprovisionamiento controlado, sin registro público.
 
@@ -896,7 +896,7 @@ Sin commit/push/merge. Próximo4G ciclo de vida y preparación de cierre, despu�
 
 Transiciones previas al cierre, resolución con motivo, retroceso, descarte y reapertura terminal a evaluación. Diagnóstico vinculado a identidad/revisión: bloqueos, riesgo, solicitud, aprobación administrativa por máximo histórico y conteos informativos sin certificar archivos o suficiencia técnica. Formulario con revisión fija, conflicto/comparación sin replay, aislamiento y permisos revalidados. Historial conserva origen/destino y resolución original. API existente sin cambios/migraciones.
 
-129/129 frontend, Release0/0 y88/88 relacionados por motor PG17/18, mismos IDs y EF consistente; sin global nueva. Browser/HTTP desechables: evaluación5, conflicto5→6, respuesta7, resolución8, retroceso9/evaluación10, descarte11/reapertura12. Resolución histórica intacta, actualnull, máximoCritical y cálculo original4; Viewer200/403 y cruce404. Snapshot habitual idéntico y solo QA propio retirado; una captura de escritorio archivada. [Guía y evidencias](Frontend_Local.md), artifacts/frontend-iteration4g/validation.json.
+129/129 frontend, Release0/0 y88/88 relacionados por motor PG17/18, mismos IDs y EF consistente; sin global nueva. Browser/HTTP desechables: evaluación5, conflicto5→6, respuesta7, resolución8, retroceso9/evaluación10, descarte11/reapertura12. Resolución histórica intacta, actualnull, máximoCritical y cálculo original4; Viewer200/403 y cruce404. Snapshot habitual idéntico y solo QA propio retirado; una captura de escritorio archivada. [Guía y evidencias](frontend/Frontend_Local.md), artifacts/frontend-iteration4g/validation.json.
 
 Sin commit/push/merge. Próximo4H evaluación/aceptación de riesgo residual ORG_ADMIN, después decisiones de cierre con contexto vigente. Arrancar o reiniciar gateway y recargar para módulos/ruta nuevos. Administración de organizaciones sigue planificada con primer ORG_ADMIN transaccional, sin registro público.
 
@@ -905,30 +905,30 @@ Sin commit/push/merge. Próximo4H evaluación/aceptación de riesgo residual ORG
 
 Evaluación administrativa explícita con aceptación/rechazo, narrativa/motivo, declaración de evaluación propia y justificación separada. Snapshot de revisión/contexto congelado, conflictos/comparación sin rebase/replay, historial paginado inmutable y estado vigente/histórico del servidor. Solo ORG_ADMIN local activo escribe; API existente sin cambios/migraciones. Aceptar riesgo no cierra ni sustituye aprobación adicional de severidad alta/crítica.
 
-144/144 frontend, Release0/0 y79/79 relacionados por motor PG17/18, mismos IDs y EF consistente; sin global nueva. Browser/HTTP desechables: conflicto8→9, rechazo10 y aceptación11 propios, cambio de contexto12/13 invalida11 conservando historia; aceptación independiente14, selfReview=false/justificaciónnull. Sigue resuelto con máximoCritical y cálculo original4. Viewer y global sin membresía403, cruce404. Snapshot habitual idéntico, QA propio retirado y una captura archivada. [Guía y evidencias](Frontend_Local.md), artifacts/frontend-iteration4h/validation.json.
+144/144 frontend, Release0/0 y79/79 relacionados por motor PG17/18, mismos IDs y EF consistente; sin global nueva. Browser/HTTP desechables: conflicto8→9, rechazo10 y aceptación11 propios, cambio de contexto12/13 invalida11 conservando historia; aceptación independiente14, selfReview=false/justificaciónnull. Sigue resuelto con máximoCritical y cálculo original4. Viewer y global sin membresía403, cruce404. Snapshot habitual idéntico, QA propio retirado y una captura archivada. [Guía y evidencias](frontend/Frontend_Local.md), artifacts/frontend-iteration4h/validation.json.
 
 Sin commit/push/merge. Próximo4I cierre directo y solicitud/decisión administrativa con contexto y aceptación vigentes. Reiniciar gateway y recargar para módulos/ruta nuevos. Administración de organizaciones continúa planificada con primer ORG_ADMIN transaccional y sin registro público.
 
 
 ## 45. Frontend4I · Implementación local pendiente de aceptación (2026-11-04)
 
-Implementados cierre directo, solicitud y decisión administrativa, declaración/justificación de autoaprobación, snapshots y concurrencia.160/160 frontend, Release0/0 y128/128 relacionados por motor PG17/18; EF consistente, sin global nueva. Computer Use detuvo la verificación visual al no poder validar con confianza la URL de Chrome. La entrega no se marca completa: faltan aceptación en navegador y recibos integrados del frontend. Servicios de QA propios cerrados y estado habitual comprobado por el harness. [Estado detallado y reanudación](Frontend4I_Estado_Local.md). Sin commit/push/merge.
+Implementados cierre directo, solicitud y decisión administrativa, declaración/justificación de autoaprobación, snapshots y concurrencia.160/160 frontend, Release0/0 y128/128 relacionados por motor PG17/18; EF consistente, sin global nueva. Computer Use detuvo la verificación visual al no poder validar con confianza la URL de Chrome. La entrega no se marca completa: faltan aceptación en navegador y recibos integrados del frontend. Servicios de QA propios cerrados y estado habitual comprobado por el harness. [Estado detallado y reanudación](frontend/Frontend4I_Estado_Local.md). Sin commit/push/merge.
 
 
 ## 46. Frontend4I · Aceptación integral completada (2026-11-06)
 
 Resuelta la aceptación pendiente de§45. Cierre directo, solicitud, rechazo, aprobación independiente y autoaprobación explícita con justificación; riesgo/revisión/contexto/solicitud congelados, historial original y aislamiento. Ajustada la vista terminal para conservar el resultado sin listar requisitos de otro cierre. API existente sin cambios/migraciones.
 
-160/160 frontend tras el ajuste, Release0/0 y128/128 relacionados por motor PG17/18, mismos IDs y EF consistente; sin global nueva. Browser: Low9→cerrado10; conflictoCritical9→10, riesgo11/solicitud12/rechazo13, nueva solicitud14/autoaprobación15. Otra sesión HTTP reabre16/resuelve18, riesgo19/solicitud20; aprobación independiente en navegador cierra21. Recibos prueban identidades/historia/riesgos intactos, bypass409/404/400 y Viewer/global403. Snapshot habitual idéntico, solo QA propio retirado y una captura final archivada. [Guía y evidencias](Frontend_Local.md), artifacts/frontend-iteration4i-acceptance-20261106/validation.json.
+160/160 frontend tras el ajuste, Release0/0 y128/128 relacionados por motor PG17/18, mismos IDs y EF consistente; sin global nueva. Browser: Low9→cerrado10; conflictoCritical9→10, riesgo11/solicitud12/rechazo13, nueva solicitud14/autoaprobación15. Otra sesión HTTP reabre16/resuelve18, riesgo19/solicitud20; aprobación independiente en navegador cierra21. Recibos prueban identidades/historia/riesgos intactos, bypass409/404/400 y Viewer/global403. Snapshot habitual idéntico, solo QA propio retirado y una captura final archivada. [Guía y evidencias](frontend/Frontend_Local.md), artifacts/frontend-iteration4i-acceptance-20261106/validation.json.
 
-Sin commit/push/merge. Próximo5A catálogo/consulta de playbooks, después autoría/ejecución/evidencias/IA supervisada y administración según contratos. Reiniciar gateway y recargar para la vista terminal corregida. Se conserva el registro histórico del bloqueo en [Frontend4I_Estado_Local.md](Frontend4I_Estado_Local.md).
+Sin commit/push/merge. Próximo5A catálogo/consulta de playbooks, después autoría/ejecución/evidencias/IA supervisada y administración según contratos. Reiniciar gateway y recargar para la vista terminal corregida. Se conserva el registro histórico del bloqueo en [Frontend4I_Estado_Local.md](frontend/Frontend4I_Estado_Local.md).
 
 
 ## 47. Frontend5A · Catálogo publicado completado (2026-11-06)
 
 Módulo Playbooks: catálogos privado/público publicados, paginación y versión vigente con pasos, dependencias y requisitos. Lectura con permisos existentes, sin exponer administración global. Sesión/organización/generación aisladas, HTML inerte y menú móvil sin desbordamiento. API y esquema sin cambios.
 
-176/176 frontend, Release0/0 y133/133 relacionados en PG17 y133/133 en PG18, mismos IDs y EF consistente. Navegador valida privado/Viewer/público y retiro al actualizar; recibos401/403/404 y snapshot habitual idéntico. Solo QA propio retirado, una captura archivada y grafo AST/HTML actualizado. [Guía y evidencias](Frontend_Local.md), artifacts/frontend-iteration5a/validation.json.
+176/176 frontend, Release0/0 y133/133 relacionados en PG17 y133/133 en PG18, mismos IDs y EF consistente. Navegador valida privado/Viewer/público y retiro al actualizar; recibos401/403/404 y snapshot habitual idéntico. Solo QA propio retirado, una captura archivada y grafo AST/HTML actualizado. [Guía y evidencias](frontend/Frontend_Local.md), artifacts/frontend-iteration5a/validation.json.
 
 Sigue5B: autoría de borradores privados para ORG_ADMIN, revisión optimista y validación del grafo. Después revisión/publicación/clonación, ejecución/evidencias/IA supervisada y administración. Sin registro público, sin cambios de IA local sin razonamiento ni commit/push/merge. Frontend aún en desarrollo.
 
@@ -937,7 +937,7 @@ Sigue5B: autoría de borradores privados para ORG_ADMIN, revisión optimista y v
 
 ORG_ADMIN puede crear y editar borradores privados con pasos, dependencias y requisitos de capacidad. La edición exige motivo y revisión vigente. El editor conserva los campos ante conflictos y permite descartar y recargar explícitamente.
 
-Pasaron 182 pruebas de frontend y la compilación Release. PostgreSQL 17 temporal y el navegador verificaron creación, edición, concurrencia, recarga y permisos de Viewer. [Guía y evidencias](Frontend_Local.md).
+Pasaron 182 pruebas de frontend y la compilación Release. PostgreSQL 17 temporal y el navegador verificaron creación, edición, concurrencia, recarga y permisos de Viewer. [Guía y evidencias](frontend/Frontend_Local.md).
 
 Sigue 5C, revisión y publicación de playbooks privados.
 
@@ -946,7 +946,7 @@ Sigue 5C, revisión y publicación de playbooks privados.
 
 ORG_ADMIN puede enviar una versión guardada a revisión, devolverla a borrador o publicarla como vigente. La autoaprobación exige declaración y justificación. El historial vincula cada decisión con la solicitud y la versión revisadas.
 
-Pasaron 187 pruebas frontend y la compilación Release. El navegador y PostgreSQL 17 desechable verificaron rechazo, nueva solicitud, aprobación independiente y autoaprobación. Los recibos HTTP confirmaron el bloqueo de decisiones obsoletas y de acceso Viewer al flujo administrativo. [Guía y evidencias](Frontend_Local.md).
+Pasaron 187 pruebas frontend y la compilación Release. El navegador y PostgreSQL 17 desechable verificaron rechazo, nueva solicitud, aprobación independiente y autoaprobación. Los recibos HTTP confirmaron el bloqueo de decisiones obsoletas y de acceso Viewer al flujo administrativo. [Guía y evidencias](frontend/Frontend_Local.md).
 
 Sigue 5D, versionado y retiro de playbooks privados.
 
@@ -955,7 +955,7 @@ Sigue 5D, versionado y retiro de playbooks privados.
 
 ORG_ADMIN puede consultar versiones, crear borradores sucesores y retirar publicaciones. El retiro histórico conserva la vigente. El retiro de la vigente archiva su contenido y quita el playbook del catálogo.
 
-Pasaron 190 pruebas del frontend y la compilación Release. Navegador y PostgreSQL 17 desechable verificaron creación, publicación, ambos retiros, historial y permisos de Viewer. [Guía y evidencias](Frontend_Local.md).
+Pasaron 190 pruebas del frontend y la compilación Release. Navegador y PostgreSQL 17 desechable verificaron creación, publicación, ambos retiros, historial y permisos de Viewer. [Guía y evidencias](frontend/Frontend_Local.md).
 
 Sigue 5E, clonación de playbooks.
 
@@ -964,7 +964,7 @@ Sigue 5E, clonación de playbooks.
 
 ORG_ADMIN puede clonar una versión vigente pública o privada de su organización hacia un borrador privado, editar la copia y consultar su procedencia.
 
-Pasaron 193 pruebas del frontend y la compilación Release. Navegador y PostgreSQL 17 desechable verificaron ambos orígenes. HTTPS confirmó el rechazo de una revisión obsoleta, de Viewer y de un origen privado de otra organización. [Guía y evidencias](Frontend_Local.md).
+Pasaron 193 pruebas del frontend y la compilación Release. Navegador y PostgreSQL 17 desechable verificaron ambos orígenes. HTTPS confirmó el rechazo de una revisión obsoleta, de Viewer y de un origen privado de otra organización. [Guía y evidencias](frontend/Frontend_Local.md).
 
 Quedan completadas las entregas 5A a 5E. El siguiente bloque es la ejecución guiada desde incidentes.
 
@@ -973,7 +973,7 @@ Quedan completadas las entregas 5A a 5E. El siguiente bloque es la ejecución gu
 
 Desde el incidente se puede consultar una ejecución o iniciar una con un playbook vigente de su categoría. El inicio queda ligado a la versión revisada y registra tareas pendientes con sus dependencias.
 
-Pasaron 196 pruebas del frontend y la compilación Release. Navegador y PostgreSQL 17 desechable confirmaron inicio, historial y consulta. HTTPS confirmó origen público, permisos de Viewer y rechazo por ejecución activa o revisión obsoleta. [Guía y evidencias](Frontend_Local.md).
+Pasaron 196 pruebas del frontend y la compilación Release. Navegador y PostgreSQL 17 desechable confirmaron inicio, historial y consulta. HTTPS confirmó origen público, permisos de Viewer y rechazo por ejecución activa o revisión obsoleta. [Guía y evidencias](frontend/Frontend_Local.md).
 
 Sigue 6B, asignación y avance de tareas.
 
@@ -982,7 +982,7 @@ Sigue 6B, asignación y avance de tareas.
 
 La ejecución permite asignar tareas a miembros activos con escritura. La persona asignada registra cambios de estado con motivo y revisiones verificadas.
 
-Pasaron 198 pruebas del frontend y la compilación Release. Navegador y PostgreSQL 17 desechable confirmaron asignación, avance, bloqueo, finalización e historial. HTTPS confirmó las restricciones de Viewer, responsable, revisión y aprobación. [Guía y evidencias](Frontend_Local.md).
+Pasaron 198 pruebas del frontend y la compilación Release. Navegador y PostgreSQL 17 desechable confirmaron asignación, avance, bloqueo, finalización e historial. HTTPS confirmó las restricciones de Viewer, responsable, revisión y aprobación. [Guía y evidencias](frontend/Frontend_Local.md).
 
 Sigue 6C, solicitud y decisión de aprobaciones de tareas.
 
@@ -990,7 +990,7 @@ Sigue 6C, solicitud y decisión de aprobaciones de tareas.
 
 La ejecución guiada incorpora aprobaciones de tarea, omisiones, excepciones de dependencia revocables, finalización y cancelación, decisiones de seguridad e historial. Estas acciones siguen sujetas a los permisos y revisiones de la API.
 
-Pasaron 201 pruebas del frontend y la compilación Release. En navegador se verificaron aprobación y rechazo, omisión, excepción y su revocación, cancelación ordinaria, continuidad y cancelación por seguridad. HTTPS confirmó la finalización con todas las tareas resueltas, consulta de historial por Viewer, escritura denegada a Viewer (403) y rechazo de tareas pendientes o revisiones obsoletas (409). Se usó PostgreSQL 17 desechable. [Guía y evidencias](Frontend_Local.md#entregas-6c-a-6e--controles-y-término-de-la-ejecución-2026-11-08).
+Pasaron 201 pruebas del frontend y la compilación Release. En navegador se verificaron aprobación y rechazo, omisión, excepción y su revocación, cancelación ordinaria, continuidad y cancelación por seguridad. HTTPS confirmó la finalización con todas las tareas resueltas, consulta de historial por Viewer, escritura denegada a Viewer (403) y rechazo de tareas pendientes o revisiones obsoletas (409). Se usó PostgreSQL 17 desechable. [Guía y evidencias](frontend/Frontend_Local.md#entregas-6c-a-6e--controles-y-término-de-la-ejecución-2026-11-08).
 
 Sigue el bloque de evidencias y revisión operativa.
 
@@ -998,7 +998,7 @@ Sigue el bloque de evidencias y revisión operativa.
 
 Se completó la gestión de evidencias de incidentes y tareas, incluida la selección en el formulario de finalización. Se incorporaron el diagnóstico de respaldo y las decisiones de revisión operativa de ORG_ADMIN con su historial. El retiro conserva el archivo en almacenamiento privado y bloquea la descarga. Se corrigió el 503 de inicialización de permisos de archivo en Windows.
 
-Pasaron 203 pruebas del frontend y la compilación Release de la API. En navegador se comprobó el registro de texto y referencias HTTPS, la carga de un TXT, la selección de evidencia al completar una tarea, la aceptación del respaldo, el rechazo de una alternativa y el cambio a histórico al retirar la evidencia. Por HTTPS se comprobaron la carga y descarga del TXT, su verificación, los permisos, el rechazo de una revisión obsoleta y el bloqueo de descarga tras el retiro. PostgreSQL 17 y el almacenamiento de prueba fueron desechables. [Guía y evidencias](Frontend_Local.md).
+Pasaron 203 pruebas del frontend y la compilación Release de la API. En navegador se comprobó el registro de texto y referencias HTTPS, la carga de un TXT, la selección de evidencia al completar una tarea, la aceptación del respaldo, el rechazo de una alternativa y el cambio a histórico al retirar la evidencia. Por HTTPS se comprobaron la carga y descarga del TXT, su verificación, los permisos, el rechazo de una revisión obsoleta y el bloqueo de descarga tras el retiro. PostgreSQL 17 y el almacenamiento de prueba fueron desechables. [Guía y evidencias](frontend/Frontend_Local.md).
 
 Sigue la IA local supervisada.
 
@@ -1006,7 +1006,7 @@ Sigue la IA local supervisada.
 
 Se incorporaron explicación y adaptación de tareas, resúmenes de incidentes y propuestas sobre playbooks publicados. La revisión humana queda en el historial. La conversión explícita de una propuesta vigente crea un borrador privado.
 
-Pasaron 206 pruebas del frontend y la compilación Release. Se probaron las cuatro operaciones con qwen3:4b-instruct sin razonamiento, datos sintéticos y PostgreSQL desechable. En navegador se registró el rechazo de un resumen que añadió una afirmación sin respaldo y se convirtió una propuesta en un borrador privado. HTTPS comprobó las decisiones de tarea, el borrador privado, el rechazo de una revisión obsoleta y la denegación a Viewer. [Guía y evidencias](Frontend_Local.md).
+Pasaron 206 pruebas del frontend y la compilación Release. Se probaron las cuatro operaciones con qwen3:4b-instruct sin razonamiento, datos sintéticos y PostgreSQL desechable. En navegador se registró el rechazo de un resumen que añadió una afirmación sin respaldo y se convirtió una propuesta en un borrador privado. HTTPS comprobó las decisiones de tarea, el borrador privado, el rechazo de una revisión obsoleta y la denegación a Viewer. [Guía y evidencias](frontend/Frontend_Local.md).
 
 Sigue administración de organizaciones y membresías.
 
@@ -1014,7 +1014,7 @@ Sigue administración de organizaciones y membresías.
 
 Se incorporó el alta transaccional de organizaciones con su primer ORG_ADMIN desde el frontend. La administración local permite listar, incorporar y editar membresías por organización, con verificación de permisos y revisión del registro.
 
-Pasaron 206 pruebas del frontend, siete pruebas de integración de identidad y la compilación Release. El navegador comprobó el alta, el cambio de rol, el bloqueo del último administrador y el aislamiento al cambiar a una organización donde la cuenta es Viewer. HTTPS confirmó que la cuenta inicial puede entrar, que la membresía puede incorporarse y editarse, y que la API rechaza solicitudes sin CSRF, precondiciones ausentes, revisiones obsoletas y accesos fuera de alcance. Se usó PostgreSQL 17 desechable. [Guía y evidencias](Frontend_Local.md).
+Pasaron 206 pruebas del frontend, siete pruebas de integración de identidad y la compilación Release. El navegador comprobó el alta, el cambio de rol, el bloqueo del último administrador y el aislamiento al cambiar a una organización donde la cuenta es Viewer. HTTPS confirmó que la cuenta inicial puede entrar, que la membresía puede incorporarse y editarse, y que la API rechaza solicitudes sin CSRF, precondiciones ausentes, revisiones obsoletas y accesos fuera de alcance. Se usó PostgreSQL 17 desechable. [Guía y evidencias](frontend/Frontend_Local.md).
 
 Sigue la validación integral del frontend del MVP.
 
@@ -1028,7 +1028,7 @@ Compilación Release correcta: cero errores y advertencias. Pasaron 93 pruebas d
 
 Se creó un respaldo de openirp_dev con acceso restringido y se verificó su restauración completa en otro contenedor sin red antes de instalar. La base local quedó con tres guías PUBLISHED, revisión 3, seis pasos y dos registros de revisión por guía. La repetición no creó nuevas entradas. Se conservaron las 33 migraciones existentes y los cambios locales previos. No se modificó el frontend ni se publicó en GitHub.
 
-[Fuentes, licencia, uso e instalación](Catalogo_Playbooks_Libres.md). Evidencias y respaldo privado en `artifacts/public-starter-catalog/`. El grafo AST y su visualización local se actualizaron; la visualización agrupa comunidades por superar 5000 nodos.
+[Fuentes, licencia, uso e instalación](referencia/Catalogo_Playbooks_Libres.md). Evidencias y respaldo privado en `artifacts/public-starter-catalog/`. El grafo AST y su visualización local se actualizaron; la visualización agrupa comunidades por superar 5000 nodos.
 
 ## 59. Habilitación de IA en desarrollo local (2026-11-20)
 
@@ -1054,7 +1054,7 @@ Se ejecutó la aplicación en una instancia HTTPS aislada con PostgreSQL 17 dese
 
 Se conservaron 22 capturas y 27 mediciones. El diagnóstico registra 18 hallazgos y propone seis iteraciones: componentes de IA/Evidencias; detalle y navegación; respuesta y seguridad; autoría/IA; cierre guiado; administración y accesibilidad. La muestra de contraste de Playbooks no mostró fallos en 34 elementos; no se declara certificación WCAG completa. La protección de cambios sin guardar se comprobó y se conserva como comportamiento positivo.
 
-La base habitual quedó idéntica al snapshot previo; se retiraron los servidores y contenedor de pruebas propios. No se modificó código del aplicativo durante esta auditoría. [Diagnóstico, cobertura, evidencias y plan](Auditoria_UX_UI_Plan_Correccion_2026-11-20.md). Capturas y galería en artifacts/ux-ui-audit-20261120/.
+La base habitual quedó idéntica al snapshot previo; se retiraron los servidores y contenedor de pruebas propios. No se modificó código del aplicativo durante esta auditoría. [Diagnóstico, cobertura, evidencias y plan](entregas/Auditoria_UX_UI_Plan_Correccion_2026-11-20.md). Capturas y galería en artifacts/ux-ui-audit-20261120/.
 
 
 ## 62. Correcciones UX/UI locales (2026-11-20)
@@ -1063,7 +1063,7 @@ Entrega transversal de formularios, navegación del incidente, etiquetas por org
 
 Compilación Release correcta; 215 pruebas de frontend y 38 de integración PostgreSQL desechable correctas. Resumen real del modelo local válido en 11,8 s y revisión humana registrada. Guardado de editor/dependencia confirmado en revisión 2. Nueve capturas seleccionadas y galería local; snapshot de base habitual y limpieza verificados. Las últimas mejoras de copiado y errores por paso tienen pruebas de código, sin captura posterior.
 
-[Cambios, cobertura, archivos y pendientes por hallazgo](Correcciones_UX_UI_2026-11-20.md). Quedan la revisión integral de accesibilidad, historial nativo entre subpantallas y los refinamientos expresamente listados; no se presenta esta entrega como certificación WCAG ni cierre total de los 18 hallazgos.
+[Cambios, cobertura, archivos y pendientes por hallazgo](entregas/Correcciones_UX_UI_2026-11-20.md). Quedan la revisión integral de accesibilidad, historial nativo entre subpantallas y los refinamientos expresamente listados; no se presenta esta entrega como certificación WCAG ni cierre total de los 18 hallazgos.
 
 
 ## 63. Padding en listados y subsección seleccionada (2026-11-21)
@@ -1084,49 +1084,49 @@ Sintaxis y 222 pruebas frontend correctas. Se guardaron las seis subsecciones en
 
 CIA y Contexto permiten ratificar los valores existentes con un motivo válido, conservando los desconocidos. Renovación explícita por actividad real, inactividad de 30 minutos y máximo de ocho horas, con aviso. Lecturas pasivas no renuevan; logout espera la renovación pendiente. Recuperación en memoria de campos compatibles, ligada a cuenta/organización/incidente, sin contraseñas, archivos ni replay. Compilación Release correcta y cinco pruebas finales de sesión aprobadas.
 
-[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+[Detalle, alcance, archivos y uso](entregas/Mejoras_Usabilidad_Flujo_2026-12-07.md).
 
 
 ## 66. Estados semánticos y acciones agrupadas (2026-12-07)
 
 Etiquetas con color, símbolo y texto para los estados de trabajo, revisión, omisión, cancelación, bloqueo y disponibilidad; fallback neutral. Acciones del incidente agrupadas por evaluación, respuesta, cierre y administración. Se mantienen listeners y autorización de la API. Las ocho paletas sólidas tienen muestra de contraste verificada, sin afirmar certificación WCAG.
 
-[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+[Detalle, alcance, archivos y uso](entregas/Mejoras_Usabilidad_Flujo_2026-12-07.md).
 
 
 ## 67. Recorrido lineal del incidente (2026-12-07)
 
 Trece etapas desde registro hasta cierre, con IA opcional, paso activo, anterior/siguiente y guardado con continuación después del recibo confirmado. Datos pendientes no se marcan completos por visitar una pantalla. Vista móvil prioriza el recorrido y limita el desplazamiento horizontal al contenedor de etapas. Browser confirmó CIA sin cambiar selectores, revisión 1→2, y avance a Contexto.
 
-[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+[Detalle, alcance, archivos y uso](entregas/Mejoras_Usabilidad_Flujo_2026-12-07.md).
 
 
 ## 68. Trabajo guiado por tarea y preparación de cierre (2026-12-07)
 
 La ejecución despliega tareas individuales y ofrece anterior/siguiente/sugerida, manteniendo dependencias, evidencias, aprobaciones y omisiones explícitas. Se corrigió duplicación detectada en navegador y se verificaron dos tareas tras navegar adelante/atrás. Resolución, riesgo residual y decisión final conservan sus reglas. Pasaron 73 pruebas de ciclo de vida y diagnóstico de cierre en PostgreSQL desechable.
 
-[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+[Detalle, alcance, archivos y uso](entregas/Mejoras_Usabilidad_Flujo_2026-12-07.md).
 
 
 ## 69. Mantenedores por ámbito (2026-12-07)
 
 Módulo para activos y perfil de capacidades local; catálogos de incidentes/capacidades, estado global de cuentas por ID y autoría pública de playbooks para plataforma. Reutiliza administración de organizaciones/membresías existente. Recibos/revisiones validados y reenvío bloqueado ante resultados inciertos. Browser verificó altas de activo/categoría, disponibilidad, borrador público y rol Viewer sin escritura ni datos ajenos.
 
-[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+[Detalle, alcance, archivos y uso](entregas/Mejoras_Usabilidad_Flujo_2026-12-07.md).
 
 
 ## 70. Verificación y conservación de la entrega (2026-12-07)
 
 Pasaron 125 casos seleccionados de API (52+73), más la revalidación final de cinco de sesión; frontend final 236/236 y sintaxis correcta. Datos sintéticos, PostgreSQL 17 desechable, snapshot habitual idéntico y QA retirado. Capturas en artifacts/ux-flow-20261207/evidencias/, con galería y manifiesto. Cambios anteriores preservados, sin migraciones nuevas ni operaciones GitHub. Grafo AST/HTML actualizado.
 
-[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+[Detalle, alcance, archivos y uso](entregas/Mejoras_Usabilidad_Flujo_2026-12-07.md).
 
 
 ## 71. Recuperación del acceso bloqueado al comprobar sesión (2026-12-07)
 
 Se confirmó gateway antiguo: app.js actualizado pero módulos nuevos con 404. Entrada boot.js con captura de fallo/timeout y botón Reintentar carga; depuración detecta recursos/servidor desactualizados. Se recuperaron frontend y API habituales con lanzadores locales, conservando datos/almacenamiento. Browser confirmó spinner oculto, login visible y sin errores; gateway devuelve 401 esperado al anónimo. No se ingresaron credenciales reales. Captura 09-acceso-recuperado.png. Los servicios locales quedaron disponibles; Ctrl+F5 carga la entrega. En la verificación final Docker Desktop dejó de responder; se restableció y se arrancaron únicamente openirp-postgres y openirp-ollama existentes. PostgreSQL quedó healthy y pg_isready confirmó conexiones, sin recrear volúmenes.
 
-[Detalle, alcance, archivos y uso](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+[Detalle, alcance, archivos y uso](entregas/Mejoras_Usabilidad_Flujo_2026-12-07.md).
 
 ## 72. Commits separados y preparación de integración en master (2026-12-07)
 
@@ -1146,7 +1146,7 @@ El usuario eligió SMTP para configurar posteriormente: permanece deshabilitado,
 
 Se preservaron cambios locales ajenos. No se hicieron commits/push/merge nuevos. Capturas solo necesarias en artifacts/browser-470c9ca1f7c74b0f9651c8765e1fcbec/evidencias/. Grafos locales actualizados. SMTP real, lector/zoom nativo, manual Word, participantes y endurecimiento productivo siguen separados de lo verificado.
 
-[Alcance, endpoints, archivos, configuración SMTP, Docker, evidencias y límites](Mejoras_Integrales_2026-12-08.md). Manifiesto local en artifacts/mejoras-integrales-20261207/checkpoint.json. Los respaldos son privados e ignorados, nunca parte de Git.
+[Alcance, endpoints, archivos, configuración SMTP, Docker, evidencias y límites](entregas/Mejoras_Integrales_2026-12-08.md). Manifiesto local en artifacts/mejoras-integrales-20261207/checkpoint.json. Los respaldos son privados e ignorados, nunca parte de Git.
 
 ## 74. Endurecimiento del acceso anónimo y controles de calidad (2026-12-09)
 
@@ -1154,10 +1154,14 @@ Una revisión del código encontró que el límite de las rutas anónimas de acc
 
 En calidad continua se agregaron: una prueba que exige que cada archivo de `public/` esté en el allowlist del gateway y en `check` (el error recurrente «Comprobando tu sesión»), la auditoría de NuGet vulnerables y de `npm audit` en CI, Dependabot sin saltos de versión mayor e imágenes con versión y digest fijos en el stack sintético `compose.app.yaml`. Después, a pedido del usuario, `infra/compose.yaml` y los Dockerfiles se fijaron a versión y digest: en el compose habitual, las mismas imágenes que ya usan los contenedores, sin recrearlos. Las imágenes de verificación API/web se construyeron con las bases fijadas y luego se eliminaron.
 
-Verificación: Release 0/0; API completa 1476/1476 en PG17 (1471 previas + 5 nuevas), sin omisiones; 11/11 casos `RateLimiting`/`AccountAccess` en PG17 y PG18 (la suite completa en PG18 se canceló a pedido del usuario: no hay migraciones ni SQL nuevo); frontend 248/248; NuGet y npm de e2e sin vulnerables. API y gateway habituales reiniciados (ready 200, anónimo 401). No se modificó `openirp_dev`, no hubo migraciones ni commits. [Guía, pruebas y límites](Endurecimiento_Acceso_Calidad_2026-12-09.md).
+Verificación: Release 0/0; API completa 1476/1476 en PG17 (1471 previas + 5 nuevas), sin omisiones; 11/11 casos `RateLimiting`/`AccountAccess` en PG17 y PG18 (la suite completa en PG18 se canceló a pedido del usuario: no hay migraciones ni SQL nuevo); frontend 248/248; NuGet y npm de e2e sin vulnerables. API y gateway habituales reiniciados (ready 200, anónimo 401). No se modificó `openirp_dev`, no hubo migraciones ni commits. [Guía, pruebas y límites](entregas/Endurecimiento_Acceso_Calidad_2026-12-09.md).
 
 ## 74. Manual de usuario actualizado con el flujo de diciembre (2026-12-09)
 
 Se actualizó el Word existente conservando once capítulos, diseño A4 e imágenes útiles. Incluye búsqueda global/totales, recorrido de trece etapas, estados y acciones agrupadas, Guardar y continuar, sesión y recuperación, invitaciones privadas SMTP, mantenedores, comparación/historial, navegación de tareas e informes JSON/HTML imprimibles. Se aclara que SMTP sigue pendiente de configuración y que desconocido no implica impacto bajo ni cierre autorizado.
 
-Resultado: 18 páginas, 10 imágenes y 10 tablas; índice de páginas actualizado con referencias de Word. Respaldo anterior conservado; revisión visual de las 18 páginas y auditoría estructural sin hallazgos. Se reutilizaron capturas existentes, sin nuevas capturas ni arranque de OpenIRP. Render local con Word oculto, cerrado al terminar; sin cambios a código, base, migraciones o GitHub. Detalles y artefactos en [registro de actualización](Actualizacion_Manual_Usuario_2026-12-09.md).
+Resultado: 18 páginas, 10 imágenes y 10 tablas; índice de páginas actualizado con referencias de Word. Respaldo anterior conservado; revisión visual de las 18 páginas y auditoría estructural sin hallazgos. Se reutilizaron capturas existentes, sin nuevas capturas ni arranque de OpenIRP. Render local con Word oculto, cerrado al terminar; sin cambios a código, base, migraciones o GitHub. Detalles y artefactos en [registro de actualización](manual/Actualizacion_Manual_Usuario_2026-12-09.md).
+
+## 75. Reorganización de la carpeta de documentación (2026-12-09)
+
+La carpeta tenía más de 60 archivos sueltos. En la raíz quedan el estado, esta bitácora, la planificación y un [índice](README.md). Las guías pasaron a subcarpetas: `iteraciones/` (Paso 26 e iteraciones 2–40, con número de dos dígitos para que se ordenen bien), `entregas/`, `frontend/`, `operacion/`, `referencia/`, `evaluacion/` y `manual/`. Los archivos se movieron con `git mv`. Los enlaces relativos de todo el repositorio, incluidas las secciones anteriores de esta bitácora, se recalcularon de forma mecánica: 0 enlaces rotos entre 979 revisados. El texto histórico no se modificó, salvo las rutas y los nombres de las iteraciones 2–9. `AGENTS.md` y la skill de entrega indican dónde va cada guía nueva.
