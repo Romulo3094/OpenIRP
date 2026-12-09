@@ -9,7 +9,7 @@
 ## Estado rápido
 
 - **Fase:** el MVP funcional local está completo (API iteraciones 1–40 y frontend entregas 1–9). Después vinieron la auditoría UX, sus correcciones y el flujo guiado con mantenedores y sesión activa (2026-12-07). La validación empírica y el endurecimiento productivo siguen pendientes.
-- **Git:** rama `master`, base publicada `bb20226`; cambios locales de esta entrega sin commit/push/merge. Se preservaron `AGENTS.md`, `.gitignore` y bitácora previos de otros agentes. No afirmar que el árbol está limpio.
+- **Git:** rama `master` publicada en `origin/master` el 2026-12-09 con las entregas del 2026-12-08 y del 2026-12-09 (commits API, web, infra/CI, docs y `.gitattributes`). Ver el último commit con `git log --oneline -6`.
 - **Base habitual:** `openirp_dev`, 34 migraciones; última `20261208031251_OrganizationInvitations`. Aplicada con respaldo privado restaurado/ensayado y autorización expresa del usuario. Conserva 2 organizaciones, 3 incidentes y 4 playbooks; cero invitaciones. **No probar contra ella.**
 - **Verificación vigente:** 2026-12-09: Release 0/0, API completa 1476/1476 en PG17 y casos afectados 11/11 en PG18 ([guía](Endurecimiento_Acceso_Calidad_2026-12-09.md)); frontend 248/248. Entrega anterior: 1471/1471 en PG17 y PG18, modelo EF consistente, frontend 245/245, ocho recorridos Chromium sintéticos, Docker API/web y restauración coordinada del stack nuevo aprobados. Alcance y artefactos en la guía de entrega.
 - **Servicios habituales:** 2026-12-09: API (7743) y gateway (7744) reiniciados con autorización del usuario y con el código de la entrega de endurecimiento; ready 200. Corren en ventanas minimizadas independientes; para verlos, Ctrl+F5 en https://localhost:7744. PostgreSQL y Ollama conservados.
@@ -87,6 +87,8 @@
 ## Registro de sesiones
 
 Una entrada por cambio o tarea: fecha, agente, qué cambió y por qué, archivos principales, verificación y dónde quedó. La más reciente va primero.
+
+- 2026-12-09 · Claude Code · Commit y push solicitados por el usuario. Revisado el índice: sin `artifacts/`, `.openirp-data/`, `.env`, `secrets/`, `.claude/` ni `Registro_Administrador_OpenIRP.md`; las credenciales de los scripts son sintéticas (`*.example.test`, `QAOnly!…`). Commits en `master`: `1b91bce` API, `47f7e32` web, `ecb2ed8` infra/CI, `38792d3` docs y el commit de `.gitattributes` (`*.sh` con LF: con `core.autocrlf=true`, `init-db.sh`/`migrate.sh` fallarían en los contenedores). Publicados en `origin/master`; CI remota pendiente de su ejecución.
 
 - 2026-12-09 · Claude Code · Mejoras restantes sin efecto en el funcionamiento, por solicitud del usuario: `infra/compose.yaml` fijado a `postgres:17.11` y `ollama:0.40.6` con el mismo digest que ya usan los contenedores (comprobado con `docker inspect`; volúmenes con nombre, sin `compose up` ni recreación), y Dockerfiles fijados a `sdk:10.0.405`, `aspnet:10.0.16` y `node:24.23.0-alpine` con digest. Verificación: `compose config` de los dos stacks correcto; imágenes de verificación API/web construidas (ASP.NET 10.0.16 con uid 1654 `app`, Node 24.23.0 cargando `server.mjs`) y eliminadas. Descartados a propósito: HSTS (el gateway solo admite `localhost`) y `pg_trgm` (migración en `openirp_dev`). Documentado en la guía de endurecimiento.
 

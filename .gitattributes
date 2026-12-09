@@ -1,0 +1,3 @@
+# Los scripts que se ejecutan dentro de contenedores Linux deben conservar LF
+# aunque Windows use core.autocrlf=true; con CRLF, sh/bash fallan al iniciar.
+*.sh text eol=lf
