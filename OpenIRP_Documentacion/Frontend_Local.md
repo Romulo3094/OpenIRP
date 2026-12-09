@@ -638,3 +638,25 @@ Reiniciar API y gateway para cargar contratos y recursos nuevos `/ux.js` y `/ux.
 Recorrido de trece etapas, estados con colores/texto, tareas individuales, confirmación CIA/Contexto sin cambios artificiales, sesión con renovación por actividad real y módulo Mantenedores. Se corrigió el bloqueo del acceso y se añadió recuperación de arranque.
 
 Para probar en la instalación habitual: abrir https://localhost:7744 y recargar con Ctrl+F5. API/frontend quedaron levantados localmente; detener instancias existentes antes de iniciar otro perfil F5. No requiere migraciones nuevas. [Guía completa, política de sesión y alcance](Mejoras_Usabilidad_Flujo_2026-12-07.md).
+
+## Búsqueda global, continuidad, acceso privado e informes (2026-12-08)
+
+Inicio consulta los filtros y totales de toda la organización: texto, estado, severidad, fechas, orden y Asignados a mí. Las subpantallas de incidentes y tareas tienen enlace propio, Atrás/Adelante y recarga; se conservan advertencias de campos sin guardar. El recorrido usa diagnóstico de la API, sin dar por terminado un paso por visitarlo.
+
+Mantenedores añade invitaciones privadas por correo de ORG_ADMIN local. El usuario configurará SMTP después: emitir está deshabilitado y recuperar mantiene respuesta genérica. Los enlaces privados abren un diálogo accesible para aceptar/definir contraseña; no hay registro público. La comparación de versiones incluye instrucciones, controles y dependencias; el historial del incidente resuelve autores del ámbito y muestra cambios entre revisiones contiguas. El editor destaca los errores reconocidos por fila/campo, con texto español seguro.
+
+Resumen → Exportar informe permite JSON o HTML imprimible de metadatos autorizados en la revisión vigente. No incluye bytes ni originales IA; declara truncamiento y no certifica cierre. Acciones móviles ahora envuelven sus etiquetas en botones completos.
+
+Verificación final: sintaxis y 245/245 frontend, ocho recorridos Chromium sintéticos, reflujo a 320/640 y móvil 390, teclado de acceso y retorno de foco del diálogo. No hay certificación de lector de pantalla ni zoom nativo. API/web habituales reiniciadas y migración34 autorizada aplicada; recargar https://localhost:7744 con Ctrl+F5. [Guía operativa y límites](Mejoras_Integrales_2026-12-08.md).
+
+## Endurecimiento del gateway y prueba del allowlist (2026-12-09)
+
+El gateway reenvía a la API la dirección del cliente en `X-Forwarded-For`, tomada del socket. El valor que mande el navegador se descarta, porque solo pasan las cabeceras de la lista cerrada. Con esto, los límites de login y de recuperación de acceso se cuentan por cliente y no como una cuota única de la instalación. No cambian pantallas ni rutas.
+
+La nueva prueba `test/allowlist.test.mjs` falla si un archivo de `public/` no está en `files` de `server.mjs`, si una entrada de `files` no existe o si un `.js` falta en el script `check`. Antes ese error solo se notaba en el navegador, con la app detenida en «Comprobando tu sesión».
+
+Verificación: `npm run check` correcto y 248/248 pruebas del frontend. La prueba del gateway comprueba la dirección reenviada y que se ignore la enviada por el cliente. Para ver el cambio, reinicia el gateway con `ci/Start-LocalWeb.ps1`. [Guía y límites](Endurecimiento_Acceso_Calidad_2026-12-09.md).
+
+## Manual de usuario actualizado el 9 de diciembre de 2026
+
+El [manual Word](<Manual de usuario de OpenIRP.docx>) incorpora los flujos vigentes, búsqueda global, estados, enlaces por etapa/tarea, sesión, invitaciones y recuperación SMTP, mantenedores, comparación e informes. Son 18 páginas con imágenes, tablas y diagramas; el índice y la maquetación se comprobaron visualmente. SMTP sigue pendiente de configuración. [Registro de la actualización documental](Actualizacion_Manual_Usuario_2026-12-09.md).

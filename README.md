@@ -351,15 +351,15 @@ Los resultados y las limitaciones identificadas serán documentados durante el p
 
 Las principales etapas previstas son:
 
-- [ ] Análisis de requisitos y revisión de soluciones existentes.
-- [ ] Diseño del catálogo inicial de playbooks.
-- [ ] Definición de la arquitectura de la plataforma.
-- [ ] Implementación de los componentes web.
-- [ ] Desarrollo del mecanismo de recomendación contextual.
-- [ ] Integración de inteligencia artificial local.
-- [ ] Implementación de la ejecución guiada.
+- [x] Análisis de requisitos y revisión de soluciones existentes.
+- [x] Diseño del catálogo inicial de playbooks.
+- [x] Definición de la arquitectura de la plataforma.
+- [x] Implementación de los componentes web.
+- [x] Desarrollo del mecanismo de recomendación contextual.
+- [x] Integración de inteligencia artificial local.
+- [x] Implementación de la ejecución guiada.
 - [ ] Validación mediante escenarios simulados.
-- [ ] Elaboración de documentación técnica.
+- [x] Elaboración de documentación técnica.
 - [ ] Publicación de una versión inicial reproducible.
 
 *La lista corresponde a los hitos previstos, no a un registro certificado del avance actual.*
@@ -462,3 +462,21 @@ El software se proporciona sin garantías de idoneidad para entornos productivos
 **OpenIRP — Respuesta a incidentes más accesible, estructurada y adaptable.**
 
 *Proyecto académico de investigación y desarrollo en Ingeniería en Ciberseguridad.*
+
+## Estado y ejecución local actualizados · diciembre de 2026
+
+API y frontend del MVP implementados, con búsqueda global por organización, recorrido con enlaces por etapa/tarea, invitaciones privadas SMTP, comparación de versiones e informe exportable. El usuario configurará SMTP posteriormente; no hay registro público. La evaluación con participantes sigue pendiente y no existe certificación productiva/WCAG.
+
+El catálogo público y las cuatro modalidades IA supervisadas ya están disponibles; sustituyen los pendientes históricos descritos en secciones anteriores. Se mantiene qwen3:4b-instruct con think=false. Los datos desconocidos no reciben una clasificación baja por defecto.
+
+Hay Dockerfiles de API/web y un stack **nuevo e independiente** infra/compose.app.yaml (HTTPS localhost:8443), opción dev con recarga y opción IA CPU/GPU. Después de la preparación inicial explícita, `docker compose -f infra/compose.app.yaml up -d api web` inicia sin compilación manual por sesión. No utiliza ni reemplaza openirp_dev; no migra ni aprovisiona cuentas automáticamente.
+
+[Instalación Docker, SMTP, endpoints, verificación y límites](OpenIRP_Documentacion/Mejoras_Integrales_2026-12-08.md) · [Protocolo académico](OpenIRP_Documentacion/Evaluacion_Empirica_Protocolo_v1.md) · [Estado vigente](OpenIRP_Documentacion/Estado_Proyecto.md).
+
+Verificación: Release 0 errores/advertencias; API 1471/1471 PG17 y 1471/1471 PG18; frontend 245/245; ocho recorridos de navegador. Los workflows CI están configurados localmente y se ejecutarán al publicar esta entrega; no se hizo una nueva publicación durante este trabajo.
+
+## Guía de uso actualizada
+
+[Manual de usuario de OpenIRP en Word](<OpenIRP_Documentacion/Manual de usuario de OpenIRP.docx>), edición del 9 de diciembre de 2026: 18 páginas con el recorrido completo desde el acceso y la declaración hasta riesgo residual, cierre y exportación. Incluye búsqueda global, mantenedores, sesión, invitaciones privadas, comparación de versiones e interpretación de estados. SMTP requiere configuración administrativa previa.
+
+[Contenido actualizado y verificación documental](OpenIRP_Documentacion/Actualizacion_Manual_Usuario_2026-12-09.md).

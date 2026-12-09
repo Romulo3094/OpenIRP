@@ -35,3 +35,9 @@ Referencia oficial: https://learn.microsoft.com/aspnet/core/fundamentals/openapi
 - Instancias HTTPS temporales detenidas; conexión ficticia sin acceso a PostgreSQL ni migraciones.
 - Evidencias locales: artifacts/swagger-smoke-233e557a37c943bfbc1b3af75d1e63cf/results.json y swagger-config.js.
 - No se probó login con una cuenta real ni se repitió la regresión de negocio para este cambio de interfaz.
+
+## Contratos de la entrega integral (2026-12-08)
+
+El lanzador vigente publica Swagger en https://localhost:7743/swagger, solo fuera de Production. Se incorporan Health live/ready, búsqueda de incidentes, journey, report, invitaciones locales y acceso recover/reset/context/accept. [Tabla de endpoints, permisos, CSRF y límites](Mejoras_Integrales_2026-12-08.md).
+
+GET /api/health ahora informa liveness; readiness se consulta explícitamente en /api/health/ready. El informe exige revision y se audita; no descarga archivos ni aprueba cierre. Las escrituras de invitaciones/recuperación mantienen CSRF incluso al ser anónimas. SMTP está desactivado hasta configuración del usuario. La migración34 está aplicada localmente con autorización y respaldo verificado; no ejecutar escrituras exploratorias sobre openirp_dev.

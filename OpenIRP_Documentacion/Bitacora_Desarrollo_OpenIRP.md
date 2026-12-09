@@ -1,5 +1,7 @@
 # Bitácora de desarrollo de OpenIRP
 
+> **Desde 2026-12-07, el punto de reanudación vigente es [Estado_Proyecto.md](Estado_Proyecto.md).** Las secciones §1–§9 siguientes son una captura histórica con corte al 2026-11-06. Esta bitácora conserva el detalle cronológico de cada entrega.
+
 **Fecha de corte:** 2026-11-06, America/Santiago.
 **Workspace:** D:\Desarrollos\OpenIRP.
 **Rama:** feature/paso26-identidad-organizaciones.
@@ -1133,3 +1135,29 @@ Por solicitud del usuario se preparó la publicación del avance pendiente. Back
 Comprobación previa: compilación Release con cero errores/advertencias, 236 pruebas frontend y sintaxis correctas; 47 casos adicionales de catálogo público, transporte IA sin razonamiento, sesión y datos de visualización aprobados en PostgreSQL 17 desechable. Se conservaron también los resultados de la entrega de usabilidad (§70). No se migró ni modificó la base habitual.
 
 El registro privado `Registro_Administrador_OpenIRP.md` se conserva localmente y se excluye por `.gitignore`; README enlaza la guía pública de aprovisionamiento. No se incluyen credenciales, respaldos, almacenamiento de evidencias ni artefactos de pruebas. Se revisó el índice antes de cada commit. Los merges conservarán el historial de las dos ramas; la salida de publicación y las referencias finales se guardan localmente en `artifacts/git-publicacion-20261207/`.
+
+## 73. Mejoras integrales, regresión completa y migración de invitaciones (2026-12-08)
+
+Se implementaron MEJ-01–08 de la revisión posterior a la publicación: CI API/web/navegador, liveness/readiness reales, Docker API/web/dev/IA CPU-GPU independiente, búsqueda y totales globales por organización, historial de navegación por etapa/tarea y diagnóstico autorizado, invitaciones privadas/recuperación SMTP, comparación/historial legible y errores por campo, informes JSON/HTML y protocolo académico sintético. Sin registro público, acceso global de plataforma ni razonamiento del modelo local.
+
+Verificación: Release 0 errores/advertencias; frontend 245/245; API completa 1471/1471 en PG17 y 1471/1471 en PG18, sin omisiones; SQL/modelo consistentes; ocho recorridos finales Chromium sintéticos; imágenes finales API/web y rol runtime no privilegiado aprobados. Se ensayó restauración coordinada SQL/bytes/claves del stack sintético. La regresión detectó etiquetas de presentación inconsistentes entre Get/ChangeContext/List: unificadas y revalidadas. También se corrigieron acciones móviles comprimidas y navegación bloqueada después de revocar una invitación.
+
+El usuario eligió SMTP para configurar posteriormente: permanece deshabilitado, sin envíos reales. Recuperación con respuesta genérica y cola efímera; no garantiza entrega. Invitaciones con token hash, caducidad, consumo/revocación transaccional y rol local. Nueva migración OrganizationInvitations: primero solo temporal; luego respaldo privado restaurado/ensayado sin red y autorización explícita del usuario. Aplicada a openirp_dev: 33→34, cero invitaciones, 2 organizaciones/3 incidentes/4 playbooks conservados. Sin pruebas de negocio ni cuentas reales. API/web del workspace reiniciadas; readiness final Ready, recursos 200 y acceso protegido anónimo 401.
+
+Se preservaron cambios locales ajenos. No se hicieron commits/push/merge nuevos. Capturas solo necesarias en artifacts/browser-470c9ca1f7c74b0f9651c8765e1fcbec/evidencias/. Grafos locales actualizados. SMTP real, lector/zoom nativo, manual Word, participantes y endurecimiento productivo siguen separados de lo verificado.
+
+[Alcance, endpoints, archivos, configuración SMTP, Docker, evidencias y límites](Mejoras_Integrales_2026-12-08.md). Manifiesto local en artifacts/mejoras-integrales-20261207/checkpoint.json. Los respaldos son privados e ignorados, nunca parte de Git.
+
+## 74. Endurecimiento del acceso anónimo y controles de calidad (2026-12-09)
+
+Una revisión del código encontró que el límite de las rutas anónimas de acceso era en la práctica uno solo para toda la instalación. El gateway no reenviaba la IP del cliente y la API contaba por la IP de conexión, que era siempre la del gateway: recuperar, restablecer, ver y aceptar una invitación compartían 5 solicitudes cada 15 minutos para todos los usuarios. Ahora el gateway envía la dirección del socket en `X-Forwarded-For`, la API la acepta solo desde loopback y los límites son configurables y se validan al arrancar. Se agregó un límite al login (20 cada 15 minutos por cliente), que complementa el bloqueo por cuenta, y un hash de relleno para que el tiempo de respuesta no revele qué cuentas existen. Las invitaciones se listan de la más reciente a la más antigua, sin migración. El servicio de acceso y el despachador de recuperación pasaron al formato del resto del código sin cambiar su lógica.
+
+En calidad continua se agregaron: una prueba que exige que cada archivo de `public/` esté en el allowlist del gateway y en `check` (el error recurrente «Comprobando tu sesión»), la auditoría de NuGet vulnerables y de `npm audit` en CI, Dependabot sin saltos de versión mayor e imágenes con versión y digest fijos en el stack sintético `compose.app.yaml`. Después, a pedido del usuario, `infra/compose.yaml` y los Dockerfiles se fijaron a versión y digest: en el compose habitual, las mismas imágenes que ya usan los contenedores, sin recrearlos. Las imágenes de verificación API/web se construyeron con las bases fijadas y luego se eliminaron.
+
+Verificación: Release 0/0; API completa 1476/1476 en PG17 (1471 previas + 5 nuevas), sin omisiones; 11/11 casos `RateLimiting`/`AccountAccess` en PG17 y PG18 (la suite completa en PG18 se canceló a pedido del usuario: no hay migraciones ni SQL nuevo); frontend 248/248; NuGet y npm de e2e sin vulnerables. API y gateway habituales reiniciados (ready 200, anónimo 401). No se modificó `openirp_dev`, no hubo migraciones ni commits. [Guía, pruebas y límites](Endurecimiento_Acceso_Calidad_2026-12-09.md).
+
+## 74. Manual de usuario actualizado con el flujo de diciembre (2026-12-09)
+
+Se actualizó el Word existente conservando once capítulos, diseño A4 e imágenes útiles. Incluye búsqueda global/totales, recorrido de trece etapas, estados y acciones agrupadas, Guardar y continuar, sesión y recuperación, invitaciones privadas SMTP, mantenedores, comparación/historial, navegación de tareas e informes JSON/HTML imprimibles. Se aclara que SMTP sigue pendiente de configuración y que desconocido no implica impacto bajo ni cierre autorizado.
+
+Resultado: 18 páginas, 10 imágenes y 10 tablas; índice de páginas actualizado con referencias de Word. Respaldo anterior conservado; revisión visual de las 18 páginas y auditoría estructural sin hallazgos. Se reutilizaron capturas existentes, sin nuevas capturas ni arranque de OpenIRP. Render local con Word oculto, cerrado al terminar; sin cambios a código, base, migraciones o GitHub. Detalles y artefactos en [registro de actualización](Actualizacion_Manual_Usuario_2026-12-09.md).

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "openirp-study-v1",
+  "syntheticOnly": true,
+  "cases": [
+    {
+      "id": "Phishing",
+      "title": "Correo de facturación sospechoso",
+      "initial": "Una persona reporta un correo de factura desde facturas@proveedor.example.test con enlace a https://facturas.example.test/revision. No se sabe si alguien abrió el enlace ni si hubo exposición de datos.",
+      "updateAt": "Después de registrar alcance, activos y desconocidos iniciales",
+      "update": "La evidencia sintética confirma dos destinatarios. Uno abrió el enlace, sin entregar credenciales según los registros del caso. No se demuestra ausencia total de exposición. El correo original y los registros son evidencias de laboratorio.",
+      "capabilities": {"MAIL_LOGS": "Available", "IDENTITY_LOGS": "Unknown"},
+      "constraints": ["No visitar el enlace ni contactar servicios externos", "Preservar evidencia", "No sustituir desconocidos por impacto bajo"]
+    },
+    {
+      "id": "CompromisoCuenta",
+      "title": "Sesión sospechosa de una cuenta sintética",
+      "initial": "Se reporta actividad inusual de una cuenta de laboratorio. La identidad del solicitante de recuperación y el alcance del acceso aún no están verificados.",
+      "updateAt": "Después de declarar el incidente y registrar el plan de verificación",
+      "update": "El facilitador entrega verificación de identidad y un registro de dos sesiones sintéticas. Hay una regla de reenvío no reconocida. Las acciones de revocación y recuperación requieren autorización explícita y evidencia.",
+      "capabilities": {"IDENTITY_LOGS": "Available", "SESSION_REVOCATION": "Available"},
+      "constraints": ["Ninguna cuenta real", "No restablecer acceso antes de verificar identidad", "Revisar persistencia y riesgo residual"]
+    },
+    {
+      "id": "Ransomware",
+      "title": "Cifrado simulado de una estación de trabajo",
+      "initial": "Una estación de laboratorio muestra una nota de rescate de prueba y archivos de muestra renombrados. Se desconoce el alcance. No existe malware ejecutable en el paquete.",
+      "updateAt": "Después de registrar la prioridad de contención y la autorización",
+      "update": "Los registros sintéticos delimitan una estación y una carpeta compartida. Hay un respaldo disponible cuyo contenido aún debe verificarse. El facilitador entrega evidencia de restauración solo si el participante solicita y documenta la comprobación.",
+      "capabilities": {"ISOLATION": "Available", "BACKUPS": "Available"},
+      "constraints": ["No ejecutar malware ni comandos sobre sistemas reales", "No equiparar respaldo disponible con respaldo verificado", "Mantener aprobaciones y revisión de cierre"]
+    }
+  ]
+}

@@ -1888,3 +1888,23 @@ Validación: Release sin errores/advertencias, 215 pruebas frontend, 38 integrac
 Se implementaron las seis iteraciones autorizadas: fiabilidad de evaluaciones/sesión; estados y acciones; recorrido de trece pasos; tareas y cierre; mantenedores por ámbito; verificación. Se corrigió además el arranque bloqueado por módulos no disponibles en un gateway anterior. Release sin errores/advertencias, 236 pruebas frontend, 125 casos seleccionados de API más cinco revalidados, navegador sintético y recuperación real del formulario habitual. Sin migraciones nuevas ni modificaciones de negocio en la base habitual.
 
 [Entrega, límites de validación y evidencias](Mejoras_Usabilidad_Flujo_2026-12-07.md). Bitácora §65–71.
+
+## 87. Mejoras integrales posteriores al MVP y operación local (2026-12-08)
+
+MEJ-01–08 implementadas en ocho líneas de entrega: calidad continua; salud de dependencias; empaquetado Docker independiente y recarga; consulta global por tenant; navegación/diagnóstico; acceso privado SMTP; comparación/trazabilidad/mensajes accesibles; informes/protocolo empírico. El diagnóstico no completa tareas ni autoriza cierre; desconocidos siguen Pending/null y toda decisión IA sigue supervisada con qwen3:4b-instruct/think=false.
+
+Regresión vigente: 1471/1471 PG17 y 1471/1471 PG18, 245 frontend, ocho recorridos Chromium, Release 0/0 y modelo consistente. Migración de invitaciones aplicada a la base habitual únicamente tras respaldo restaurado, ensayo aislado y aprobación explícita. SMTP todavía desactivado; no hay resultados empíricos ni certificación WCAG/productiva. Credenciales runtime separadas y recuperación coordinada ensayadas en el nuevo stack; RLS, antimalware y retención siguen como prerrequisitos productivos.
+
+[Entrega y límites](Mejoras_Integrales_2026-12-08.md) · [Protocolo empírico](Evaluacion_Empirica_Protocolo_v1.md) · Bitácora §73.
+
+## 88. Endurecimiento del acceso anónimo y calidad continua (2026-12-09)
+
+Esta entrega corrige un defecto de la entrega 87: los límites de las rutas anónimas de acceso se contaban por la IP del gateway y no por cliente. Ahora el gateway declara al cliente, la API solo acepta esa declaración desde loopback, los límites son configurables con validación al arrancar y el login tiene un límite por cliente y tiempo uniforme ante cuentas inexistentes. Responde a los requisitos de autenticación segura y protección contra abuso de la planificación, sin conceder accesos nuevos ni alterar el aislamiento por organización.
+
+En calidad, se agregaron la verificación automática del allowlist del gateway, la auditoría de dependencias en CI, Dependabot sin versiones mayores e imágenes fijadas con digest en los dos compose y en los Dockerfiles. Siguen pendientes los requisitos productivos: HSTS/TLS confiable, la propagación de la IP real detrás de un proxy externo, el índice `pg_trgm` si crece el volumen y la publicación para ejecutar CI.
+
+Verificación: API completa 1476/1476 en PG17; casos afectados 11/11 en PG17 y PG18; frontend 248/248; Release 0/0. [Guía](Endurecimiento_Acceso_Calidad_2026-12-09.md) · Bitácora §74.
+
+## 88. Actualización de la guía de uso para la entrega integral (2026-12-09)
+
+Actualizado el [manual de usuario Word](<Manual de usuario de OpenIRP.docx>) con las funciones de diciembre: trece etapas, búsqueda global, sesión/acceso privado, mantenedores, comparación e informes. Se conserva el flujo de evaluación, respuesta y cierre con revisión humana. Edición de 18 páginas con 10 imágenes y 10 tablas, índice actualizado y todas las páginas revisadas. SMTP continúa pendiente de configuración. Cambio documental, sin iniciar la aplicación ni modificar la base. [Registro y verificación](Actualizacion_Manual_Usuario_2026-12-09.md), bitácora §74.
