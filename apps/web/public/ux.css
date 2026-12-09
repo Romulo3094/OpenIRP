@@ -58,3 +58,12 @@
 
 .guided-task summary{font-size:16px}.guided-task[open]{border-left:4px solid #397cce;padding-left:16px}#ux-task-guide h3{margin-top:0}#ux-task-guide p{font-size:14px;line-height:1.6}.journey-step:focus-visible{outline:3px solid #245baf}
 @media(max-width:650px){#incident-workspace>#ux-journey{order:1!important}#incident-workspace>#incident-detail{order:2!important}}
+
+.search-filters{display:flex;flex-wrap:wrap;gap:16px;align-items:end;padding:20px;border:1px solid #ccd5e4;border-radius:12px;margin:20px 0;background:#fff}.search-filters label{display:grid;gap:6px;flex:1 1 160px}.search-filters input,.search-filters select{min-height:40px;max-width:100%}.search-filters input[type=checkbox]{width:24px}.search-filters p{flex-basis:100%}
+
+.access-dialog{max-width:600px;width:calc(100% - 40px);border:1px solid #ccd5e4;border-radius:16px;padding:24px;color:#102d50}.access-dialog::backdrop{background:#102d50a0}.account-recovery{margin-top:24px}.invitation-panel{margin-top:24px;padding:20px;border:1px solid #ccd5e4;border-radius:12px}.invitation-panel summary{cursor:pointer;font-weight:600}
+
+.comparison-table{border-collapse:collapse;width:100%;margin:20px 0}.comparison-table th,.comparison-table td{border:1px solid #ccd5e4;padding:12px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;min-width:150px}.incident-report{margin:16px 0}.incident-report summary{cursor:pointer;font-weight:600}.incident-report button{margin-right:12px;margin-bottom:10px}@media(forced-colors:active){.status-badge{border:1px solid CanvasText}.journey-step[aria-current]{outline:3px solid Highlight}}
+
+/* Keep every action label inside its own mobile target. */
+@media(max-width:650px){#home-view .incident-actions button{flex:1 1 160px;max-width:100%;white-space:normal;overflow-wrap:anywhere}#home-view .action-groups .incident-actions button{flex:0 1 auto}}

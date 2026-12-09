@@ -10,8 +10,8 @@ export function summarize(items) {
 export class HomeController {
   #generation = 0;
   #allowed = new Set();
-  constructor(api, render, expired) { this.api = api; this.render = render; this.expired = expired; this.state = this.empty(); }
-  empty() { return { organization: '', phase: 'idle', items: [], skip: 0, nextSkip: null, errorStatus: null, checkedAt: null }; }
+  constructor(api, render, expired) { this.filters={}; this.api = api; this.render = render; this.expired = expired; this.state = this.empty(); }
+  empty() { return { organization: '', phase: 'idle', items: [], totals:null, skip: 0, nextSkip: null, errorStatus: null, checkedAt: null }; }
   clear() { this.#generation++; this.#allowed.clear(); this.state = this.empty(); this.render(this.state); }
   setOrganizations(organizations) {
     this.#allowed = new Set(organizations.map(o => o.id));
@@ -19,7 +19,9 @@ export class HomeController {
       this.#generation++; this.state = this.empty(); this.render(this.state);
     }
   }
+  async filter(filters) { if(!this.state.organization) return; this.filters={...filters};return this.load(this.state.organization,0); }
   async select(organization) {
+    if(organization!==this.state.organization)this.filters={};
     if (!organization) { this.#generation++; this.state = this.empty(); this.render(this.state); return; }
     if (!this.#allowed.has(organization)) throw new Error('Organization is not available');
     return this.load(organization, 0);
@@ -34,9 +36,9 @@ export class HomeController {
     const generation = ++this.#generation;
     this.state = { ...this.empty(), organization, skip, phase: 'loading' }; this.render(this.state);
     try {
-      const page = await this.api.incidents(organization, skip);
+      const page = await (this.api.searchIncidents ? this.api.searchIncidents(organization,skip,{...this.filters}) : this.api.incidents(organization, skip));
       if (generation !== this.#generation || !this.#allowed.has(organization)) return;
-      this.state = { ...this.state, phase: 'ready', items: page.items, nextSkip: page.nextSkip, checkedAt: new Date() };
+      this.state = { ...this.state, phase: 'ready', items: page.items, totals:page.totals??null, nextSkip: page.nextSkip, checkedAt: new Date() };
       this.render(this.state);
     } catch (error) {
       if (generation !== this.#generation) return;

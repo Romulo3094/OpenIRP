@@ -1,6 +1,9 @@
+import { mountJourneyHistory,stageTargets } from './incident-navigation.js';
+import { mountAccountAccess,InvitationPanel } from './account-access.js';
 import { MaintenanceView } from './maintenance.js';
 import { SessionActivity } from './session-activity.js';
 import { mountUx, syncUx, parseIncidentLink } from './ux.js';
+import { mountIncidentSearch } from './incident-search.js';
 import { AdministrationView } from './administration-view.js';
 import { administrationContext } from './administration-api.js';
 import { PlaybookDraftView } from './playbook-draft-view.js';
@@ -13,6 +16,7 @@ const api = new AccessApi();
 const sessionActivity = new SessionActivity(api);
 const initialIncidentLink = parseIncidentLink(location.hash);
 let restoredIncidentLink = false;
+let incidentNavigation;
 const $ = id => document.getElementById(id);
 const form = $('login-form');
 let busy = false;
@@ -151,7 +155,7 @@ window.addEventListener('beforeunload', event => {
 
 function renderHome(state) {
   const ready = state.phase === 'ready';
-  const summary = ready ? summarize(state.items) : null;
+  const summary = ready ? (state.totals??summarize(state.items)) : null;
   for (const key of ['count', 'open', 'urgent', 'pending']) $('metric-' + key).textContent = summary ? String(summary[key]) : '—';
   $('home-data').setAttribute('aria-busy', String(state.phase === 'loading'));
   $('incident-rows').replaceChildren();
@@ -161,7 +165,7 @@ function renderHome(state) {
   $('previous-page').disabled = !ready || state.skip === 0;
   $('next-page').disabled = !ready || state.nextSkip === null;
   $('page-label').textContent = state.organization ? `Página ${Math.floor(state.skip / 50) + 1}` : 'Sin selección';
-  $('page-range').textContent = ready ? state.items.length ? `Registros ${state.skip + 1}–${state.skip + state.items.length} · orden por identificador` : 'No hay registros en esta página' : 'Sin datos consultados';
+  $('page-range').textContent = ready ? state.items.length ? `Registros ${state.skip + 1}–${state.skip + state.items.length} · orden de la consulta` : 'No hay registros en esta página' : 'Sin datos consultados';
   notice('home-notice');
   if (state.phase === 'loading') {
     $('empty-title').textContent = 'Cargando incidentes…'; $('empty-description').textContent = 'Estamos consultando la organización seleccionada.';
@@ -178,7 +182,7 @@ function renderHome(state) {
     $('home-status').textContent = '';
   } else {
     $('empty-title').textContent = 'Sin incidentes en esta página'; $('empty-description').textContent = 'No se encontraron registros. Puedes actualizar la consulta o volver a la página anterior.';
-    $('home-status').textContent = `Consulta actualizada a las ${state.checkedAt.toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'})}. Indicadores calculados solo sobre esta página.`;
+    $('home-status').textContent = `Consulta actualizada a las ${state.checkedAt.toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'})}. Indicadores de todos los resultados de la consulta en la organización.`;
   }
   if (!ready) return;
   for (const item of state.items) {
@@ -349,18 +353,34 @@ $('organization-select').addEventListener('change', () => {
 $('home-refresh').addEventListener('click', () => { void home.page(home.state.skip); });
 $('previous-page').addEventListener('click', () => { void home.page(Math.max(0, home.state.skip - 50)); });
 $('next-page').addEventListener('click', () => { if (home.state.nextSkip !== null) void home.page(home.state.nextSkip); });
-async function restoreIncidentLink() {
-  if(restoredIncidentLink || !authenticated || !initialIncidentLink)return;
-  restoredIncidentLink=true;
-  const {organization,incident}=initialIncidentLink;
-  if(!organizations.some(org=>org.id===organization)) {
-    history.replaceState(null,'',location.pathname);
-    notice('home-notice','El enlace no está disponible para tu sesión. Selecciona una organización autorizada.');return;
-  }
+async function applyIncidentRoute(link) {
+  if(!authenticated||!leaveWork())return false;
+  if(!link){panel('home');return true;}
+  const {organization,incident}=link;
+  if(!organizations.some(org=>org.id===organization)){notice('home-notice','El enlace no está disponible para tu sesión.');return false;}
   $('organization-select').value=organization;
-  incidents.setOrganization(organization);playbooks.setOrganization(organization);
-  void home.select(organization);panel('incidents');
-  await incidents.open(incident);syncWorkControls();
+  if(incidents.state.organization!==organization){incidents.setOrganization(organization);playbooks.setOrganization(organization);void home.select(organization);}
+  panel('incidents');
+  if(incidents.state.item?.id!==incident||link.stage==='detail'||!link.stage)await incidents.open(incident);
+  if(incidents.state.item?.id!==incident)return false;
+  const target=stageTargets[link.stage??'detail'];
+  if(target){
+    const button=$(target);if(!button||button.disabled)return false;button.click();
+    const desired=link.stage==='proposal'?'ai':link.stage;
+    for(let n=0;n<200&&(/^(loading|saving)/.test(incidents.state.phase)||!incidents.state.phase.startsWith(desired));n++)await new Promise(resolve=>setTimeout(resolve,50));
+    if(!incidents.state.phase.startsWith(desired))return false;
+  }
+  if(link.execution){
+    await incidents.controller.executionDetail(link.execution);
+    const run=incidents.state.executionRun;if(run?.id!==link.execution||!run.tasks.some(t=>t.id===link.task))return false;
+    incidents.executionView.focusRun=run.id;incidents.executionView.focusTask=link.task;
+    incidents.executionView.renderRun(run,incidents.state,incidents.saving);
+  }
+  syncWorkControls();return true;
+}
+async function restoreIncidentLink() {
+  if(restoredIncidentLink||!authenticated||!initialIncidentLink)return;
+  restoredIncidentLink=true;await incidentNavigation.navigate(initialIncidentLink);
 }
 async function readAdminContext() {
   try { return await administrationContext(api); }
@@ -391,3 +411,9 @@ window.addEventListener('pageshow', event => { if (event.persisted) void checkSe
 // Check fixed-duration sessions without extending them or retrying credentials.
 setInterval(() => { if (authenticated && !document.hidden) void checkSession(); }, 60000);
 void checkSession();
+
+mountIncidentSearch(home);
+incidentNavigation=mountJourneyHistory(applyIncidentRoute);
+
+maintenance.invitationPanel=new InvitationPanel(api,maintenance);
+mountAccountAccess(api);

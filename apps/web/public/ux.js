@@ -1,10 +1,9 @@
 import { mountWorkbench, syncWorkbench } from './workbench.js';
 import { isUuid, statusLabels } from './home.js';
+import { parseJourneyLink,syncIncidentLocation } from './incident-navigation.js';
 
 export function parseIncidentLink(hash) {
-  const parts = hash.split('/');
-  return parts.length === 3 && parts[0] === '#incident' && isUuid(parts[1]) && isUuid(parts[2])
-    ? { organization: parts[1], incident: parts[2] } : null;
+  return parseJourneyLink(hash);
 }
 // Keep exactly one selected subsection, including its loading/saving phases.
 function phaseSection(phase) {
@@ -86,7 +85,7 @@ export function mountUx(incidentView) {
   }
   const permalink=button('Copiar enlace al incidente',async()=>{
     const item=view.state.item;if(!item)return;
-    try {await navigator.clipboard.writeText(location.origin+location.pathname+'#incident/'+item.organizationId+'/'+item.id);permalink.textContent='Enlace copiado';}
+    try {await navigator.clipboard.writeText(location.origin+location.pathname+(location.hash.startsWith('#incident/')?location.hash:'#incident/'+item.organizationId+'/'+item.id));permalink.textContent='Enlace copiado';}
     catch {permalink.textContent='No se pudo copiar. Copia la dirección de esta página.';}
   });permalink.id='ux-permalink';
   journey.append(crumb,stage,nav,subnav,closureNav,permalink);
@@ -147,10 +146,10 @@ export function syncUx({state, activePanel, context, organization, authenticated
   account.textContent = authenticated ? [context?.email, memberRoleLabels[role] ?? (context?.canCreateOrganization && !organization ? 'Administrador de plataforma' : organization ? 'Acceso a la organización seleccionada' : 'Selecciona una organización')].filter(Boolean).join(' · ') : '';
   const visible=activePanel==='incidents'&&Boolean(state.item)&&!['form','list','idle'].includes(state.phase);
   journey.hidden=!visible;
-  if(authenticated&&!visible&&(activePanel!=='incidents'||['list','idle'].includes(state.phase))&&location.hash.startsWith('#incident/'))history.replaceState(null,'',location.pathname);
+  syncIncidentLocation({state,activePanel,authenticated});
   if(visible){
     const link='#incident/'+state.item.organizationId+'/'+state.item.id;
-    if(location.hash!==link)history.replaceState(null,'',link);
+
     $('ux-stage').textContent=state.item.title+' · '+(statusLabels[state.item.status]??'Estado por consultar');
     $('ux-incident-back').hidden=state.phase==='detail';
     const evaluation=['assets','capabilities','impact','context','criticality','severity'].includes(phaseSection(state.phase));

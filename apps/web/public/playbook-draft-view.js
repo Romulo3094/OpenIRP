@@ -1,3 +1,4 @@
+import { comparePlaybookContent,renderComparison } from './change-comparison.js';
 import {
   checkedText, confirmDraftSave, draftContent, draftDetail, draftPage, draftPath, limits, validateDraftContent
 } from './playbook-drafts.js';
@@ -319,11 +320,11 @@ export class PlaybookDraftView {
   }
 
   presentValidation(error) {
-    const group=error.section&&$('draft-'+error.section)?.children[error.rowIndex];
+    const group=error.section?$('draft-'+error.section)?.children[error.rowIndex]:this.fields[error.field]?.parentElement;
     if(!group)return;
     const panel=group.querySelector('details');if(panel)panel.open=true;
-    const message=document.createElement('p');message.className='field-error ux-row-error';message.id='ux-draft-validation';message.setAttribute('role','alert');message.textContent=error.message;
-    group.append(message);const input=group.querySelector('[data-field="'+error.field+'"]');
+    const message=document.createElement('p');message.className='field-error ux-row-error';message.id='ux-draft-validation-'+this.form.querySelectorAll('.ux-row-error').length;message.setAttribute('role','alert');message.textContent=error.message;
+    group.append(message);const input=error.section?group.querySelector('[data-field="'+error.field+'"]'):this.fields[error.field];
     if(input){input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',message.id);input.focus();}
   }
   clearValidation() {
@@ -446,6 +447,20 @@ export class PlaybookDraftView {
           if (this.leaveConfirmed()) void this.openReview(snapshot.playbook.id, version.id);
         });
         row.append(select);
+        if(version.id!==snapshot.versionId){
+          const compare=document.createElement('button');compare.type='button';compare.className='secondary';compare.textContent='Comparar con versión consultada';
+          compare.addEventListener('click',async()=>{
+            if(this.saving)return;compare.disabled=true;
+            try{
+              const other=draftDetail(await this.api.request(root+'/versions/'+version.id),this.organization,snapshot.playbook.id);
+              if(generation!==this.generation||this.base!==snapshot)return;
+              if(other.versionId!==version.id||other.playbook.revision!==snapshot.playbook.revision)throw new Error('Versiones desactualizadas.');
+              const before={...draftContent(snapshot),title:snapshot.title??snapshot.playbook.title};const after={...draftContent(other),title:other.title??other.playbook.title};
+              row.querySelectorAll('details').forEach(d=>d.remove());renderComparison(row,comparePlaybookContent(before,after),snapshot.versionNumber,other.versionNumber);
+            }catch{if(generation===this.generation){const p=document.createElement('p');p.setAttribute('role','alert');p.textContent='No se pudo confirmar la comparación. Actualiza las versiones.';row.append(p);}}
+            finally{compare.disabled=false;}
+          });row.append(compare);
+        }
         $('draft-versions-list').append(row);
       }
       if (page.length) this.versionsCursor = page.at(-1).versionNumber;
@@ -745,7 +760,8 @@ export class PlaybookDraftView {
       if ([401, 403].includes(error?.status)) {
         this.readFailure(error);
       } else if ([400, 413, 422, 429].includes(error?.status)) {
-        this.status('El servidor rechazó el guardado. Revisa los datos antes de volver a enviar.');
+        this.status('El servidor rechazó el guardado. Revisa los campos indicados antes de volver a enviar.');
+        this.clearValidation();for(const issue of [...(error.validation??[])].reverse())this.presentValidation(issue);
       } else {
         this.frozen = true;
         this.dirty = true;

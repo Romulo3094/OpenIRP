@@ -1,9 +1,16 @@
 import https from 'node:https';
+import { validSearchParams } from './public/incident-search.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const publicDir = new URL('./public/', import.meta.url);
 const files = new Map([
+  ['/diagnostic-messages.js', ['diagnostic-messages.js', 'text/javascript; charset=utf-8']],
+  ['/change-comparison.js', ['change-comparison.js', 'text/javascript; charset=utf-8']],
+  ['/incident-report.js', ['incident-report.js', 'text/javascript; charset=utf-8']],
+  ['/account-access.js', ['account-access.js', 'text/javascript; charset=utf-8']],
+  ['/incident-navigation.js', ['incident-navigation.js', 'text/javascript; charset=utf-8']],
+  ['/incident-search.js', ['incident-search.js', 'text/javascript; charset=utf-8']],
   ['/boot.js', ['boot.js', 'text/javascript; charset=utf-8']],
   ['/maintenance.js', ['maintenance.js', 'text/javascript; charset=utf-8']],
   ['/workbench.js', ['workbench.js', 'text/javascript; charset=utf-8']],
@@ -146,6 +153,17 @@ const membershipList = new RegExp('^' + membershipRoot + '$', 'i');
 const membershipDetail = new RegExp('^' + membershipRoot + '/' + uuid + '$', 'i');
 
 export function resolveRoute(url, requestedMethod = 'GET') {
+  if(new RegExp(`^/api/organizations/${uuid}/incidents/${uuid}/journey$`,'i').test(url.pathname))return url.search?null:'GET';
+  if(new RegExp(`^/api/organizations/${uuid}/incidents/${uuid}/report$`,'i').test(url.pathname))return url.searchParams.size===1&&url.searchParams.has('revision')&&/^[1-9][0-9]*$/.test(url.searchParams.get('revision'))&&Number.isSafeInteger(Number(url.searchParams.get('revision')))?'GET':null;
+  if(['/api/access/recover','/api/access/reset','/api/access/invitations/context','/api/access/invitations/accept'].includes(url.pathname))return url.search?null:'POST';
+  if(new RegExp(`^/api/organizations/${uuid}/invitations/${uuid}/revocations$`,'i').test(url.pathname))return url.search?null:'POST';
+  if(new RegExp(`^/api/organizations/${uuid}/invitations$`,'i').test(url.pathname)){
+    if(requestedMethod==='POST')return url.search?null:'POST';
+    for(const [k,v]of url.searchParams)if(!['skip','limit'].includes(k)||url.searchParams.getAll(k).length!==1||!/^(0|[1-9][0-9]*)$/.test(v))return null;
+    const skip=Number(url.searchParams.get('skip')??0),limit=Number(url.searchParams.get('limit')??50);return skip<=1000000&&limit>=1&&limit<=100?'GET':null;
+  }
+  if(new RegExp(`^/api/organizations/${uuid}/incidents/search$`,'i').test(url.pathname))return validSearchParams(url.searchParams)?'GET':null;
+  if(/^\/api\/health\/(live|ready)$/.test(url.pathname))return url.search?null:'GET';
   if (/^\/api\/platform\/playbooks(?:\/|$)/.test(url.pathname)) {
     if (/\/(?:clones|origin)(?:\/|$)/.test(url.pathname)) return undefined;
     const mapped = new URL(url);
@@ -345,6 +363,9 @@ export function createAccessServer({ tls, ca, port = 7443, upstream = 'https://l
       } catch { if (!res.destroyed) res.writeHead(400).end(); return; }
       const forwarded = { accept: 'application/json' };
       for (const name of ['cookie', 'content-type', 'x-csrf-token']) if (req.headers[name]) forwarded[name] = req.headers[name];
+      // The API trusts this header only from loopback; any client-supplied value is replaced by the socket address.
+      const clientAddress = req.socket.remoteAddress?.replace(/^::ffff:/, '');
+      if (clientAddress) forwarded['x-forwarded-for'] = clientAddress;
       forwarded['content-length'] = body.length;
       const proxy = https.request(new URL(url.pathname + url.search, target), { method, headers: forwarded, ca, rejectUnauthorized: true, timeout: inference ? 100000 : 10000 }, response => {
         res.statusCode = response.statusCode;
@@ -381,7 +402,7 @@ export function createAccessServer({ tls, ca, port = 7443, upstream = 'https://l
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pfxPath = process.env.OPENIRP_WEB_TLS_PFX;
-  const passphrase = process.env.OPENIRP_WEB_TLS_PASSWORD;
+  const passphrase = process.env.OPENIRP_WEB_TLS_PASSWORD_FILE ? readFileSync(process.env.OPENIRP_WEB_TLS_PASSWORD_FILE,'utf8').trim() : process.env.OPENIRP_WEB_TLS_PASSWORD;
   const caPath = process.env.OPENIRP_WEB_TLS_CA;
   if (!pfxPath || !passphrase || !caPath) throw new Error('Start with ci/Start-LocalWeb.ps1 to configure the local HTTPS certificate.');
   const port = Number(process.env.OPENIRP_WEB_PORT || 7443);
@@ -392,6 +413,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   server.requestTimeout = 15000;
   server.headersTimeout = 10000;
   server.on('error', () => { console.error('No se pudo iniciar HTTPS. Revisa el certificado y el puerto.'); process.exitCode = 1; });
-  server.listen(port, '127.0.0.1', () => console.log(`OpenIRP Acceso: https://localhost:${port}`));
+  server.listen(port, process.env.OPENIRP_WEB_BIND === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1', () => console.log(`OpenIRP Acceso: https://localhost:${port}`));
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close());
 }

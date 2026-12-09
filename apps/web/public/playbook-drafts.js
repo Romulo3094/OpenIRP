@@ -92,7 +92,8 @@ export function validateDraftContent(content) {
   }
 
   const incoming = new Map([...outgoing.keys()].map(code => [code, 0]));
-  for (const { predecessorCode, successorCode } of content.dependencies) {
+  for (const [rowIndex, { predecessorCode, successorCode }] of content.dependencies.entries()) {
+    try {
     if (!outgoing.has(predecessorCode) || !incoming.has(successorCode)) {
       throw new Error('Cada dependencia debe usar dos códigos de pasos existentes.');
     }
@@ -100,6 +101,7 @@ export function validateDraftContent(content) {
     if (successors.has(successorCode)) throw new Error('Hay una dependencia repetida.');
     successors.add(successorCode);
     incoming.set(successorCode, incoming.get(successorCode) + 1);
+    }catch(error){throw Object.assign(error,{section:'dependencies',rowIndex,field:outgoing.has(predecessorCode)?'successorCode':'predecessorCode'});}
   }
   const ready = [...incoming.keys()].filter(code => incoming.get(code) === 0);
   for (const code of ready) {
@@ -112,13 +114,15 @@ export function validateDraftContent(content) {
   if (ready.length !== outgoing.size) throw new Error('Las dependencias forman un ciclo.');
 
   const requirements = new Set();
-  for (const { capabilityId, stepCode, level } of content.requirements) {
+  for (const [rowIndex, { capabilityId, stepCode, level }] of content.requirements.entries()) {
+    try {
     if (!isUuid(capabilityId) || !levels.includes(level) || (stepCode !== null && !outgoing.has(stepCode))) {
       throw new Error('Selecciona una capacidad y un nivel. Si aplica a un paso, indica su código.');
     }
     const key = `${capabilityId.toLowerCase()}:${stepCode ?? ''}`;
     if (requirements.has(key)) throw new Error('La misma capacidad está repetida para un paso o para el playbook.');
     requirements.add(key);
+    }catch(error){throw Object.assign(error,{section:'requirements',rowIndex,field:!isUuid(capabilityId)?'capabilityId':!levels.includes(level)?'level':'stepCode'});}
   }
   return content;
 }

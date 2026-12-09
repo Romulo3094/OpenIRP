@@ -80,18 +80,18 @@
         <p id="home-status" class="home-status" role="status" aria-live="polite"></p>
         <section id="home-data" aria-label="Indicadores e incidentes" aria-busy="false">
           <div class="metrics">
-            <article class="metric"><span>Incidentes en esta página</span><strong id="metric-count">—</strong><small>Registros consultados</small></article>
+            <article class="metric"><span>Incidentes encontrados</span><strong id="metric-count">—</strong><small>Registros consultados</small></article>
             <article class="metric"><span>Sin cerrar</span><strong id="metric-open">—</strong><small>Excluye cerrados y descartados</small></article>
             <article class="metric metric-urgent"><span>Severidad alta o crítica</span><strong id="metric-urgent">—</strong><small>Entre los incidentes sin cerrar</small></article>
             <article class="metric"><span>Sin clasificación completa</span><strong id="metric-pending">—</strong><small>Severidad aún no disponible</small></article>
           </div>
-          <div class="incident-panel"><div class="panel-heading"><div><h2>Panorama de incidentes</h2><p>Resumen de la página visible. Los indicadores no representan totales de la organización.</p></div><span id="page-label" class="page-tag">Sin selección</span></div>
+          <div class="incident-panel"><div class="panel-heading"><div><h2>Panorama de incidentes</h2><p>Totales de la consulta para toda la organización autorizada.</p></div><span id="page-label" class="page-tag">Sin selección</span></div>
             <div id="home-empty" class="empty-state"><span class="empty-symbol" aria-hidden="true">▤</span><h3 id="empty-title">Elige tu organización</h3><p id="empty-description">Verás aquí los incidentes a los que tienes acceso.</p></div>
-            <div id="incident-table-wrap" class="table-scroll" tabindex="0" role="region" aria-label="Tabla de incidentes; desplázate horizontalmente si es necesario" hidden><table><caption class="sr-only">Incidentes de la organización seleccionada, ordenados por identificador según la API.</caption><thead><tr><th scope="col">Incidente</th><th scope="col">Estado</th><th scope="col">Severidad</th><th scope="col">Registrado</th></tr></thead><tbody id="incident-rows"></tbody></table></div>
+            <div id="incident-table-wrap" class="table-scroll" tabindex="0" role="region" aria-label="Tabla de incidentes; desplázate horizontalmente si es necesario" hidden><table><caption class="sr-only">Incidentes de la organización seleccionada, ordenados según los filtros de la consulta.</caption><thead><tr><th scope="col">Incidente</th><th scope="col">Estado</th><th scope="col">Severidad</th><th scope="col">Registrado</th></tr></thead><tbody id="incident-rows"></tbody></table></div>
             <div class="panel-footer"><span id="page-range">Selecciona una organización</span><div class="pagination"><button id="previous-page" class="secondary" type="button" disabled>Anterior</button><button id="next-page" class="secondary" type="button" disabled>Siguiente</button></div></div>
           </div>
         </section>
-        <p class="home-footnote">Los indicadores corresponden a la página visible. Abre un incidente para consultar su detalle.</p>
+        <p class="home-footnote">Los indicadores incluyen todos los resultados; la tabla se muestra por páginas. Abre un incidente para consultar su detalle.</p>
         </div>
         <section id="playbook-workspace" class="incident-stack" aria-labelledby="playbook-title" hidden>
 <div class="home-heading"><div><span class="section-kicker">GUÍAS DE RESPUESTA</span><h1 id="playbook-title" tabindex="-1">Playbooks</h1><p>Consulta guías publicadas y administra los borradores de tu organización según tus permisos.</p></div>

@@ -8,9 +8,11 @@ import { impactFields,knownImpact,validateImpact } from './incident-impact-api.j
 import { capabilityApi } from './incident-capabilities-api.js';
 import { assetApi } from './incident-assets-api.js';
 import { isUuid } from './home.js';
+import { apiFailureMessage,draftValidationIssues } from './diagnostic-messages.js';
+import { searchIncidents } from './incident-search.js';
 
 export class ApiError extends Error {
-  constructor(status, code = null) { super('API request failed'); this.status = status; this.code = code; }
+  constructor(status, code = null,validation = []) { super(apiFailureMessage(status,code)); this.status = status; this.code = code; this.validation=validation; }
 }
 
 // The CSRF token lives only in memory. Authentication cookies remain HttpOnly.
@@ -23,13 +25,14 @@ export class AccessApi {
     try {
       const response = await this.fetcher(path, { ...options, credentials: 'same-origin', cache: 'no-store', redirect: 'error', signal: controller.signal });
       if (!response.ok) {
-        let code = null;
+        let code = null,validation=[];
         if (response.headers?.get('content-type')?.startsWith('application/problem+json')) {
           const problem = await response.json().catch(() => null);
+          validation=draftValidationIssues(problem?.errors);
           const title = typeof problem?.title === 'string' ? problem.title.split(':')[0] : '';
           if (/^[a-z_]{1,80}$/.test(title)) code = title;
         }
-        throw new ApiError(response.status, code);
+        throw new ApiError(response.status, code,validation);
       }
       return response.status === 204 ? null : await response.json();
     } finally { clearTimeout(timeout); }
@@ -53,6 +56,7 @@ export class AccessApi {
     await this.refreshCsrf();
     return this.organizations();
   }
+  searchIncidents(organization,skip=0,filters={}) { return searchIncidents(this,organization,skip,filters); }
   async incidents(organization, skip = 0) {
     if (!isUuid(organization) || !Number.isInteger(skip) || skip < 0 || skip > 1000000) throw new Error('Invalid incident query');
     const result = await this.request(`/api/organizations/${organization}/incidents?skip=${skip}&limit=50`);

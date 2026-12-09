@@ -1,3 +1,4 @@
+import { focusTaskLocation } from './incident-navigation.js';
 import { badge, recommendedTaskId } from './workbench.js';
 import { memberRoleLabels } from './ux.js';
 import { ExecutionControlsView } from './execution-controls-view.js';
@@ -244,7 +245,7 @@ export class IncidentExecutionView {
     const controls=document.createElement('div');controls.className='incident-actions';
     for(const [label,index] of [['← Tarea anterior',pos-1],['Tarea siguiente →',pos+1],['Ver tarea sugerida',ordered.findIndex(t=>t.id===recommendedTaskId(run))]]){
       const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=label;button.disabled=locked||index<0||index>=ordered.length;
-      button.addEventListener('click',()=>{this.focusTask=ordered[index].id;this.renderRun(run,state,locked);document.getElementById('ux-task-'+this.focusTask)?.querySelector('summary')?.focus();});controls.append(button);
+      button.addEventListener('click',()=>{this.focusTask=ordered[index].id;focusTaskLocation(run,this.focusTask);this.renderRun(run,state,locked);document.getElementById('ux-task-'+this.focusTask)?.querySelector('summary')?.focus();});controls.append(button);
     }
     guide.replaceChildren(heading,help,count,controls);
     text('execution-run-title', run.versionTitle);

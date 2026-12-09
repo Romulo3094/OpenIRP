@@ -36,7 +36,7 @@ async function stop(server) { const done = once(server, 'close'); server.close()
 test('HTTPS gateway enforces route, host, origin, CSRF forwarding and cookie preservation', async () => {
   const received = [];
   const upstream = https.createServer(tls, (req, res) => {
-    received.push({ path: req.url, cookie: req.headers.cookie, csrf: req.headers['x-csrf-token'] });
+    received.push({ path: req.url, cookie: req.headers.cookie, csrf: req.headers['x-csrf-token'], forwardedFor: req.headers['x-forwarded-for'] });
     res.setHeader('Set-Cookie', ['auth=synthetic; HttpOnly; Secure; SameSite=Strict; Path=/', 'csrf=synthetic; Secure; SameSite=Strict; Path=/']);
     res.setHeader('Content-Type', 'application/json');
     res.end('{"token":"synthetic"}');
@@ -84,6 +84,11 @@ test('HTTPS gateway enforces route, host, origin, CSRF forwarding and cookie pre
     await request(port, '/api/auth/logout', { method: 'POST', headers: { origin: 'https://localhost:7443', 'x-csrf-token': 'synthetic' } });
     assert.equal(received[0].cookie, 'auth=synthetic');
     assert.equal(received[1].csrf, 'synthetic');
+    // The client address comes from the socket; a spoofed client header never reaches the API.
+    assert.equal(received[0].forwardedFor, '127.0.0.1');
+    await request(port, '/api/auth/csrf', { headers: { 'x-forwarded-for': '203.0.113.7' } });
+    assert.equal(received.at(-1).forwardedFor, '127.0.0.1');
+    received.pop();
     const incidentPath='/api/organizations/11111111-1111-1111-1111-111111111111/incidents?skip=50&limit=50';
     assert.equal((await request(port, incidentPath)).status, 200);
     assert.equal(received[2].path, incidentPath);
