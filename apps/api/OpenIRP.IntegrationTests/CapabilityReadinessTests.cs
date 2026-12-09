@@ -203,7 +203,7 @@ public sealed partial class IdentityAdministrationTests
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Testing");
-            builder.ConfigureAppConfiguration((_,config)=>config.AddInMemoryCollection(new Dictionary<string,string?>{["ConnectionStrings:OpenIRP"]=connection}));
+            builder.ConfigureAppConfiguration((_,config)=>config.AddInMemoryCollection(new Dictionary<string,string?>{["ConnectionStrings:OpenIRP"]=connection,["RateLimiting:Login:PermitLimit"]="100000"}));
             builder.ConfigureLogging(logging=>logging.ClearProviders());
             builder.ConfigureServices(services=>services.AddDbContext<OpenIrpDbContext>(options=>options.AddInterceptors(interceptor)));
         }

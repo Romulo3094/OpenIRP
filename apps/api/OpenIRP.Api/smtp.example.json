@@ -1,0 +1,11 @@
+{
+  "Smtp": {
+    "Enabled": false,
+    "Host": "",
+    "Port": 587,
+    "From": "",
+    "PublicOrigin": "https://localhost:7744",
+    "Username": "",
+    "Password": ""
+  }
+}

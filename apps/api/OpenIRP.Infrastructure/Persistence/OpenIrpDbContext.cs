@@ -116,6 +116,7 @@ public sealed class OpenIrpDbContext : IdentityDbContext<ApplicationUser, Identi
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        OrganizationInvitationMapping.Apply(builder);
         ConfigureIdentity(builder);
         ConfigureOrganization(builder);
         ConfigureMembership(builder);

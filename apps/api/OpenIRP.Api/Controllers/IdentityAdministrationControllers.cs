@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using OpenIRP.Application.Identity;
 using OpenIRP.Infrastructure.Identity;
 
@@ -23,11 +24,20 @@ public sealed class AuthenticationController(SignInManager<ApplicationUser> sign
         return Ok(new { token = antiforgery.GetAndStoreTokens(HttpContext).RequestToken });
     }
 
-    [HttpPost("login")]
+    // Hash of a random secret; it only equalizes work so response time does not reveal which accounts exist.
+    private static string? timingHash;
+
+    [HttpPost("login"), EnableRateLimiting("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
         var user = await users.FindByEmailAsync(request.Email);
-        if (user is null || !user.IsActive) return Unauthorized();
+        if (user is null || !user.IsActive)
+        {
+            var placeholder = new ApplicationUser();
+            timingHash ??= users.PasswordHasher.HashPassword(placeholder, Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)));
+            users.PasswordHasher.VerifyHashedPassword(placeholder, timingHash, request.Password);
+            return Unauthorized();
+        }
         var result = await signIn.PasswordSignInAsync(user, request.Password, false, lockoutOnFailure: true);
         return result.Succeeded ? Ok(new { userId = user.Id }) : Unauthorized();
     }

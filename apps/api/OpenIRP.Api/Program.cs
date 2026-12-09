@@ -1,11 +1,17 @@
 using OpenIRP.Application.Incidents;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.DataProtection;
 using OpenIRP.Infrastructure.Incidents;
 using OpenIRP.Application.Inventory;
 using OpenIRP.Infrastructure.Inventory;
 using OpenIRP.Application.Audit;
 using OpenIRP.Infrastructure.Audit;
+using System.Net;
 using System.Security.Claims;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.HttpOverrides;
+using OpenIRP.Api.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
@@ -15,6 +21,9 @@ using OpenIRP.Infrastructure.Identity;
 using OpenIRP.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddKeyPerFile("/run/secrets",optional:true);
+if(builder.Configuration["DataProtection:KeysPath"] is string keysPath)
+    builder.Services.AddDataProtection().SetApplicationName("OpenIRP").PersistKeysToFileSystem(new DirectoryInfo(keysPath));
 builder.Services.AddScoped<OpenIRP.Application.Playbooks.IPlaybookDraftService, OpenIRP.Infrastructure.Playbooks.PlaybookDraftService>();
 builder.Services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -86,7 +95,35 @@ builder.Services.AddSingleton<OpenIRP.Infrastructure.Assistance.LocalAiConcurren
 builder.Services.AddHttpClient<OpenIRP.Application.Assistance.ILocalAssistant,OpenIRP.Infrastructure.Assistance.OllamaLocalAssistant>(client=>client.Timeout=Timeout.InfiniteTimeSpan)
     .ConfigurePrimaryHttpMessageHandler(()=>new SocketsHttpHandler{UseProxy=false,AllowAutoRedirect=false,UseCookies=false,ConnectTimeout=TimeSpan.FromSeconds(5)});
 builder.Services.AddScoped<OpenIRP.Application.Assistance.IAssistanceService,IncidentService>();
+
+builder.Services.AddHttpClient<OpenIRP.Application.Operations.IOperationalReadiness, OpenIRP.Infrastructure.Operations.OperationalReadinessService>(c=>c.Timeout=TimeSpan.FromSeconds(3))
+    .ConfigurePrimaryHttpMessageHandler(()=>new SocketsHttpHandler{UseProxy=false,AllowAutoRedirect=false,UseCookies=false,ConnectTimeout=TimeSpan.FromSeconds(2)});
+builder.Services.AddScoped<IAccountAccessService, AccountAccessService>();
+builder.Services.AddSingleton<IAccountMailTransport,SmtpAccountMailTransport>();
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options=>options.TokenLifespan=TimeSpan.FromHours(1));
+// Only the local gateway (loopback, or the shared network namespace in Docker) may declare the client address.
+// Without this, every browser request arrives from the gateway and shares a single rate-limit partition.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
+    options.ForwardLimit = 1;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+    options.KnownIPNetworks.Add(new System.Net.IPNetwork(IPAddress.Loopback, 8));
+    options.KnownProxies.Add(IPAddress.IPv6Loopback);
+});
+builder.Services.AddSingleton(services => RateLimitPolicies.From(services.GetRequiredService<IConfiguration>()));
+builder.Services.AddRateLimiter(options=>{
+    options.RejectionStatusCode=429;
+    options.AddPolicy("account-access",context=>RateLimitPolicies.PerClient(context,p=>p.AccountAccess));
+    // Account lockout stops guessing one account; this bounds spraying many accounts from one client.
+    options.AddPolicy("login",context=>RateLimitPolicies.PerClient(context,p=>p.Login));
+});
+builder.Services.AddSingleton<OpenIRP.Api.Services.AccountRecoveryDispatcher>();
+builder.Services.AddHostedService(provider=>provider.GetRequiredService<OpenIRP.Api.Services.AccountRecoveryDispatcher>());
 var app = builder.Build();
+// Validate the configured limits at startup rather than on the first anonymous request.
+app.Services.GetRequiredService<RateLimitPolicies>();
 
 // Explicit offline command: no startup seeding, HTTP listener, implicit migration or public bootstrap route.
 if (args.Contains("--bootstrap-platform-admin"))
@@ -167,6 +204,7 @@ if (!app.Environment.IsProduction())
             """);
     });
 }
+app.UseForwardedHeaders();
 app.Use(async (context, next) =>
 {
     var audit = context.RequestServices.GetRequiredService<AuditContext>();
@@ -176,6 +214,7 @@ app.Use(async (context, next) =>
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 // Revalidate account on every request; authorization never trusts cached role claims.
 app.Use(async (context, next) =>
 {

@@ -19,7 +19,7 @@ public sealed partial class IncidentService
         {
             var item = await WritableIncidentContext(actor, organization, incident, ct);
             var editable = item.Status is not ("CLOSED" or "DISCARDED");
-            return new IncidentChangeContext(View(item), editable, editable);
+            return new IncidentChangeContext(await DisplayAsync(item,ct), editable, editable);
         }, ct);
 
     public Task<IncidentAssigneePage> AssigneesAsync(Guid actor, Guid organization, Guid incident, int skip = 0, int limit = 50, CancellationToken ct = default) =>

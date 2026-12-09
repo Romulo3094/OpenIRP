@@ -35,12 +35,16 @@ public sealed record IncidentEventItem(Guid Id, Guid IncidentId, long Revision, 
     IncidentScope? Scope, OperationalImpact? OperationalImpact,
     IncidentCriticality? AssessedCriticality, long? CriticalityAssessedAtRevision,
     IncidentSeverity? Severity, IncidentSeverity? MaximumSeverityReached, string? SeverityRuleVersion, long? SeverityAssessedAtRevision,
-    string? Resolution, IncidentClosureReview? ClosureReview);
+    string? Resolution, IncidentClosureReview? ClosureReview)
+{ public string? ActorDisplay {get;init;} }
 public sealed record IncidentPage<T>(IReadOnlyList<T> Items, int? NextSkip);
 public sealed record IncidentEventPage(IReadOnlyList<IncidentEventItem> Items, long? NextAfterRevision);
 
 public interface IIncidentService
 {
+    Task<IncidentReport> ReportAsync(Guid actor,Guid organization,Guid incident,long revision,CancellationToken ct=default);
+    Task<IncidentJourney> JourneyAsync(Guid actor,Guid organization,Guid incident,CancellationToken ct=default);
+    Task<IncidentSearchResult> SearchAsync(Guid actor, Guid organization, IncidentSearch query, CancellationToken ct = default);
     Task<IncidentChangeContext> ChangeContextAsync(Guid actor, Guid organization, Guid incident, CancellationToken ct = default);
     Task<IncidentAssigneePage> AssigneesAsync(Guid actor, Guid organization, Guid incident, int skip = 0, int limit = 50, CancellationToken ct = default);
     Task<ClosureRiskReviewItem> ReviewClosureRiskAsync(Guid actor, Guid organization, Guid incident, ReviewClosureRisk request, CancellationToken ct = default);

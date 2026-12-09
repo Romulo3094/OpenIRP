@@ -18,6 +18,21 @@ namespace OpenIRP.IntegrationTests;
 // Each case owns a newly created database. No migration, truncate, or delete touches a supplied database.
 public sealed partial class IdentityAdministrationTests : IAsyncLifetime
 {
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string,Lazy<Task<string>>> Templates=new();
+    private static async Task<string> CreateTemplateAsync(string admin)
+    {
+        var name="openirp_template_"+Guid.NewGuid().ToString("N");
+        await using(var connection=new NpgsqlConnection(admin))
+        {
+            await connection.OpenAsync();await using var create=new NpgsqlCommand($"CREATE DATABASE {name}",connection);await create.ExecuteNonQueryAsync();
+        }
+        var source=new NpgsqlConnectionStringBuilder(admin){Database=name,Pooling=false};
+        var options=new DbContextOptionsBuilder<OpenIrpDbContext>().UseNpgsql(source.ConnectionString).UseSnakeCaseNamingConvention().Options;
+        await using(var context=new OpenIrpDbContext(options))await context.Database.MigrateAsync();
+        // No live/pooled connection remains. Every case clones only this newly migrated, empty template.
+        // The disposable runner removes the owning cluster; no business database is a template.
+        return name;
+    }
     private string adminConnection = "";
     private string database = "";
     private TestApplication app = null!;
@@ -30,7 +45,9 @@ public sealed partial class IdentityAdministrationTests : IAsyncLifetime
         {
             builder.UseEnvironment("Testing");
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
-                new Dictionary<string, string?> { ["ConnectionStrings:OpenIRP"] = connection, ["EvidenceFiles:RootPath"] = evidenceRoot }));
+                new Dictionary<string, string?> { ["ConnectionStrings:OpenIRP"] = connection, ["EvidenceFiles:RootPath"] = evidenceRoot,
+                    // Suites sign in repeatedly from one in-memory client; RateLimitingTests covers the real limit.
+                    ["RateLimiting:Login:PermitLimit"] = "100000" }));
             builder.ConfigureLogging(logging => logging.ClearProviders());
         }
     }
@@ -41,11 +58,15 @@ public sealed partial class IdentityAdministrationTests : IAsyncLifetime
             ?? throw new InvalidOperationException("Set OPENIRP_TEST_POSTGRES to a disposable local PostgreSQL cluster; tests never skip silently.");
         var cs = new NpgsqlConnectionStringBuilder(adminConnection);
         if (cs.Host is not ("127.0.0.1" or "localhost" or "::1")) throw new InvalidOperationException("Only loopback test servers allowed.");
+        if(cs.Port==5433||(cs.Port==5432&&Environment.GetEnvironmentVariable("CI")!="true")
+            ||!(cs.Database=="postgres"||cs.Database?.StartsWith("openirp_test",StringComparison.Ordinal)==true||cs.Database=="openirp_ci"))
+            throw new InvalidOperationException("Use a dedicated disposable cluster; operational databases/ports are forbidden.");
+        var template=await Templates.GetOrAdd(adminConnection,key=>new Lazy<Task<string>>(()=>CreateTemplateAsync(key),LazyThreadSafetyMode.ExecutionAndPublication)).Value;
         database = "openirp_test_" + Guid.NewGuid().ToString("N");
         await using (var connection = new NpgsqlConnection(adminConnection))
         {
             await connection.OpenAsync();
-            await using var command = new NpgsqlCommand($"CREATE DATABASE {database}", connection);
+            await using var command = new NpgsqlCommand($"CREATE DATABASE {database} TEMPLATE {template}", connection);
             await command.ExecuteNonQueryAsync();
         }
         cs.Database = database;

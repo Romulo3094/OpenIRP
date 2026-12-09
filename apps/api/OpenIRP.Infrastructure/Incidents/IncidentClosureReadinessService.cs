@@ -7,7 +7,9 @@ namespace OpenIRP.Infrastructure.Incidents;
 public sealed partial class IncidentService
 {
     public Task<IncidentClosureReadiness> ClosureReadinessAsync(Guid actor, Guid organization, Guid incident,
-        CancellationToken ct = default) => ExecutionRead(actor, organization, incident, async () =>
+        CancellationToken ct = default) => ExecutionRead(actor, organization, incident, () => BuildClosureReadiness(actor,organization,incident,ct),ct);
+
+    private async Task<IncidentClosureReadiness> BuildClosureReadiness(Guid actor,Guid organization,Guid incident,CancellationToken ct)
     {
         var entity = await db.Incidents.AsNoTracking().SingleAsync(i => i.Id == incident && i.OrganizationId == organization, ct);
         var now = DateTimeOffset.UtcNow;
@@ -65,5 +67,5 @@ public sealed partial class IncidentService
             ready && isAdmin && approvalRequired && currentRequest && requesterEligible,
             ready && isAdmin && approvalRequired && currentRequest && requesterEligible && entity.ClosureRequestedByUserId == actor,
             blockers, executions, tasks, evidence, unavailableFiles, approvals, revocations, active?.Id, active?.Revision, holdId, continuity, await BuildClosureContext(organization, incident, now, ct), risk);
-    }, ct);
+    }
 }

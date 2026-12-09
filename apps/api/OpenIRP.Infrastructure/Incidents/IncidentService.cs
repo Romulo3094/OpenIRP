@@ -143,7 +143,7 @@ public sealed partial class IncidentService(OpenIrpDbContext db, AuditRecorder a
             var rows = await db.Incidents.AsNoTracking().Where(e => e.OrganizationId == organization).OrderBy(e => e.Id)
                 .Skip(skip).Take(limit + 1).ToListAsync(ct);
             var more = rows.Count > limit;
-            return new IncidentPage<IncidentItem>(rows.Take(limit).Select(View).ToList(), more ? skip + limit : null);
+            return new IncidentPage<IncidentItem>(await DisplayPageAsync(organization,rows.Take(limit).ToList(),ct), more ? skip + limit : null);
         }, ct);
 
     public Task<IncidentEventPage> EventsAsync(Guid actor, Guid organization, Guid incident, long afterRevision = 0, int limit = 50, CancellationToken ct = default) =>
@@ -153,9 +153,12 @@ public sealed partial class IncidentService(OpenIrpDbContext db, AuditRecorder a
             if (!await db.Incidents.AnyAsync(e => e.OrganizationId == organization && e.Id == incident, ct)) throw Error(404, "incident_not_found");
             var rows = await db.IncidentEvents.AsNoTracking().Where(e => e.OrganizationId == organization && e.IncidentId == incident && e.Revision > afterRevision)
                 .OrderBy(e => e.Revision).Take(limit + 1).ToListAsync(ct);
+            var actorIds=rows.Select(e=>e.ActorUserId).Distinct().ToArray();
+            var authors=await(from m in db.OrganizationMemberships.AsNoTracking() join u in db.Users.AsNoTracking() on m.UserId equals u.Id
+                where m.OrganizationId==organization&&actorIds.Contains(u.Id) select new{u.Id,u.Email}).ToDictionaryAsync(u=>u.Id,u=>u.Email,ct);
             var more = rows.Count > limit;
             var items = rows.Take(limit).Select(e => new IncidentEventItem(e.Id, e.IncidentId, e.Revision, e.ActorUserId, e.CorrelationId,
-                e.Action, e.Reason, e.CategoryId, e.Title, e.Description, e.Status, e.AssignedMembershipId, e.OccurredAt, JsonSerializer.Deserialize<JsonElement>(e.DetailsJson), e.ConfidentialityImpact, e.IntegrityImpact, e.AvailabilityImpact, e.Scope, e.OperationalImpact, e.AssessedCriticality, e.CriticalityAssessedAtRevision, e.Severity, e.MaximumSeverityReached, e.SeverityRuleVersion, e.SeverityAssessedAtRevision, e.Resolution, ClosureView(e.ClosureRequestId, e.ClosureRequestRevision, e.ClosureRequestedByUserId, e.ClosureReviewStatus, e.ClosureDecidedByUserId, e.ClosureDecisionRevision, e.ClosureSelfApproval, e.ClosureSelfApprovalJustification))).ToList();
+                e.Action, e.Reason, e.CategoryId, e.Title, e.Description, e.Status, e.AssignedMembershipId, e.OccurredAt, JsonSerializer.Deserialize<JsonElement>(e.DetailsJson), e.ConfidentialityImpact, e.IntegrityImpact, e.AvailabilityImpact, e.Scope, e.OperationalImpact, e.AssessedCriticality, e.CriticalityAssessedAtRevision, e.Severity, e.MaximumSeverityReached, e.SeverityRuleVersion, e.SeverityAssessedAtRevision, e.Resolution, ClosureView(e.ClosureRequestId, e.ClosureRequestRevision, e.ClosureRequestedByUserId, e.ClosureReviewStatus, e.ClosureDecidedByUserId, e.ClosureDecisionRevision, e.ClosureSelfApproval, e.ClosureSelfApprovalJustification)) { ActorDisplay=authors.GetValueOrDefault(e.ActorUserId) }).ToList();
             return new IncidentEventPage(items, more ? items[^1].Revision : null);
         }, ct);
 
@@ -178,6 +181,16 @@ public sealed partial class IncidentService(OpenIrpDbContext db, AuditRecorder a
         if (entity.Revision != expected || entity.Revision == long.MaxValue) throw Error(409, "stale_incident_revision");
         entity.Revision++;
     }
+    private async Task<IReadOnlyList<IncidentItem>> DisplayPageAsync(Guid organization,IReadOnlyList<Incident> rows,CancellationToken ct)
+    {
+        var categories=rows.Select(i=>i.CategoryId).Distinct().ToArray();
+        var members=rows.Where(i=>i.AssignedMembershipId.HasValue).Select(i=>i.AssignedMembershipId!.Value).Distinct().ToArray();
+        var categoryNames=await db.IncidentCategories.AsNoTracking().Where(c=>categories.Contains(c.Id)).ToDictionaryAsync(c=>c.Id,c=>c.Name,ct);
+        var names=await(from m in db.OrganizationMemberships.AsNoTracking() join u in db.Users.AsNoTracking() on m.UserId equals u.Id
+            where m.OrganizationId==organization&&members.Contains(m.Id) select new{m.Id,u.Email}).ToDictionaryAsync(m=>m.Id,m=>m.Email,ct);
+        return rows.Select(i=>View(i) with{CategoryName=categoryNames.GetValueOrDefault(i.CategoryId),AssignedDisplay=i.AssignedMembershipId is Guid member?names.GetValueOrDefault(member):null}).ToList();
+    }
+
     private async Task<IncidentItem> DisplayAsync(Incident entity, CancellationToken ct)
     {
         var category = await db.IncidentCategories.AsNoTracking().Where(c => c.Id == entity.CategoryId).Select(c => c.Name).SingleAsync(ct);
