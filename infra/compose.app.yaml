@@ -1,0 +1,88 @@
+# Stack local independiente. No usa openirp_dev ni los volúmenes habituales.
+name: openirp-app
+services:
+  postgres:
+    # Versión y digest fijos: el stack empaquetado se reproduce igual en cada ensayo.
+    image: postgres:17.11@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3
+    environment:
+      POSTGRES_DB: openirp_app
+      POSTGRES_USER: openirp_owner
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_owner_password
+    secrets: [db_owner_password, db_runtime_password]
+    volumes:
+      - app_database:/var/lib/postgresql/data
+      - ./app/init-db.sh:/docker-entrypoint-initdb.d/10-runtime.sh:ro
+      - ../ci/grant-runtime.sql:/ops/grant-runtime.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U openirp_owner -d openirp_app']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: https://0.0.0.0:8023
+      Kestrel__Certificates__Default__Path: /certs/server.pfx
+      EvidenceFiles__RootPath: /var/openirp/evidence
+      DataProtection__KeysPath: /var/openirp/keys
+      LocalAI__Enabled: 'false'
+      LocalAI__BaseUrl: http://127.0.0.1:11434
+      LocalAI__Model: qwen3:4b-instruct
+    secrets:
+      - source: runtime_connection
+        target: ConnectionStrings__OpenIRP
+      - source: tls_password
+        target: Kestrel__Certificates__Default__Password
+    volumes:
+      - app_private:/var/openirp
+      - ${OPENIRP_APP_SECRETS_DIR:-./secrets/app}/server.pfx:/certs/server.pfx:ro
+    ports: ['127.0.0.1:8443:8443']
+    depends_on:
+      postgres: {condition: service_healthy}
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    # Same network namespace preserves the gateway's HTTPS localhost-only upstream.
+    network_mode: service:api
+    environment:
+      OPENIRP_WEB_PORT: '8443'
+      OPENIRP_WEB_BIND: 0.0.0.0
+      OPENIRP_WEB_API_URL: https://localhost:8023
+      OPENIRP_WEB_TLS_PFX: /certs/server.pfx
+      OPENIRP_WEB_TLS_CA: /certs/server.pem
+      OPENIRP_WEB_TLS_PASSWORD_FILE: /run/secrets/tls_password
+    secrets: [tls_password]
+    volumes:
+      - ${OPENIRP_APP_SECRETS_DIR:-./secrets/app}/server.pfx:/certs/server.pfx:ro
+      - ${OPENIRP_APP_SECRETS_DIR:-./secrets/app}/server.pem:/certs/server.pem:ro
+    depends_on: [api]
+  ollama:
+    image: ollama/ollama:0.40.6@sha256:265409e1d931028a8f7d5a32bcbafddd7bffbc6cc629d77efe9560adf692a5e7
+    profiles: [ai]
+    network_mode: service:api
+    environment: {OLLAMA_HOST: '127.0.0.1:11434'}
+    volumes: [app_models:/root/.ollama]
+    depends_on: [api]
+  migrator:
+    profiles: [tools]
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+      target: migrator
+    secrets: [owner_connection]
+    depends_on:
+      postgres: {condition: service_healthy}
+secrets:
+  db_owner_password: {file: '${OPENIRP_APP_SECRETS_DIR:-./secrets/app}/db_owner_password'}
+  db_runtime_password: {file: '${OPENIRP_APP_SECRETS_DIR:-./secrets/app}/db_runtime_password'}
+  owner_connection: {file: '${OPENIRP_APP_SECRETS_DIR:-./secrets/app}/owner_connection'}
+  runtime_connection: {file: '${OPENIRP_APP_SECRETS_DIR:-./secrets/app}/runtime_connection'}
+  tls_password: {file: '${OPENIRP_APP_SECRETS_DIR:-./secrets/app}/tls_password'}
+volumes:
+  app_database:
+  app_private:
+  app_models:

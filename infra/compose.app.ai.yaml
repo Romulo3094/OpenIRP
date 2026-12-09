@@ -1,0 +1,5 @@
+# Activación explícita: combinar con compose.app.yaml y --profile ai.
+services:
+  api:
+    environment:
+      LocalAI__Enabled: 'true'

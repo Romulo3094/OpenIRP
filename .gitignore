@@ -94,3 +94,8 @@ codex-out/
 
 # Registro privado de administración local
 /OpenIRP_Documentacion/Registro_Administrador_OpenIRP.md
+
+
+# Claude
+claude-out/
+.claude

@@ -1,0 +1,14 @@
+services:
+  api:
+    build: {target: development}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      DOTNET_USE_POLLING_FILE_WATCHER: 'true'
+    volumes:
+      - ../apps/api:/src
+      - app_dev_nuget:/root/.nuget/packages
+  web:
+    command: [node, --watch, server.mjs]
+    volumes: [../apps/web:/app:ro]
+volumes:
+  app_dev_nuget:

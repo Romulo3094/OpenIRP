@@ -1,0 +1,16 @@
+**/bin
+**/obj
+**/node_modules
+.git
+.claude
+.codex
+artifacts
+.openirp-data
+**/.env
+**/.env.*
+**/secrets
+**/*.pfx
+**/*.pem
+**/*.key
+graphify-out
+OpenIRP_Documentacion

@@ -54,6 +54,16 @@ try {
         $env:OPENIRP_BOOTSTRAP_ENABLED = 'true'
         dotnet run --project (Join-Path $repoRoot 'apps/api/OpenIRP.Api') --no-launch-profile -- --bootstrap-platform-admin
     } else {
+        # Prepare empty storage explicitly at launch; readiness itself remains read-only.
+        $storageRoot=$env:EvidenceFiles__RootPath
+        if($storageRoot.StartsWith('\\')){throw 'Use almacenamiento local, sin rutas UNC.'}
+        $storageDirectories=@($storageRoot,(Join-Path $storageRoot 'objects'),(Join-Path $storageRoot 'staging'))
+        foreach($directory in $storageDirectories){
+            for($ancestor=[IO.DirectoryInfo]::new($directory);$null -ne $ancestor;$ancestor=$ancestor.Parent){
+                if($ancestor.Exists -and ($ancestor.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'El almacenamiento no admite enlaces ni puntos de reanálisis.'}
+            }
+        }
+        foreach($directory in $storageDirectories){New-Item -ItemType Directory -Path $directory -Force|Out-Null}
         $runArguments = @('run','--project',(Join-Path $repoRoot 'apps/api/OpenIRP.Api'),'--no-launch-profile','--','--urls',$HttpsUrl)
         Write-Output 'OpenIRP API: iniciando'
         $browserOpened = $false

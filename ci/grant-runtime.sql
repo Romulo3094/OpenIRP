@@ -20,6 +20,9 @@ BEGIN
     IF to_regclass('audit.audit_events') IS NULL THEN RAISE EXCEPTION 'Apply audit migration first'; END IF;
     EXECUTE format('GRANT CONNECT ON DATABASE %I TO %I', current_database(), runtime_name);
     EXECUTE format('GRANT USAGE ON SCHEMA auth, app TO %I', runtime_name);
+    IF to_regclass('public."__EFMigrationsHistory"') IS NOT NULL THEN
+        EXECUTE format('GRANT SELECT ON TABLE public."__EFMigrationsHistory" TO %I', runtime_name);
+    END IF;
     EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA auth, app TO %I', runtime_name);
     EXECUTE format('GRANT USAGE ON ALL SEQUENCES IN SCHEMA auth, app TO %I', runtime_name);
     IF to_regclass('app.playbooks') IS NOT NULL THEN

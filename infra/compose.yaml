@@ -3,7 +3,8 @@ name: openirp
 services:
 
   ollama:
-    image: ollama/ollama:latest
+    # Misma imagen que ya usa el contenedor habitual: fijarla no cambia datos ni versión.
+    image: ollama/ollama:0.40.6@sha256:265409e1d931028a8f7d5a32bcbafddd7bffbc6cc629d77efe9560adf692a5e7
     container_name: openirp-ollama
     restart: unless-stopped
     gpus: all
@@ -18,7 +19,8 @@ services:
       - openirp-network
 
   postgres:
-    image: postgres:17
+    # Misma imagen que ya usa openirp-postgres (17.11). Un cambio de versión mayor exige respaldo y migración del directorio de datos.
+    image: postgres:17.11@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3
     container_name: openirp-postgres
     restart: unless-stopped
 
