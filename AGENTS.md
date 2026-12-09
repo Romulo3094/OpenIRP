@@ -168,7 +168,8 @@ non-code files, or when MCP results are insufficient.
 
 Complementa codebase-memory-mcp con un grafo local, análisis de comunidades y visualización HTML en `graphify-out/`. Se mantiene la prioridad del MCP; Graphify se usa cuando el usuario lo pide, para comunidades o visualización, o cuando el MCP no alcanza.
 
-- `/graphify` → leer y seguir la skill de Graphify instalada.
+- `/graphify` → leer y seguir la skill de Graphify instalada. Cada herramienta tiene su variante, instalada por graphify: Claude Code `~/.claude/skills/graphify`, Codex `~/.codex/skills/graphify` y Copilot `~/.copilot/skills/graphify`. Para reinstalarla: `graphify install --platform <claude|codex>` o `graphify copilot install`.
 - Con `graphify-out/graph.json` presente: `graphify query "<pregunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<concepto>"`.
 - Después de cambiar código: `graphify update .` (solo AST, sin llamadas a IA externa) y luego `graphify export html`. Con más de 5.000 nodos la visualización agrupa comunidades.
-- `.graphifyignore` define el alcance del escaneo y debe excluir dependencias, salidas generadas, configuración local y secretos. Los artefactos del grafo son locales e ignorados por Git; si faltan, se crean con `graphify update .`.
+- `.graphifyignore` (versionado) define el alcance del escaneo y debe excluir dependencias, salidas generadas, configuración local, secretos y **documentos privados**: toda exclusión de privacidad de `.gitignore` (por ejemplo, `Registro_Administrador_OpenIRP.md`) se replica allí. Los artefactos del grafo son locales e ignorados por Git; si faltan, se crean con `graphify update .`.
+- Si un archivo privado llegó a entrar al grafo: excluirlo, ejecutar `graphify update .`, borrar sus entradas de `graphify-out/cache` y comprobar que no quede ninguna referencia en `graph.json`, `GRAPH_REPORT.md`, la caché ni `graph.html`.

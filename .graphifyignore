@@ -1,0 +1,109 @@
+# ==========================================
+# OpenIRP - Alcance del grafo de Graphify
+# ==========================================
+# Versionado. Excluye dependencias, salidas generadas, configuración local, secretos y
+# documentos privados. Al agregar una exclusión de privacidad en .gitignore, replicarla aquí.
+
+# Variables de entorno y secretos
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editores e IDE
+.vscode/
+.idea/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.swp
+*.swo
+
+# .NET - compilacion, publicacion y pruebas
+[Bb]in/
+[Oo]bj/
+artifacts/
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+
+# Node.js
+node_modules/
+dist/
+build/
+coverage/
+.next/
+.nuxt/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Archivos temporales
+tmp/
+temp/
+*.tmp
+*.bak
+
+# Docker
+compose.override.yaml
+compose.override.yml
+docker-compose.override.yaml
+docker-compose.override.yml
+
+# Bases de datos locales
+*.sqlite
+*.sqlite3
+*.db
+
+# Modelos locales de IA
+models/
+*.gguf
+*.safetensors
+
+# Graphify: metadatos, resultados y configuracion local
+.git/
+.codex/
+.agents/
+.aws/
+graphify-out/
+*.Designer.cs
+*ModelSnapshot.cs
+*.min.js
+*.map
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Private operational evidence storage
+.openirp-data/
+
+# Documentos privados no versionados: nunca entran al grafo
+OpenIRP_Documentacion/Registro_Administrador_OpenIRP.md
+
+# Configuración local de agentes (las skills y hooks versionados sí se indexan)
+.claude/settings.local.json
+.claude/.cambios-sin-registrar
+.claude/worktrees/
+.claude/skills/**/.trash/

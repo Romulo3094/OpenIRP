@@ -81,9 +81,8 @@ models/
 *.gguf
 *.safetensors
 
-# Graphify - resultados locales regenerables
+# Graphify - resultados locales regenerables (.graphifyignore se versiona)
 graphify-out/
-.graphifyignore
 
 # Private operational evidence storage
 .openirp-data/
