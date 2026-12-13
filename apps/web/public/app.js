@@ -164,8 +164,14 @@ function renderHome(state) {
   $('home-refresh').disabled = !state.organization || state.phase === 'loading';
   $('previous-page').disabled = !ready || state.skip === 0;
   $('next-page').disabled = !ready || state.nextSkip === null;
-  $('page-label').textContent = state.organization ? `Página ${Math.floor(state.skip / 50) + 1}` : 'Sin selección';
-  $('page-range').textContent = ready ? state.items.length ? `Registros ${state.skip + 1}–${state.skip + state.items.length} · orden de la consulta` : 'No hay registros en esta página' : 'Sin datos consultados';
+  $('incident-page-size').value = String(state.limit);
+  $('incident-page-size').disabled = !state.organization || state.phase === 'loading';
+  const pageNumber = Math.floor(state.skip / state.limit) + 1;
+  const pageCount = ready && state.totals ? Math.max(1, Math.ceil(state.totals.count / state.limit)) : null;
+  $('page-label').textContent = state.organization ? `Página ${pageNumber}${pageCount === null ? '' : ` de ${pageCount}`}` : 'Sin selección';
+  const total = ready && state.totals ? ` de ${state.totals.count}` : '';
+  $('page-range').textContent = ready ? state.items.length ? `Registros ${state.skip + 1}–${state.skip + state.items.length}${total}` : `No hay registros en esta página${total}` : 'Sin datos consultados';
+  $('incident-table-wrap').scrollTop = 0;
   notice('home-notice');
   if (state.phase === 'loading') {
     $('empty-title').textContent = 'Cargando incidentes…'; $('empty-description').textContent = 'Estamos consultando la organización seleccionada.';
@@ -351,8 +357,9 @@ $('organization-select').addEventListener('change', () => {
   updateAdminAccess();
 });
 $('home-refresh').addEventListener('click', () => { void home.page(home.state.skip); });
-$('previous-page').addEventListener('click', () => { void home.page(Math.max(0, home.state.skip - 50)); });
+$('previous-page').addEventListener('click', () => { void home.page(Math.max(0, home.state.skip - home.state.limit)); });
 $('next-page').addEventListener('click', () => { if (home.state.nextSkip !== null) void home.page(home.state.nextSkip); });
+$('incident-page-size').addEventListener('change', event => { void home.setPageSize(Number(event.target.value)); });
 async function applyIncidentRoute(link) {
   if(!authenticated||!leaveWork())return false;
   if(!link){panel('home');return true;}

@@ -1,3 +1,5 @@
+import { pageSizeControl, tablePageSummary } from './home.js';
+
 export function comparePlaybookContent(before,after){
  const result=[];const add=(label,a,b)=>{if(JSON.stringify(a??null)!==JSON.stringify(b??null))result.push({label,before:a??null,after:b??null});};
  const labels={title:'Título',categoryId:'Categoría',objective:'Objetivo',instructions:'Instrucciones'};
@@ -17,7 +19,29 @@ export function comparePlaybookContent(before,after){
 export function renderComparison(container,rows,beforeNumber,afterNumber){
  const details=document.createElement('details');details.open=true;const summary=document.createElement('summary');summary.textContent=`Comparación de versión ${beforeNumber} → ${afterNumber}`;summary.tabIndex=0;details.append(summary);
  if(!rows.length){const p=document.createElement('p');p.textContent='Sin diferencias de contenido, pasos, controles, dependencias ni capacidades.';details.append(p);}
- else{const table=document.createElement('table');table.className='comparison-table';const caption=document.createElement('caption');caption.textContent='Diferencias de contenido; no cambia ninguna versión.';table.append(caption);const header=document.createElement('tr');for(const label of ['Elemento','Antes','Después']){const th=document.createElement('th');th.scope='col';th.textContent=label;header.append(th);}const head=document.createElement('thead');head.append(header);table.append(head);const body=document.createElement('tbody');for(const row of rows){const tr=document.createElement('tr');for(const value of [row.label,row.before,row.after]){const td=document.createElement('td');td.textContent=value===null?'No definido':typeof value==='object'?JSON.stringify(value,null,2):typeof value==='boolean'?(value?'Sí':'No'):String(value);tr.append(td);}body.append(tr);}table.append(body);const region=document.createElement('div');region.className='table-scroll';region.tabIndex=0;region.setAttribute('role','region');region.setAttribute('aria-label','Diferencias entre versiones');region.append(table);details.append(region);}
+ else{
+  const table=document.createElement('table');table.className='comparison-table';
+  const caption=document.createElement('caption');caption.textContent='Diferencias de contenido; no cambia ninguna versión.';table.append(caption);
+  const header=document.createElement('tr');for(const label of ['Elemento','Antes','Después']){const th=document.createElement('th');th.scope='col';th.textContent=label;header.append(th);}
+  const head=document.createElement('thead');head.append(header);table.append(head);const body=document.createElement('tbody');table.append(body);
+  const region=document.createElement('div');region.className='table-scroll';region.tabIndex=0;region.setAttribute('role','region');region.setAttribute('aria-label','Diferencias entre versiones');region.append(table);
+  const footer=document.createElement('div');footer.className='panel-footer table-footer';
+  const status=document.createElement('span');status.setAttribute('role','status');
+  let skip=0,limit=5;
+  const size=pageSizeControl('Diferencias por página',limit,value=>{limit=value;skip=0;draw();});
+  const previous=document.createElement('button'),next=document.createElement('button');
+  for(const button of [previous,next]){button.type='button';button.className='secondary';}
+  previous.textContent='Página anterior de diferencias';next.textContent='Página siguiente de diferencias';
+  previous.addEventListener('click',()=>{skip=Math.max(0,skip-limit);draw();});
+  next.addEventListener('click',()=>{if(skip+limit<rows.length){skip+=limit;draw();}});
+  const navigation=document.createElement('nav');navigation.className='pagination';navigation.setAttribute('aria-label','Páginas de diferencias');navigation.append(previous,next);
+  function draw(){
+   body.replaceChildren();const visible=rows.slice(skip,skip+limit);
+   for(const row of visible){const tr=document.createElement('tr');for(const value of [row.label,row.before,row.after]){const td=document.createElement('td');td.textContent=value===null?'No definido':typeof value==='object'?JSON.stringify(value,null,2):typeof value==='boolean'?(value?'Sí':'No'):String(value);tr.append(td);}body.append(tr);}
+   status.textContent=tablePageSummary(skip,limit,visible.length,rows.length);previous.disabled=skip===0;next.disabled=skip+limit>=rows.length;region.scrollTop=0;
+  }
+  footer.append(status,size.element,navigation);details.append(region,footer);draw();
+ }
  container.append(details);summary.focus();
 }
 export function incidentChanges(before,after){

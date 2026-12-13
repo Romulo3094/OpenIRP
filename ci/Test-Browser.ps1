@@ -53,10 +53,13 @@ try{
  $v1=Publish $admin $draftRoot (Post $admin $draftRoot @{content=$content})
  $v2=Post $admin "$draftRoot/$($v1.playbook.id)/versions" @{sourceVersionId=$v1.versionId;expectedRevision=$v1.playbook.revision;reason='Versión sintética para comparar'}
  $content.steps[0].instructions='Instrucción revisada';$content.steps[0].requiresApproval=$true
+ for($n=2;$n -le 14;$n++){$content.steps+=@{code=('QA'+$n.ToString('D2'));position=$n;phase='Identificación';instructions='Paso adicional sintético para revisar paginación y cabeceras. No ejecutar acciones reales.';isRequired=$false;requiresApproval=$false;requiresEvidence=$false}}
  $v2=Put $admin "$draftRoot/$($v2.playbook.id)/draft" @{content=$content;expectedRevision=$v2.playbook.revision;reason='Actualizar instrucciones y aprobación en la fixture'}
  $v2=Publish $admin $draftRoot $v2
  $incident=Post $admin "/api/organizations/$($org.id)/incidents" @{categoryId=$categories.items[0].id;title='Objetivo fuera de página';description='Caso sintético para comprobar filtros y desconocidos.'}
  for($n=1;$n -le 50;$n++){$null=Post $admin "/api/organizations/$($org.id)/incidents" @{categoryId=$categories.items[0].id;title="QA · Consulta $n";description='Caso sintético de paginación.'}}
+ for($n=1;$n -le 12;$n++){$null=Post $admin "/api/organizations/$($org.id)/assets" @{name=('QA · Activo '+$n.ToString('D2'));kind='Workstation';criticality='Low';description='Activo exclusivamente sintético para revisión de tablas.'}}
+ for($n=1;$n -le 6;$n++){$null=Post $platform '/api/catalogs/incident-categories' @{code=('QA_TABLE_'+$n.ToString('D2'));name=('QA · Categoría '+$n.ToString('D2'));category='QA';description='Categoría exclusivamente sintética para revisión de tablas.'}}
  $invitationId=[guid]::NewGuid().ToString()
  $invitationSql="INSERT INTO app.organization_invitations(id,organization_id,invited_by_user_id,email,normalized_email,role,token_hash,status,revision,expires_at) SELECT '$invitationId','$($org.id)',id,'invited@openirp.example.test','INVITED@OPENIRP.EXAMPLE.TEST',0,repeat('0',64),'PENDING',1,now()+interval '24 hours' FROM auth.asp_net_users WHERE email='qa-admin@openirp.example.test'"
  docker exec $container psql -X -U openirp_test_owner -d $database -v ON_ERROR_STOP=1 -c $invitationSql *> (Join-Path $run 'invitation-fixture.log');Check 'Invitación exclusivamente sintética sin envío'

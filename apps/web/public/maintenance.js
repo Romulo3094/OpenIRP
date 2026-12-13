@@ -1,4 +1,4 @@
-import { isUuid } from './home.js';
+import { isUuid, incidentPageSizes, pageSizeControl, tablePageSummary } from './home.js';
 import { badge } from './workbench.js';
 
 export const assetKinds={Server:'Servidor',Workstation:'Estación de trabajo',CloudService:'Servicio en la nube',Account:'Cuenta',Application:'Aplicación',NetworkDevice:'Dispositivo de red',CriticalService:'Servicio crítico',Other:'Otro'};
@@ -9,8 +9,8 @@ export function maintenancePath(kind,org){
  if(!isUuid(org)||!['assets','capabilities'].includes(kind))throw new Error('Selecciona una organización autorizada.');
  return '/api/organizations/'+org+'/'+kind;
 }
-export function validateMaintenancePage(page,kind,org,skip){
- if(!Array.isArray(page?.items)||page.items.length>50||!(page.nextSkip===null||(page.nextSkip===skip+50&&page.items.length===50)))throw new Error('Respuesta de listado inválida.');
+export function validateMaintenancePage(page,kind,org,skip,limit=50){
+ if(!Number.isSafeInteger(limit)||limit<1||limit>100||!Array.isArray(page?.items)||page.items.length>limit||!(page.nextSkip===null||(page.nextSkip===skip+limit&&page.nextSkip<=1000000&&page.items.length===limit)))throw new Error('Respuesta de listado inválida.');
  const ids=new Set();
  for(const row of page.items){const id=row.id??row.capabilityId;if(!isUuid(id)||ids.has(id)||!Number.isSafeInteger(row.revision)||row.revision<0||typeof row.name!=='string')throw new Error('Registro inválido.');ids.add(id);if(kind==='assets'&&row.organizationId!==org)throw new Error('El activo no pertenece a esta organización.');}
  return page;
@@ -37,7 +37,7 @@ export class MaintenanceView{
   this.form.addEventListener('input',()=>this.dirty=true);this.form.addEventListener('submit',e=>{e.preventDefault();void this.save();});
   this.root.append(h,this.hint,this.tabs,this.feedback,this.commands,this.form,this.content);document.querySelector('.home-content').append(this.root);
  }
- clear(){this.generation++;this.kind=null;this.rows=[];this.nextSkip=null;this.skip=0;this.dirty=false;this.editing=null;this.signature='';this.busy=false;this.frozen=false;if(this.form){this.form.replaceChildren();this.form.hidden=true;this.content.replaceChildren();}}
+ clear(){this.generation++;this.kind=null;this.rows=[];this.nextSkip=null;this.skip=0;this.pageLimit=incidentPageSizes[0];this.searchText='';this.dirty=false;this.editing=null;this.signature='';this.busy=false;this.frozen=false;if(this.form){this.form.replaceChildren();this.form.hidden=true;this.content.replaceChildren();}}
  setContext(context,org){this.invitationPanel?.sync(context,org);const signature=JSON.stringify([context?.userId,org,context?.canCreateOrganization,context?.organizationRoles?.[org]]);if(signature===this.signature)return;this.clear();this.signature=signature;this.context=context;this.org=org;this.platform=context?.canCreateOrganization===true;this.admin=context?.organizationRoles?.[org]==='OrgAdmin';this.available=Boolean(context&&(org||this.platform));this.renderTabs();}
  confirmLeave(){return !this.busy&&(!this.dirty||window.confirm('Descartar los cambios no guardados del mantenedor?'));}
  renderTabs(){
@@ -48,21 +48,42 @@ export class MaintenanceView{
  }
  editable(){return ['incident-categories','capabilities-catalog','accounts'].includes(this.kind)?this.platform:this.admin;}
  async open(kind,skip=0){
-  if(this.busy)return;const generation=++this.generation;this.kind=kind;this.skip=skip;this.frozen=false;this.form.hidden=true;this.form.replaceChildren();this.dirty=false;this.editing=null;this.content.replaceChildren();this.commands.replaceChildren();
+  if(this.busy)return;
+  if(!Number.isSafeInteger(skip)||skip<0||skip>1000000)throw new Error('Página inválida.');
+  if(this.kind!==kind)this.searchText='';
+  const generation=++this.generation;this.kind=kind;this.skip=skip;this.rows=[];this.nextSkip=null;this.frozen=false;this.form.hidden=true;this.form.replaceChildren();this.dirty=false;this.editing=null;this.content.replaceChildren();this.commands.replaceChildren();
   if(kind==='accounts'){this.edit(null);return;}
   this.feedback.textContent='Consultando registros…';this.busy=true;this.changed();
-  try{const path=maintenancePath(kind,this.org);const extra=this.platform&&kind.endsWith('catalog')||this.platform&&kind==='incident-categories'?'&includeInactive=true':'';const page=validateMaintenancePage(await this.api.request(path+'?skip='+skip+'&limit=50'+extra),kind,this.org,skip);if(generation!==this.generation)return;this.rows=page.items;this.nextSkip=page.nextSkip;this.feedback.textContent=this.rows.length?`Página ${Math.floor(skip/50)+1}. Búsqueda limitada a esta página.`:'No hay registros en esta página.';this.renderRows();}
-  catch(error){if(generation===this.generation)this.failure(error);}finally{if(generation===this.generation){this.busy=false;this.changed();}}
+  try{const path=maintenancePath(kind,this.org);const extra=this.platform&&kind.endsWith('catalog')||this.platform&&kind==='incident-categories'?'&includeInactive=true':'';const page=validateMaintenancePage(await this.api.request(path+'?skip='+skip+'&limit='+this.pageLimit+extra),kind,this.org,skip,this.pageLimit);if(generation!==this.generation)return;this.rows=page.items;this.nextSkip=page.nextSkip;this.feedback.textContent=tablePageSummary(skip,this.pageLimit,this.rows.length)+'. Búsqueda limitada a esta página.';this.renderRows();}
+  catch(error){if(generation===this.generation){this.failure(error);this.commands.append(button('Reintentar listado',()=>void this.open(this.kind,this.skip)));}}finally{if(generation===this.generation){this.busy=false;this.changed();}}
  }
  renderRows(){
   this.content.replaceChildren();this.commands.replaceChildren();
   if(this.editable()&&this.kind!=='capabilities')this.commands.append(button('Crear registro',()=>this.edit(null),'primary'));
   this.commands.append(button('Actualizar',()=>{if(this.confirmLeave())void this.open(this.kind,this.skip);}));
-  const previous=button('Página anterior',()=>{if(this.confirmLeave())void this.open(this.kind,this.skip-50);});previous.disabled=this.skip===0;
+  const size=pageSizeControl('Registros por página de '+this.tabsLabel(),this.pageLimit,value=>{if(this.confirmLeave()){this.pageLimit=value;void this.open(this.kind);}else size.select.value=String(this.pageLimit);});this.commands.append(size.element);
+  const previous=button('Página anterior',()=>{if(this.confirmLeave())void this.open(this.kind,this.skip-this.pageLimit);});previous.disabled=this.skip===0;
   const next=button('Página siguiente',()=>{if(this.confirmLeave())void this.open(this.kind,this.nextSkip);});next.disabled=this.nextSkip===null;this.commands.append(previous,next);
-  const search=node('input');search.type='search';search.placeholder='Buscar por nombre en esta página';const label=node('label','Buscar registros');label.append(search);
-  const table=node('table',undefined,'maintenance-table');const caption=node('caption','Registros de '+this.tabsLabel());table.append(caption);const head=node('tr');for(const text of ['Nombre','Estado','Detalles','Acciones'])head.append(node('th',text));const thead=node('thead');thead.append(head);table.append(thead);const body=node('tbody');table.append(body);
-  const draw=()=>{body.replaceChildren();const term=search.value.trim().toLocaleLowerCase('es');for(const row of this.rows.filter(r=>r.name.toLocaleLowerCase('es').includes(term))){const tr=node('tr');tr.append(node('td',row.name));const status=node('td');const value=this.kind==='assets'?row.status:this.kind==='capabilities'?row.availability:row.isActive?'ACTIVE':'INACTIVE';status.append(badge(value,availability[value]??({Active:'Activo',Retired:'Retirado',ACTIVE:'Activo',INACTIVE:'Inactivo'})[value]??value));const detail=this.kind==='assets'?[assetKinds[row.kind],criticalities[row.criticality]].join(' · '):row.code;tr.append(status,node('td',detail));const action=node('td');if(this.editable())action.append(button('Editar '+row.name,()=>{if(this.confirmLeave())this.edit(row);}));else action.textContent='Solo lectura';tr.append(action);body.append(tr);}};search.addEventListener('input',draw);draw();const wrap=node('div',undefined,'maintenance-table-wrap');wrap.append(table);this.content.append(label,wrap);
+  const search=node('input');search.type='search';search.value=this.searchText;search.placeholder='Buscar por nombre en esta página';search.setAttribute('aria-label','Buscar registros');const label=node('label','Buscar registros');label.append(search);
+  const table=node('table',undefined,'maintenance-table');const caption=node('caption','Registros de '+this.tabsLabel());table.append(caption);const head=node('tr');for(const text of ['Nombre','Estado','Detalles','Acciones']){const th=node('th',text);th.scope='col';head.append(th);}const thead=node('thead');thead.append(head);table.append(thead);const body=node('tbody');table.append(body);
+  const matches=node('p');matches.setAttribute('role','status');
+  const draw=()=>{
+   body.replaceChildren();this.searchText=search.value;const term=search.value.trim().toLocaleLowerCase('es');
+   const filtered=this.rows.filter(r=>r.name.toLocaleLowerCase('es').includes(term));
+   for(const row of filtered){
+    const tr=node('tr');tr.append(node('td',row.name));const status=node('td');
+    const value=this.kind==='assets'?row.status:this.kind==='capabilities'?row.availability:row.isActive?'ACTIVE':'INACTIVE';
+    status.append(badge(value,availability[value]??({Active:'Activo',Retired:'Retirado',ACTIVE:'Activo',INACTIVE:'Inactivo'})[value]??value));
+    const detail=this.kind==='assets'?[assetKinds[row.kind],criticalities[row.criticality]].join(' · '):row.code;
+    tr.append(status,node('td',detail));const action=node('td');
+    if(this.editable())action.append(button('Editar '+row.name,()=>{if(this.confirmLeave())this.edit(row);}));else action.textContent='Solo lectura';
+    tr.append(action);body.append(tr);
+   }
+   if(!filtered.length){const row=node('tr'),cell=node('td',term?'Sin coincidencias en esta página.':'No hay registros en esta página.');cell.colSpan=4;row.append(cell);body.append(row);}
+   matches.textContent=term?`${filtered.length} coincidencias de ${this.rows.length} registros cargados. La búsqueda solo incluye esta página.`:'La búsqueda solo incluye esta página.';
+  };
+  search.addEventListener('input',draw);draw();
+  const wrap=node('div',undefined,'table-scroll maintenance-table-wrap');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Tabla de '+this.tabsLabel());wrap.append(table);this.content.append(label,matches,wrap);
  }
  tabsLabel(){return ({assets:'activos',capabilities:'capacidades', 'incident-categories':'categorías','capabilities-catalog':'catálogo de capacidades'})[this.kind]??'cuentas';}
  field(name,label,value='',choices=null,required=true,max=200){const wrap=node('label',label);let input;if(choices){input=node('select');for(const [v,text] of Object.entries(choices)){const op=node('option',text);op.value=v;input.append(op);}}else{input=node(name==='description'||name==='notes'?'textarea':'input');input.maxLength=max;}input.name=name;input.id='maint-'+name;wrap.htmlFor=input.id;const labelText=node('span',label);wrap.textContent='';wrap.append(labelText);input.setAttribute('aria-label',label);input.required=required;input.value=value??'';wrap.append(input);this.form.append(wrap);return input;}

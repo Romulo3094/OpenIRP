@@ -1,4 +1,5 @@
 import { enhanceIncidentHistory } from './change-comparison.js';
+import { pageSizeControl, tablePageSummary } from './home.js';
 import { IncidentAiView } from './incident-ai-view.js';
 import { IncidentEvidenceView } from './incident-evidence-view.js';
 import { IncidentExecutionView } from './incident-execution-view.js';
@@ -50,8 +51,10 @@ export class IncidentView {
     this.aiView=new IncidentAiView(this);
     $('incident-new').addEventListener('click',()=>{if(!this.leaveConfirmed())return;$('incident-form').reset();void this.controller.begin();$('inc-title').focus();});
     $('incident-refresh').addEventListener('click',()=>void this.controller.list(this.state.skip));
-    $('incident-previous').addEventListener('click',()=>void this.controller.list(Math.max(0,this.state.skip-50)));
+    $('incident-previous').addEventListener('click',()=>void this.controller.list(Math.max(0,this.state.skip-this.controller.listLimit)));
     $('incident-next').addEventListener('click',()=>{if(this.state.nextSkip!==null)void this.controller.list(this.state.nextSkip);});
+    this.pageSize=pageSizeControl('Incidentes por página',this.controller.listLimit,size=>void this.controller.setListPageSize(size));
+    $('incident-list-status').after(this.pageSize.element);
     $('incident-back').addEventListener('click',()=>{if(!this.leaveConfirmed())return;if(this.state.item&&this.state.phase!=='detail')void this.controller.open(this.state.item.id);else void this.controller.list();});
     $('detail-refresh').addEventListener('click',()=>void this.controller.open(this.state.item.id));
     $('history-more').addEventListener('click',()=>void this.controller.history());
@@ -92,8 +95,11 @@ export class IncidentView {
     text('incident-feedback',s.phase==='loading'||s.phase==='loading-detail'?'Consultando información…':s.phase==='error'?[403,404].includes(s.errorStatus)?'No se puede acceder a esta información. Actualiza tu sesión o selecciona otra organización.':'No pudimos completar la consulta. Pulsa Actualizar para intentarlo nuevamente.':'Selecciona una organización para comenzar.');
     $('incident-workspace').setAttribute('aria-busy',String(this.saving||s.phase.startsWith('loading')));
     $('incident-list-rows').replaceChildren();
+    this.pageSize.select.value=String(this.controller.listLimit);this.pageSize.select.disabled=!list;
+    $('incident-previous').disabled=!list||s.skip===0;$('incident-next').disabled=!list||s.nextSkip===null;
     if(list){
-      text('incident-list-status',s.items.length?`Registros ${s.skip+1}–${s.skip+s.items.length}. Orden por identificador.`:'No hay incidentes en esta página.');
+      text('incident-list-status',tablePageSummary(s.skip,this.controller.listLimit,s.items.length)+'. Orden por identificador.');
+      $('incident-list-table').scrollTop=0;
       $('incident-list-table').hidden=!s.items.length;$('incident-previous').disabled=s.skip===0;$('incident-next').disabled=s.nextSkip===null;
       for(const item of s.items){
         const row=document.createElement('tr');const title=document.createElement('td');const button=document.createElement('button');button.className='incident-link';button.textContent=item.title;button.addEventListener('click',()=>void this.open(item.id));title.append(button);

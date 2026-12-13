@@ -17,13 +17,15 @@ export function validSearchParams(params){
 }
 export async function searchIncidents(api,organization,skip=0,filters={}){
  if(!isUuid(organization)||!Number.isSafeInteger(skip)||skip<0)throw new Error('Consulta inválida.');
+ const limit=filters.limit??50;
+ if(!Number.isSafeInteger(limit)||limit<1||limit>100)throw new Error('Tamaño de página inválido.');
  const params=new URLSearchParams();
  for(const [key,value] of Object.entries(filters))if(value!==''&&value!==false&&value!=null)params.set(key,String(value));
- params.set('skip',String(skip));params.set('limit','50');if(!validSearchParams(params))throw new Error('Filtros inválidos.');
+ params.set('skip',String(skip));params.set('limit',String(limit));if(!validSearchParams(params))throw new Error('Filtros inválidos.');
  const page=await api.request(`/api/organizations/${organization}/incidents/search?${params}`);
  const totals=page?.totals;
- if(page?.organizationId!==organization||!Array.isArray(page.items)||page.items.length>50||
-    !(page.nextSkip===null||(page.nextSkip===skip+50&&page.items.length===50))||
+ if(page?.organizationId!==organization||!Array.isArray(page.items)||page.items.length>limit||
+    !(page.nextSkip===null||(page.nextSkip===skip+limit&&page.nextSkip<=1000000&&page.items.length===limit))||
     !totals||['count','open','urgent','pending'].some(k=>!Number.isSafeInteger(totals[k])||totals[k]<0)||
     totals.open>totals.count||totals.urgent>totals.open||totals.pending>totals.count||totals.count<page.items.length||
     new Set(page.items.map(i=>i.id)).size!==page.items.length||page.items.some(i=>!isUuid(i.id)||i.organizationId!==organization||typeof i.title!=='string'||!Object.hasOwn(statusLabels,i.status)||!['Low','Medium','High','Critical',null].includes(i.severity)||!Number.isFinite(Date.parse(i.createdAt))))throw new Error('Respuesta de búsqueda inválida.');

@@ -5,12 +5,42 @@ import {resolve} from 'node:path';
 const fixture=JSON.parse(readFileSync(process.env.OPENIRP_E2E_FIXTURE,'utf8').replace(/^\uFEFF/,''));
 async function login(page){await page.goto('/');await expect(page.locator('#login-form')).toBeVisible();await page.locator('#email').fill('qa-admin@openirp.example.test');await page.locator('#password').fill('QAOnly!Frontend2026');await page.locator('#login-form button[type=submit]').click();await expect(page.locator('#home-view')).toBeVisible();await page.locator('#organization-select').selectOption(fixture.organization);await expect(page.locator('#metric-count')).toHaveText('51');}
 test('login starts, global search finds an incident beyond the visible page and navigation restores a stage',async({page})=>{
- await login(page);await expect(page.locator('#incident-rows tr')).toHaveCount(50);
+ await login(page);await page.getByLabel('Registros por página',{exact:true}).selectOption('50');await expect(page.locator('#incident-rows tr')).toHaveCount(50);
  await page.getByLabel('Texto del incidente',{exact:true}).fill('Objetivo fuera de página');await page.getByRole('button',{name:'Buscar en la organización',exact:true}).click();
  await expect(page.locator('#metric-count')).toHaveText('1');await expect(page.locator('#incident-rows tr')).toHaveCount(1);
  await page.goto(`/#incident/${fixture.organization}/${fixture.incident}/impact`);await expect(page.locator('#impact-edit')).toBeVisible();
  await page.getByRole('button',{name:/^5.*Contexto/}).click();await expect(page).toHaveURL(/\/context$/);await page.goBack();await expect(page).toHaveURL(/\/impact$/);await expect(page.locator('#impact-edit')).toBeVisible();
  await page.reload();await expect(page.locator('#impact-edit')).toBeVisible();
+});
+
+test('overview pagination changes size, moves both ways and keeps filters and global totals',async({page})=>{
+ await login(page);const size=page.getByLabel('Registros por página',{exact:true});
+ await expect(size).toHaveValue('5');await expect(page.locator('#incident-rows tr')).toHaveCount(5);
+ await expect(page.locator('#page-label')).toHaveText('Página 1 de 11');await expect(page.locator('#previous-page')).toBeDisabled();
+ const first=await page.locator('#incident-rows .incident-link').allTextContents();
+ await page.locator('#next-page').click();await expect(page.locator('#page-label')).toHaveText('Página 2 de 11');await expect(page.locator('#page-range')).toHaveText('Registros 6–10 de 51');
+ expect(await page.locator('#incident-rows .incident-link').allTextContents()).not.toEqual(first);
+ await page.locator('#previous-page').click();await expect(page.locator('#page-label')).toHaveText('Página 1 de 11');expect(await page.locator('#incident-rows .incident-link').allTextContents()).toEqual(first);
+ await size.selectOption('25');await expect(page.locator('#incident-rows tr')).toHaveCount(25);await expect(page.locator('#page-label')).toHaveText('Página 1 de 3');
+ await page.locator('#next-page').click();await expect(page.locator('#page-label')).toHaveText('Página 2 de 3');
+ await size.selectOption('100');await expect(page.locator('#incident-rows tr')).toHaveCount(51);await expect(page.locator('#page-label')).toHaveText('Página 1 de 1');
+ await expect(page.locator('#previous-page')).toBeDisabled();await expect(page.locator('#next-page')).toBeDisabled();
+ await size.selectOption('10');await expect(page.locator('#incident-rows tr')).toHaveCount(10);
+ await page.getByLabel('Texto del incidente',{exact:true}).fill('Objetivo fuera de página');await page.getByRole('button',{name:'Buscar en la organización',exact:true}).click();
+ await expect(page.locator('#metric-count')).toHaveText('1');await expect(page.locator('#page-range')).toHaveText('Registros 1–1 de 1');await expect(page.locator('#next-page')).toBeDisabled();
+ await page.getByRole('button',{name:'Limpiar filtros',exact:true}).click();await expect(page.locator('#metric-count')).toHaveText('51');await expect(size).toHaveValue('10');await expect(page.locator('#incident-rows tr')).toHaveCount(10);
+});
+
+test('sticky incident headers cover scrolled rows and the page-size footer fits mobile',async({page})=>{
+ await login(page);await page.getByLabel('Registros por página',{exact:true}).selectOption('50');await expect(page.locator('#incident-rows tr')).toHaveCount(50);
+ const table=page.locator('#incident-table-wrap');await table.scrollIntoViewIfNeeded();await table.evaluate(el=>{el.scrollTop=250;});
+ const header=await table.evaluate(el=>{const th=el.querySelector('th'),box=el.getBoundingClientRect(),cell=th.getBoundingClientRect();return {gap:cell.top-box.top,padding:getComputedStyle(el).paddingTop,covered:document.elementFromPoint(cell.left+30,cell.top+10)?.closest('th')===th,scroll:el.scrollTop};});
+ expect(header.scroll).toBeGreaterThan(0);expect(Math.abs(header.gap)).toBeLessThan(2);expect(header.padding).toBe('0px');expect(header.covered).toBe(true);
+ mkdirSync(resolve(fixture.artifacts,'evidencias'),{recursive:true});await page.locator('#home-data .incident-panel').screenshot({path:resolve(fixture.artifacts,'evidencias','tabla-cabecera-desktop.png')});
+ await page.locator('#next-page').click();await expect(page.locator('#page-range')).toHaveText('Registros 51–51 de 51');await expect(page.locator('#next-page')).toBeDisabled();expect(await table.evaluate(el=>el.scrollTop)).toBe(0);
+ await page.setViewportSize({width:390,height:844});await page.getByLabel('Registros por página',{exact:true}).selectOption('5');await expect(page.locator('#page-label')).toHaveText('Página 1 de 11');
+ await expect(page.getByLabel('Registros por página',{exact:true})).toBeVisible();const width=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:innerWidth}));expect(width.document).toBeLessThanOrEqual(width.viewport);
+ await page.locator('#home-data .incident-panel').screenshot({path:resolve(fixture.artifacts,'evidencias','tabla-paginador-movil.png')});
 });
 test('CIA ratification, server journey and export use a confirmed revision without classifying unknown values',async({page})=>{
  await login(page);await page.goto(`/#incident/${fixture.organization}/${fixture.incident}/impact`);await page.locator('#impact-edit').click();

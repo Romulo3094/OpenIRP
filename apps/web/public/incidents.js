@@ -12,16 +12,21 @@ import { contextMethods } from './incident-context.js';
 import { impactMethods } from './incident-impact.js';
 import { capabilityMethods } from './incident-capabilities.js';
 import { assetMethods } from './incident-assets.js';
-import { isUuid } from './home.js';
+import { isUuid, incidentPageSizes } from './home.js';
 
 // Each tenant/navigation generation owns its replies. No credential or draft persistence.
 export class IncidentController {
   #generation = 0;
   #allowed = new Set();
-  constructor(api, render, expired, saved = () => {}) { this.api=api; this.render=render; this.expired=expired; this.saved=saved; this.state=this.empty(); }
+  constructor(api, render, expired, saved = () => {}) { this.api=api; this.render=render; this.expired=expired; this.saved=saved; this.listLimit=incidentPageSizes[0]; this.state=this.empty(); }
   empty(organization='') { return { organization, phase:'idle', items:[], skip:0, nextSkip:null, item:null, events:[], nextAfterRevision:null, historyLoading:false, historyError:null, categories:[], categoryNextSkip:null, catalogLoading:false, catalogError:null, errorStatus:null, uncertain:false, created:false, savedMessage:'', changeMode:null, editBase:null, latest:null, conflict:false, candidates:[], candidateNextSkip:null, candidateLoading:false, candidateError:null, latestLoading:false, latestError:null, assets:[],assetsNext:null,assetsLoading:false,assetsError:null,assetMode:null,assetAssociation:null,inventory:[],inventoryNext:null,inventoryLoading:false,inventoryError:null,capabilities:[],capabilityLocations:{},capabilitiesNext:null,capabilitiesLoading:false,capabilitiesError:null,capabilitiesChanged:false,capabilityBase:null,capabilityEditSkip:null,capabilityLatest:null,impactEditing:false,contextEditing:false,criticalityEditing:false,severityEditing:false,workflowEditing:false,readiness:null,latestReadiness:null,closureMode:null,closureBaseReadiness:null,riskEditing:false,riskBaseReadiness:null,riskHistory:[],riskNext:null,riskHistoryLoading:false,riskHistoryError:null }; }
   emit(patch) { this.state={...this.state,...patch}; this.render(this.state); }
-  clear() { this.#generation++; this.#allowed.clear(); this.state=this.empty(); this.render(this.state); }
+  clear() { this.#generation++; this.#allowed.clear(); this.listLimit=incidentPageSizes[0]; this.state=this.empty(); this.render(this.state); }
+  async setListPageSize(limit) {
+    if(!incidentPageSizes.includes(limit))throw new Error('Invalid page size');
+    if(!this.state.organization||this.state.phase.startsWith('saving'))return;
+    this.listLimit=limit;return this.list();
+  }
   setOrganizations(rows) { this.#allowed=new Set(rows.map(o=>o.id)); if(this.state.organization && !this.#allowed.has(this.state.organization)) this.setOrganization(''); }
   setOrganization(organization) {
     if(organization && !this.#allowed.has(organization)) throw new Error('Unavailable organization');
@@ -42,7 +47,7 @@ export class IncidentController {
     if(!Number.isInteger(skip)||skip<0||skip>1000000) throw new Error('Invalid page');
     const g=++this.#generation, org=this.state.organization;
     this.state={...this.empty(org),phase:'loading',skip}; this.render(this.state);
-    try { const page=await this.api.incidents(org,skip); if(this.current(g)) this.emit({phase:'list',items:page.items,nextSkip:page.nextSkip}); }
+    try { const page=await this.api.incidents(org,skip,this.listLimit); if(this.current(g)) this.emit({phase:'list',items:page.items,nextSkip:page.nextSkip}); }
     catch(e) { if(this.current(g)) this.fail(e,{phase:'error'}); }
   }
   async open(id, savedMessage='') {

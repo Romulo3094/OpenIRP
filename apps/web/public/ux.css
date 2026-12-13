@@ -44,8 +44,24 @@
 #home-view #ux-copy-account{min-height:32px;padding:5px 8px;font-size:11px;margin-top:4px;justify-self:start}.ux-row-error{border-left:3px solid #a32727;padding:12px;background:#fff3f3}@media(max-width:650px){#home-view #ux-copy-account{min-height:44px}}
 
 /* Insets for overview tables and the incident list, including its page filters. */
-#incident-table-wrap,#incident-list-table{padding:16px 24px 24px}
-@media(max-width:650px){#incident-table-wrap,#incident-list-table{padding:12px 16px 16px}}
+.table-scroll{max-width:100%;min-width:0;isolation:isolate;scrollbar-gutter:stable;padding-block:0}
+.table-scroll table{border-collapse:separate;border-spacing:0;margin:0}
+.table-scroll th{position:sticky;top:0;z-index:2;background:#f6f7fa;box-shadow:0 1px 0 #e2e6ec}
+.table-scroll .status-badge,.table-scroll .severity-badge{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.maintenance-table td:nth-child(2){min-width:125px}
+.table-scroll caption{margin:0;padding:12px 0;text-align:left}
+.panel-footer{flex-wrap:wrap}
+.table-footer .pagination{flex-wrap:wrap}
+.maintenance-actions{align-items:center}
+#incident-table-wrap,#incident-list-table{padding:0 24px;isolation:isolate;scrollbar-gutter:stable}
+#incident-table-wrap table,#incident-list-table table{border-collapse:separate;border-spacing:0}
+#incident-table-wrap th,#incident-list-table th{top:0;z-index:2;background:#f6f7fa;box-shadow:0 1px 0 #e2e6ec}
+#home-view .page-size{display:flex;align-items:center;gap:8px;margin:0;font-size:12px}
+#home-view .page-size label{margin:0}
+#home-view .page-size select{width:auto;min-width:76px}
+#home-data .panel-footer{flex-wrap:wrap}
+#home-data .pagination{align-items:center}
+@media(max-width:650px){#incident-table-wrap,#incident-list-table{padding:0 16px}#home-data .pagination{margin-left:auto}}
 
 /* 2026-12-07: shared status vocabulary and progressive actions. */
 .status-badge{display:inline-flex;gap:5px;align-items:center;padding:4px 9px;border:1px solid;border-radius:16px;font-size:12px;font-weight:650;line-height:1.5;white-space:normal;vertical-align:middle}

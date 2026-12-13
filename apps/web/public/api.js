@@ -57,11 +57,11 @@ export class AccessApi {
     return this.organizations();
   }
   searchIncidents(organization,skip=0,filters={}) { return searchIncidents(this,organization,skip,filters); }
-  async incidents(organization, skip = 0) {
-    if (!isUuid(organization) || !Number.isInteger(skip) || skip < 0 || skip > 1000000) throw new Error('Invalid incident query');
-    const result = await this.request(`/api/organizations/${organization}/incidents?skip=${skip}&limit=50`);
-    if (!result || !Array.isArray(result.items) || result.items.length > 50 ||
-        !(result.nextSkip === null || (Number.isInteger(result.nextSkip) && result.nextSkip === skip + 50 && result.nextSkip <= 1000000)) ||
+  async incidents(organization, skip = 0, limit = 50) {
+    if (!isUuid(organization) || !Number.isInteger(skip) || skip < 0 || skip > 1000000 || !Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error('Invalid incident query');
+    const result = await this.request(`/api/organizations/${organization}/incidents?skip=${skip}&limit=${limit}`);
+    if (!result || !Array.isArray(result.items) || result.items.length > limit ||
+        !(result.nextSkip === null || (Number.isInteger(result.nextSkip) && result.nextSkip === skip + limit && result.nextSkip <= 1000000)) ||
         result.items.some(i => !isUuid(i?.id) || i.organizationId?.toLowerCase() !== organization.toLowerCase() || typeof i.title !== 'string' || typeof i.status !== 'string' ||
           !['Low', 'Medium', 'High', 'Critical', null].includes(i.severity) || !Number.isFinite(Date.parse(i.createdAt)))) throw new Error('Invalid incident response');
     return result;
