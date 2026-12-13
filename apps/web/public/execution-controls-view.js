@@ -59,7 +59,7 @@ export class ExecutionControlsView {
     $('justification-field').hidden = action !== 'approve' || $('relationship').value !== 'self';
     const submit = $('form').querySelector('button[type=submit]');
     submit.textContent = ({continue:'Confirmar continuidad de esta ejecución',securityCancel:'Confirmar cancelación por seguridad',cancel:'Confirmar cancelación de ejecución',complete:'Confirmar finalización de ejecución'})[action] ?? 'Registrar decisión de ejecución';
-    submit.classList.toggle('ux-danger', ['securityCancel','cancel','revoke'].includes(action));
+    submit.classList.toggle('ux-danger', ['securityCancel','cancel','revoke','reject'].includes(action));
     text('effect', action === 'approve' && kind === 'skip' ? 'Aprobar marca la tarea como omitida.' : effects[action] ?? '');
   }
 

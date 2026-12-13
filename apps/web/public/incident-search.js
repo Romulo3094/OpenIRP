@@ -43,10 +43,11 @@ export function mountIncidentSearch(home){
  field('status','Estado',{'':'Todos',...statusLabels});field('severity','Severidad',{'':'Todas',Pending:'Pendiente',...severityLabels});
  field('from','Desde (fecha local)',null,'date');field('to','Hasta (fecha local)',null,'date');
  field('sort','Orden',{recent:'Más recientes',oldest:'Más antiguos',urgent:'Mayor severidad'});
- field('mine','Asignados a mí',null,'checkbox');
+ field('mine','Asignados a mí',null,'checkbox').parentElement.className='search-check';fields.text.parentElement.className='search-text';
  const submit=document.createElement('button');submit.type='submit';submit.className='primary';submit.textContent='Buscar en la organización';
  const reset=document.createElement('button');reset.type='reset';reset.className='secondary';reset.textContent='Limpiar filtros';
- const error=document.createElement('p');error.setAttribute('role','alert');error.hidden=true;form.append(submit,reset,error);
+ const actions=document.createElement('div');actions.className='search-actions';actions.append(reset,submit);
+ const error=document.createElement('p');error.setAttribute('role','alert');error.hidden=true;form.append(actions,error);
  form.addEventListener('submit',e=>{e.preventDefault();const filters={};for(const [k,input]of Object.entries(fields)){let value=input.type==='checkbox'?input.checked:input.value;if(value&&['from','to'].includes(k))value=new Date(value+(k==='from'?'T00:00:00':'T23:59:59.999')).toISOString();filters[k]=value;}error.hidden=true;void home.filter(filters).catch(()=>{error.textContent='Revisa los filtros y selecciona una organización.';error.hidden=false;});});
  form.addEventListener('reset',()=>{error.hidden=true;void home.filter({});});
  document.getElementById('organization-select').addEventListener('change',()=>{for(const input of Object.values(fields)){if(input.type==='checkbox')input.checked=false;else if(input.name==='sort')input.value='recent';else input.value='';}error.hidden=true;});

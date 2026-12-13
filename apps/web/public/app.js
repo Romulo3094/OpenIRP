@@ -11,6 +11,7 @@ import { PlaybookView } from './playbook-view.js';
 import { AccessApi, ApiError } from './api.js';
 import { IncidentView } from './incident-view.js';
 import { HomeController, summarize, statusLabels, severityLabels } from './home.js';
+import { icon } from './workbench.js';
 
 const api = new AccessApi();
 const sessionActivity = new SessionActivity(api);
@@ -45,7 +46,7 @@ const maintenance = new MaintenanceView(api, {
  openPublic:()=>{ if(!adminContext?.canCreateOrganization||!leaveWork())return;panel('playbooks');playbooks.deactivate();drafts.organization='platform';$('draft-refresh').textContent='Actualizar playbooks públicos';$('draft-workspace').querySelector(':scope > p').textContent='Catálogo público de plataforma. Las publicaciones serán compartidas con usuarios autenticados; requieren revisión y decisión explícitas. Guardar solo crea un borrador.';const searchLabel=$('draft-list').querySelector('.ux-filter label');if(searchLabel?.firstChild)searchLabel.firstChild.textContent='Buscar playbooks públicos en esta página';$('draft-title').textContent='Administración de playbooks públicos';$('playbook-published').hidden=true;$('playbook-author').hidden=true;$('draft-workspace').hidden=false;void drafts.list(); },
  openOrganizations:()=>{if(leaveWork())panel('admin');}
 });
-const maintenanceButton=document.createElement('button');maintenanceButton.id='nav-maintenance';maintenanceButton.type='button';maintenanceButton.className='nav-item';maintenanceButton.textContent='Mantenedores';$('nav-admin').after(maintenanceButton);
+const maintenanceButton=document.createElement('button');maintenanceButton.id='nav-maintenance';maintenanceButton.type='button';maintenanceButton.className='nav-item';const maintenanceIcon=document.createElement('span');maintenanceIcon.setAttribute('aria-hidden','true');maintenanceIcon.append(icon('database'));maintenanceButton.append(maintenanceIcon,' Mantenedores');$('nav-admin').after(maintenanceButton);
 maintenanceButton.addEventListener('click',()=>{if(leaveWork()){panel('maintenance');if(!maintenance.kind)void maintenance.open(maintenance.org?'assets':'incident-categories');$('maintenance-title').focus();}});
 const panels = { home: 'Inicio', incidents: 'Incidentes', playbooks: 'Playbooks', admin: 'Administración', maintenance:'Mantenedores' };
 mountUx(incidents);

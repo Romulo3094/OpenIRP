@@ -107,6 +107,7 @@ export class IncidentEvidenceView {
     $('form-effect').hidden = this.action !== 'withdraw';
     text('form-effect', this.action === 'withdraw' ? 'El retiro bloquea el uso y la descarga. El archivo se conserva en almacenamiento privado.' : '');
     text('form-title', headings[this.action] ?? '');
+    $('form').querySelector('[type=submit]').classList.toggle('ux-danger', this.action === 'withdraw');
     this.fields();
   }
 
@@ -136,6 +137,7 @@ export class IncidentEvidenceView {
       page && 'Página ' + (ctx.skip / 50 + 1)].filter(Boolean).join(' · '));
     text('message', ctx.busy || s.phase === 'loading-evidence' ? 'Consultando…' : ctx.message || '');
     $('back').disabled = this.view.saving;
+    text('back', ctx.runId ? 'Volver a la ejecución' : 'Volver al detalle del incidente');
     $('refresh').disabled = busy;
     $('new').hidden = !page || ['CLOSED', 'DISCARDED'].includes(s.item.status);
     $('new').disabled = locked;

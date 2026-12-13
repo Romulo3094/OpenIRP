@@ -1,5 +1,5 @@
 import { focusTaskLocation } from './incident-navigation.js';
-import { badge, recommendedTaskId } from './workbench.js';
+import { arrowLabel, badge, recommendedTaskId } from './workbench.js';
 import { memberRoleLabels } from './ux.js';
 import { ExecutionControlsView } from './execution-controls-view.js';
 import { canEditExecutionTask, taskTransitions, transitionLabels } from './incident-execution-tasks.js';
@@ -243,8 +243,8 @@ export class IncidentExecutionView {
     const help=document.createElement('p');help.textContent='Lee las instrucciones → registra el trabajo → adjunta evidencia → solicita aprobación si se requiere → completa la tarea. La sugerencia no sustituye permisos ni dependencias.';
     const pos=ordered.findIndex(t=>t.id===this.focusTask);const count=document.createElement('p');count.textContent=pos<0?'Sin tareas':`Tarea ${pos+1} de ${ordered.length}: ${ordered[pos].code}`;
     const controls=document.createElement('div');controls.className='incident-actions';
-    for(const [label,index] of [['← Tarea anterior',pos-1],['Tarea siguiente →',pos+1],['Ver tarea sugerida',ordered.findIndex(t=>t.id===recommendedTaskId(run))]]){
-      const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=label;button.disabled=locked||index<0||index>=ordered.length;
+    for(const [label,index,direction] of [['Tarea anterior',pos-1,'previous'],['Tarea siguiente',pos+1,'next'],['Ver tarea sugerida',ordered.findIndex(t=>t.id===recommendedTaskId(run))]]){
+      const button=document.createElement('button');button.type='button';button.className='secondary';if(direction)arrowLabel(button,label,direction);else button.textContent=label;button.disabled=locked||index<0||index>=ordered.length;
       button.addEventListener('click',()=>{this.focusTask=ordered[index].id;focusTaskLocation(run,this.focusTask);this.renderRun(run,state,locked);document.getElementById('ux-task-'+this.focusTask)?.querySelector('summary')?.focus();});controls.append(button);
     }
     guide.replaceChildren(heading,help,count,controls);

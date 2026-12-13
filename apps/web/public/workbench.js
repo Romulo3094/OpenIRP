@@ -1,10 +1,15 @@
 import { mountIncidentReport } from './incident-report.js';
 import { statusLabels } from './home.js';
 
-const tones={pending:['◷','Pendiente'],active:['▶','En curso'],success:['✓','Realizado'],review:['◈','En revisión'],omitted:['↷','Omitido'],muted:['−','Cancelado'],danger:['!','Bloqueado'],unknown:['?','Por revisar']};
+const tones={pending:['clock','Pendiente'],active:['play','En curso'],success:['check','Realizado'],review:['eye','En revisión'],omitted:['skip','Omitido'],muted:['minus','Cancelado'],danger:['alert','Bloqueado'],unknown:['help','Por revisar']};
+const svgNamespace='http://www.w3.org/2000/svg';
+/** Icono decorativo del sprite de index.html; el texto del control conserva el significado. */
+export function icon(name){const svg=document.createElementNS(svgNamespace,'svg');svg.setAttribute('class','ux-icon');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');const use=document.createElementNS(svgNamespace,'use');use.setAttribute('href','#icon-'+name);svg.append(use);return svg;}
+/** Etiqueta de navegación con flecha decorativa: el nombre accesible queda sin símbolos. */
+export function arrowLabel(button,label,direction){const arrow=icon(direction==='previous'?'arrow-left':'arrow-right');button.replaceChildren(...(direction==='previous'?[arrow,' '+label]:[label+' ',arrow]));}
 const families={pending:['MEDIUM','MEDIO','MEDIA','PENDING','REGISTERED','DRAFT','UNKNOWN','UNKNOWN / PENDING','PENDIENTE','PENDIENTE DE EVALUAR','DESCONOCIDO / PENDIENTE','BORRADOR','REGISTRADO','SIN CLASIFICACIÓN PREVIA'],active:['IN_PROGRESS','IN_RESPONSE','UNDER_EVALUATION','EN CURSO','EN RESPUESTA','EN EVALUACIÓN'],success:['AUTHORIZED','READY','VALID','VIGENTE','LOW','BAJO','BAJA','NONE','SIN IMPACTO CONSTATADO','COMPLETED','APPROVED','ACCEPTED','CLOSED','RESOLVED','ACTIVE','AVAILABLE','PUBLISHED','CLASSIFIED','COMPLETADA','COMPLETADO','FINALIZADA','APROBADA','APROBADO','ACEPTADA','ACEPTADO','CERRADO','RESUELTO','ACTIVA','ACTIVO','DISPONIBLE','PUBLICADA','PUBLICADO','CLASIFICADO'],review:['IN_REVIEW','PENDING_REVIEW','EN REVISIÓN','ESPERANDO APROBACIÓN'],omitted:['SKIPPED','OMITIDA','OMITIDO'],muted:['EXPIRED','CADUCADA','CADUCADO','INVALIDATED','INVALIDADA','SUPERSEDED','STALE','NOT_REQUIRED','CANCELLED','WITHDRAWN','ARCHIVED','RETIRED','REVOKED','SUSPENDED','INACTIVE','DISCARDED','CANCELADA','CANCELADO','RETIRADA','RETIRADO','ARCHIVADA','ARCHIVADO','REVOCADA','REVOCADO','SUSPENDIDA','SUSPENDIDO','INACTIVO','DESCARTADO','NO VIGENTE','HISTÓRICA'],danger:['BLOCKED','REJECTED','INVALID','UNAVAILABLE','CRITICAL','HIGH','BLOQUEADA','BLOQUEADO','RECHAZADA','RECHAZADO','INVÁLIDA','NO DISPONIBLE','CRÍTICA','CRÍTICO','ALTA','ALTO'],unknown:['UNKNOWN','DESCONOCIDO','DESCONOCIDA','SIN EVALUAR']};
 export function statusTone(value){const key=String(value??'').trim().toUpperCase();return Object.keys(families).find(k=>families[k].includes(key))??'unknown';}
-export function badge(value,label=value){const tone=statusTone(value),span=document.createElement('span');span.className='status-badge tone-'+tone;const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=tones[tone][0]+' ';span.append(icon,document.createTextNode(label));return span;}
+export function badge(value,label=value){const tone=statusTone(value),span=document.createElement('span');span.className='status-badge tone-'+tone;span.append(icon(tones[tone][0]),document.createTextNode(label));return span;}
 export function incidentSteps(item,state={}){
  const complete=flag=>flag?'Completado':'Pendiente';
  return [
@@ -64,13 +69,18 @@ export function mountWorkbench(incidentView){
  const bar=document.createElement('div');bar.className='journey-controls';previous=document.createElement('button');next=document.createElement('button');previous.type=next.type='button';previous.className='secondary';next.className='primary';bar.append(previous,next);
  journey.prepend(title,progress,nav,bar);
  for(const el of journey.querySelectorAll(':scope > nav'))el.classList.add('legacy-navigation');
- const urgent=document.createElement('button');urgent.type='button';urgent.textContent='Ir a respuesta urgente';urgent.className='secondary';urgent.addEventListener('click',()=>go('detail-executions'));bar.append(urgent);
+ const urgent=document.createElement('button');urgent.type='button';urgent.textContent='Ir a respuesta urgente';urgent.className='secondary';urgent.addEventListener('click',()=>go('detail-executions'));
+ // Saltos (volver, urgencia) a la izquierda y avance del recorrido a la derecha, para no confundir ambos grupos.
+ const jumps=document.createElement('div');jumps.className='journey-jumps';const crumb=document.getElementById('ux-incident-back');if(crumb)jumps.append(crumb);jumps.append(urgent);
+ const pager=document.createElement('div');pager.className='journey-pager';pager.append(previous,next);bar.replaceChildren(jumps,pager);
  detailStatus=document.createElement('p');detailStatus.setAttribute('aria-live','polite');document.getElementById('detail-title').after(detailStatus);
  const forms={ 'asset-form':'assets','capability-form':'capabilities','impact-form':'impact','context-form':'context','criticality-form':'criticality','severity-form':'severity'};
  for(const [id,phase] of Object.entries(forms)){
   const form=document.getElementById(id);if(!form)continue;
   const b=document.createElement('button');b.type='button';b.className='primary save-continue';b.textContent='Guardar y continuar';
-  b.addEventListener('click',()=>{if(view.saving)return;advance={owner:owner,phase,revision:view.state.item.revision};form.requestSubmit();});form.append(b);
+  b.addEventListener('click',()=>{if(view.saving)return;advance={owner:owner,phase,revision:view.state.item.revision};form.requestSubmit();});
+  // Guardar (queda en la sección) y Guardar y continuar (avanza) en una fila: el que avanza es el principal.
+  const save=form.querySelector('button[type=submit]'),row=document.createElement('div');row.className='form-actions';if(save){save.classList.replace('primary','secondary');save.before(row);row.append(save);}else form.append(row);arrowLabel(b,'Guardar y continuar','next');row.append(b);
   form.addEventListener('input',()=>{advance=null;});
  }
  const legend=document.createElement('details');legend.className='status-legend';const summary=document.createElement('summary');summary.textContent='Significado de los estados';legend.append(summary);for(const label of ['Pendiente','En curso','Completado','En revisión','Omitido','Cancelado','Bloqueado','Por revisar'])legend.append(badge(label));journey.append(legend);
@@ -90,10 +100,16 @@ export function syncWorkbench({state,saving,role}){
  const id=state.item.organizationId+'/'+state.item.id;if(owner!==id){advance=null;owner=id;}
  const steps=incidentSteps(state.item,state);const phase=phaseKey(state.phase);if(phase!==focusedPhase){focusedPhase=phase;queueMicrotask(()=>document.getElementById('incident-title')?.focus());}let current=steps.findIndex(step=>step[2]===phase);if(current<0)current=0;
  const fragment=document.createDocumentFragment();
- steps.forEach(([label,target,key,status],index)=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.disabled=saving;b.className='journey-step';b.textContent=(index+1)+'. '+label;if(index===current)b.setAttribute('aria-current','step');b.append(badge(status));b.addEventListener('click',()=>go(target));li.append(b);fragment.append(li);});nav.replaceChildren(fragment);
+ let previousTone=null;
+ steps.forEach(([label,target,key,status],index)=>{const li=document.createElement('li');const tone=statusTone(status);li.dataset.tone=tone;if(previousTone)li.dataset.previous=previousTone;previousTone=tone;const b=document.createElement('button');b.type='button';b.disabled=saving;b.className='journey-step';if(index===current)b.setAttribute('aria-current','step');
+  const marker=document.createElement('span');marker.className='journey-marker';marker.setAttribute('aria-hidden','true');if(tone==='success')marker.append(icon('check'));else marker.textContent=String(index+1);
+  const name=document.createElement('span');name.className='journey-label';const number=document.createElement('span');number.className='visually-hidden';number.textContent=(index+1)+'. ';name.append(number,label);
+  const state=document.createElement('span');state.className='journey-status journey-status-'+tone;state.textContent=status;
+  b.append(marker,name,state);b.addEventListener('click',()=>go(target));li.append(b);fragment.append(li);});nav.replaceChildren(fragment);
+ const active=nav.children[current];if(active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,active.offsetLeft-(nav.clientWidth-active.offsetWidth)/2);
  progress.textContent=(journey?`Diagnóstico consultado a las ${new Date(journey.checkedAt).toLocaleTimeString('es-CL')}. `: '')+`Paso ${current+1} de ${steps.length}: ${steps[current][0]}. «Por revisar» indica que falta consultar el diagnóstico; visitar una sección no certifica su finalización.`;
- previous.textContent='← '+(steps[current-1]?.[0]??'Registro');previous.disabled=saving||current===0;previous.onclick=()=>go(steps[current-1][1]);
- next.textContent=current===steps.length-1?'Consultar cierre':steps[current+1][0]+' →';next.disabled=saving;next.onclick=()=>go(steps[Math.min(current+1,steps.length-1)][1]);
+ arrowLabel(previous,steps[current-1]?.[0]??'Registro','previous');previous.disabled=saving||current===0;previous.onclick=()=>go(steps[current-1][1]);
+ if(current===steps.length-1)next.textContent='Consultar cierre';else arrowLabel(next,steps[current+1][0],'next');next.disabled=saving;next.onclick=()=>go(steps[Math.min(current+1,steps.length-1)][1]);
  detailStatus.replaceChildren(badge(state.item.status,statusLabels[state.item.status]??state.item.status));
  for(const b of document.querySelectorAll('.save-continue'))b.disabled=saving||role==='Viewer';
  if(advance&&advance.owner===owner&&phase===advance.phase&&state.item.revision>advance.revision&&state.savedMessage&&!saving){advance=null;queueMicrotask(()=>go(steps[Math.min(current+1,steps.length-1)][1]));}

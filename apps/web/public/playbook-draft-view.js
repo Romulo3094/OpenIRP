@@ -245,13 +245,19 @@ export class PlaybookDraftView {
 
   addRow(kind, values = {}) {
     const group = document.createElement('fieldset');
-    group.className = 'draft-row';
+    group.className = 'draft-row draft-row-' + kind;
     const legend = document.createElement('legend');
     legend.textContent = labels[kind];
     group.append(legend);
+    // Presentación: campos cortos en una cuadrícula, casillas como opciones y acciones al pie (quitar separado).
+    const grid = document.createElement('div');
+    grid.className = 'draft-row-grid';
+    const flags = document.createElement('div');
+    flags.className = 'draft-flags';
     for (const [name, title, type, max] of rowFields[kind]) {
       const label = document.createElement('label');
       label.className = type === 'checkbox' ? 'draft-checkbox' : 'field';
+      if (name === 'instructions') label.classList.add('draft-span');
       const reference = ['predecessorCode','successorCode','stepCode'].includes(name);
       const input = document.createElement(reference ? 'select' : ['textarea', 'select'].includes(type) ? type : 'input');
       input.dataset.field = name;
@@ -270,12 +276,17 @@ export class PlaybookDraftView {
       } else {
         input.value = values[name] ?? '';
       }
-      label.append(document.createTextNode(title), input);
-      group.append(label);
+      if (type === 'checkbox') { label.append(input, document.createTextNode(title)); flags.append(label); }
+      else {
+        label.append(document.createTextNode(title), input); grid.append(label);
+        if (name === 'predecessorCode') { const arrow = document.createElement('span'); arrow.className = 'draft-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '→'; grid.append(arrow); }
+      }
     }
+    const actions = document.createElement('div');
+    actions.className = 'draft-row-actions';
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.className = 'secondary';
+    remove.className = 'secondary ux-danger draft-remove';
     remove.textContent = `Quitar ${labels[kind].toLowerCase()}`;
     remove.addEventListener('click', () => {
       group.remove();
@@ -283,14 +294,30 @@ export class PlaybookDraftView {
       this.dirty = true;
       $('draft-add-' + kind).focus();
     });
-    group.append(remove);
+    actions.append(remove);
+    group.append(grid);
+    if (flags.children.length) group.append(flags);
+    group.append(actions);
     $('draft-' + kind).append(group);
     if (kind === 'steps') {
       const details = document.createElement('details'); details.className = 'ux-step-card'; details.open = !values.code || $('draft-steps').children.length === 1;
       const summary = document.createElement('summary');
-      const updateSummary = () => { summary.textContent = [group.querySelector('[data-field=position]').value, group.querySelector('[data-field=code]').value || 'Nuevo paso', group.querySelector('[data-field=phase]').value].filter(Boolean).join(' · '); this.refreshStepReferences(); };
+      const number = document.createElement('span'); number.className = 'draft-step-number';
+      const code = document.createElement('strong'); code.className = 'draft-step-code';
+      const phase = document.createElement('span'); phase.className = 'draft-step-phase';
+      const marks = document.createElement('span'); marks.className = 'draft-step-marks';
+      summary.append(number, code, phase, marks);
+      const updateSummary = () => {
+        number.textContent = group.querySelector('[data-field=position]').value || '?';
+        code.textContent = group.querySelector('[data-field=code]').value || 'Nuevo paso';
+        phase.textContent = group.querySelector('[data-field=phase]').value;
+        marks.textContent = [['isRequired', 'Obligatorio'], ['requiresApproval', 'Aprobación'], ['requiresEvidence', 'Evidencia']]
+          .filter(([field]) => group.querySelector(`[data-field=${field}]`).checked).map(([, text]) => text).join(' · ');
+        this.refreshStepReferences();
+      };
       for (const node of [...group.children]) if (node !== legend) details.append(node);
       details.prepend(summary); group.append(details); legend.hidden = true;
+      const moves = document.createElement('div'); moves.className = 'draft-moves';
       for (const direction of [-1,1]) {
         const move = document.createElement('button'); move.type = 'button'; move.className = 'secondary'; move.textContent = direction < 0 ? 'Subir paso' : 'Bajar paso';
         move.addEventListener('click', () => {
@@ -301,15 +328,17 @@ export class PlaybookDraftView {
           for(const row of $('draft-steps').children){row.dispatchEvent(new Event('ux-step-update'));}
           this.dirty=true;move.focus();
         });
-        details.append(move);
+        moves.append(move);
       }
-      group.addEventListener('input',updateSummary);group.addEventListener('ux-step-update',updateSummary);updateSummary();
+      actions.prepend(moves);
+      group.addEventListener('input',updateSummary);group.addEventListener('change',updateSummary);group.addEventListener('ux-step-update',updateSummary);updateSummary();
     }
     this.refreshStepReferences();
     return group;
   }
 
   refreshStepReferences() {
+    for(const kind of Object.keys(labels)){const count=$('draft-count-'+kind),total=$('draft-'+kind)?.children.length??0;if(count)count.textContent=total?'('+total+')':'';}
     const codes=[...$('draft-steps').children].map(row=>row.querySelector('[data-field=code]')?.value.trim()).filter(Boolean);
     for(const select of $('draft-form').querySelectorAll('select[data-field=predecessorCode],select[data-field=successorCode],select[data-field=stepCode]')){
       const previous=select.value;const optional=select.dataset.field==='stepCode';
@@ -567,7 +596,7 @@ export class PlaybookDraftView {
         .filter(Boolean).join(' · ');
       preview.append(info);
     }
-    appendPlaybookContent(preview, snapshot);
+    appendPlaybookContent(preview, snapshot, { capabilityNames: this.capabilities?.length ? new Map(this.capabilities.map(item => [item.id.toLowerCase(), item.name])) : null });
     $('draft-review').hidden = false;
     $('draft-review-edit').hidden = !draft;
     const actions = cloneScope ? [] : versionActions(snapshot, latest);

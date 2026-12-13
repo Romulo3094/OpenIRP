@@ -15,6 +15,7 @@
   <script src="/boot.js" type="module"></script>
 </head>
 <body>
+<svg class="ux-sprite" aria-hidden="true" focusable="false" width="0" height="0"><symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="icon-incidents" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 8v5"/><path d="M12 16.5v.5"/></symbol><symbol id="icon-playbooks" viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/></symbol><symbol id="icon-admin" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="icon-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></symbol><symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol><symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol><symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="icon-skip" viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 14-7"/><path d="M19 4v6h-6"/></symbol><symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="icon-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5v.5"/></symbol><symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 17v.5"/></symbol><symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></symbol><symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol><symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 4H5v16h4"/><path d="m15 8 4 4-4 4"/><path d="M19 12H9"/></symbol><symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.5M4 12h.5M4 18h.5"/></symbol></svg>
   <main id="access-shell" class="shell">
     <aside class="brand-panel" aria-label="OpenIRP">
       <a class="brand" href="/" aria-label="OpenIRP, inicio"><img src="/mark.svg" alt="" width="38" height="42"><span>Open<span class="brand-light">IRP</span></span></a>
@@ -45,19 +46,19 @@
           <form id="login-form" novalidate>
             <div class="field"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="nombre@organizacion.cl" aria-describedby="email-error"><span id="email-error" class="field-error" hidden></span></div>
             <div class="field"><label for="password">Contraseña</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128" aria-describedby="password-error"><button id="toggle-password" type="button" aria-controls="password" aria-pressed="false">Mostrar</button></div><span id="password-error" class="field-error" hidden></span></div>
-            <button id="submit" class="primary" type="submit" disabled><span>Iniciar sesión</span><span aria-hidden="true">→</span></button>
+            <button id="submit" class="primary" type="submit" disabled><span>Iniciar sesión</span><span aria-hidden="true"><svg class="ux-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"/></svg></span></button>
             <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
           </form>
           <div class="help-block"><span class="help-icon" aria-hidden="true">?</span><div><strong>¿Necesitas ayuda para entrar?</strong><p>Si no tienes una cuenta o no recuerdas tu contraseña, contacta al administrador de tu organización.</p></div></div>
         </section>
         <section id="session-view" hidden aria-labelledby="session-title">
-          <span class="section-kicker">ACCESO A LA PLATAFORMA</span><div class="success-mark" aria-hidden="true">✓</div>
+          <span class="section-kicker">ACCESO A LA PLATAFORMA</span><div class="success-mark" aria-hidden="true"><svg class="ux-icon" aria-hidden="true" focusable="false"><use href="#icon-check"/></svg></div>
           <h2 id="session-title" tabindex="-1">Sesión iniciada</h2>
           <p class="intro">Tu acceso a OpenIRP está activo.</p>
           <div class="session-detail"><span class="detail-label">ORGANIZACIONES DISPONIBLES</span><p id="organization-summary"></p><ul id="organization-list"></ul></div>
           <p class="scope-note">Este primer módulo permite verificar tu acceso y cerrar la sesión. Los módulos de trabajo se incorporarán en las siguientes entregas.</p>
           <div id="session-notice" class="notice" role="alert" hidden></div>
-          <button id="logout" class="primary" type="button"><span>Cerrar sesión</span><span aria-hidden="true">↗</span></button>
+          <button id="logout" class="primary" type="button"><span>Cerrar sesión</span><span aria-hidden="true"><svg class="ux-icon" aria-hidden="true" focusable="false"><use href="#icon-logout"/></svg></span></button>
           <p id="session-status" class="form-status" role="status" aria-live="polite"></p>
         </section>
       </div>
@@ -68,7 +69,7 @@
   <main id="home-view" class="home-shell" hidden aria-labelledby="home-title">
     <aside class="home-sidebar" aria-label="Navegación principal">
       <a class="brand" href="/" aria-label="OpenIRP, inicio"><img src="/mark.svg" alt="" width="34" height="38"><span>Open<span class="brand-light">IRP</span></span></a>
-      <p class="nav-caption">ESPACIO DE TRABAJO</p><nav aria-label="Módulos"><button id="nav-home" type="button" class="nav-item nav-current" aria-current="page"><span aria-hidden="true">▦</span> Inicio</button><button id="nav-incidents" type="button" class="nav-item"><span aria-hidden="true">▤</span> Incidentes</button><button id="nav-playbooks" type="button" class="nav-item"><span aria-hidden="true">▥</span> Playbooks</button><button id="nav-admin" type="button" class="nav-item" hidden><span aria-hidden="true">⚙</span> Administración</button></nav>
+      <p class="nav-caption">ESPACIO DE TRABAJO</p><nav aria-label="Módulos"><button id="nav-home" type="button" class="nav-item nav-current" aria-current="page"><span aria-hidden="true"><svg class="ux-icon" aria-hidden="true" focusable="false"><use href="#icon-home"/></svg></span> Inicio</button><button id="nav-incidents" type="button" class="nav-item"><span aria-hidden="true"><svg class="ux-icon" aria-hidden="true" focusable="false"><use href="#icon-incidents"/></svg></span> Incidentes</button><button id="nav-playbooks" type="button" class="nav-item"><span aria-hidden="true"><svg class="ux-icon" aria-hidden="true" focusable="false"><use href="#icon-playbooks"/></svg></span> Playbooks</button><button id="nav-admin" type="button" class="nav-item" hidden><span aria-hidden="true"><svg class="ux-icon" aria-hidden="true" focusable="false"><use href="#icon-admin"/></svg></span> Administración</button></nav>
       <p class="sidebar-note">Respuesta coordinada,<br>paso a paso.</p>
     </aside>
     <section class="home-main" aria-label="Resumen de la organización">
@@ -86,9 +87,9 @@
             <article class="metric"><span>Sin clasificación completa</span><strong id="metric-pending">—</strong><small>Severidad aún no disponible</small></article>
           </div>
           <div class="incident-panel"><div class="panel-heading"><div><h2>Panorama de incidentes</h2><p>Totales de la consulta para toda la organización autorizada.</p></div><span id="page-label" class="page-tag">Sin selección</span></div>
-            <div id="home-empty" class="empty-state"><span class="empty-symbol" aria-hidden="true">▤</span><h3 id="empty-title">Elige tu organización</h3><p id="empty-description">Verás aquí los incidentes a los que tienes acceso.</p></div>
+            <div id="home-empty" class="empty-state"><span class="empty-symbol" aria-hidden="true"><svg class="ux-icon" aria-hidden="true" focusable="false"><use href="#icon-list"/></svg></span><h3 id="empty-title">Elige tu organización</h3><p id="empty-description">Verás aquí los incidentes a los que tienes acceso.</p></div>
             <div id="incident-table-wrap" class="table-scroll" tabindex="0" role="region" aria-label="Tabla de incidentes; desplázate horizontalmente si es necesario" hidden><table><caption class="sr-only">Incidentes de la organización seleccionada, ordenados según los filtros de la consulta.</caption><thead><tr><th scope="col">Incidente</th><th scope="col">Estado</th><th scope="col">Severidad</th><th scope="col">Registrado</th></tr></thead><tbody id="incident-rows"></tbody></table></div>
-            <div class="panel-footer"><span id="page-range" role="status">Selecciona una organización</span><div class="page-size"><label for="incident-page-size">Registros por página</label><select id="incident-page-size" disabled><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></div><nav class="pagination" aria-label="Páginas del panorama de incidentes"><button id="previous-page" class="secondary" type="button" aria-describedby="page-range" disabled>Anterior</button><button id="next-page" class="secondary" type="button" aria-describedby="page-range" disabled>Siguiente</button></nav></div>
+            <div class="panel-footer"><span id="page-range" role="status">Selecciona una organización</span><div class="page-size"><label for="incident-page-size">Registros por página</label><select id="incident-page-size" disabled><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></div><nav class="pagination" aria-label="Páginas del panorama de incidentes"><button id="previous-page" class="secondary" type="button" aria-describedby="page-range" disabled>Página anterior</button><button id="next-page" class="secondary" type="button" aria-describedby="page-range" disabled>Página siguiente</button></nav></div>
           </div>
         </section>
         <p class="home-footnote">Los indicadores incluyen todos los resultados; la tabla se muestra por páginas. Abre un incidente para consultar su detalle.</p>
@@ -110,8 +111,8 @@
   </div>
   <p class="incident-context">Autoría para administradores de la organización activa. Guardar conserva el playbook como borrador.</p>
   <p id="draft-status" role="status" aria-live="polite"></p>
-  <button id="draft-refresh" class="secondary" type="button">Actualizar playbooks privados</button>
-  <button id="draft-new" class="primary" type="button" hidden>Nuevo borrador</button>
+  <div class="incident-actions"><button id="draft-refresh" class="secondary" type="button">Actualizar playbooks privados</button>
+  <button id="draft-new" class="primary" type="button" hidden>Nuevo borrador</button></div>
   <div id="draft-list" hidden>
     <ul id="draft-rows" class="asset-rows"></ul>
     <div class="incident-actions">
@@ -124,22 +125,22 @@
     <p id="draft-revision"></p>
     <form id="draft-form" novalidate hidden>
       <fieldset name="editor" class="draft-fields">
-        <label class="field">Título del playbook<input name="title" maxlength="200" required></label>
+        <section class="draft-section" aria-labelledby="draft-section-general"><header class="draft-section-head"><span class="draft-section-number" aria-hidden="true">1</span><div><h4 id="draft-section-general">Información general</h4><p>Nombre, categoría y propósito de la guía.</p></div></header>
+        <div class="draft-general">
+        <label class="field draft-title-field">Título del playbook<input name="title" maxlength="200" required></label>
         <label class="field">Categoría<select name="categoryId" required></select></label>
-        <label class="field">Objetivo<textarea name="objective" maxlength="4000" rows="3" required></textarea></label>
-        <label class="field">Instrucciones generales<textarea name="instructions" maxlength="12000" rows="4" required></textarea></label>
-        <h4>Pasos</h4>
-        <p>Usa códigos en mayúsculas, por ejemplo VERIFICAR_ALERTA. Cada paso tiene una posición única.</p>
-        <div id="draft-steps"></div>
-        <button id="draft-add-steps" class="secondary" type="button">Añadir paso</button>
-        <h4>Dependencias</h4>
-        <p>Indica qué paso debe terminar antes de que comience el siguiente.</p>
-        <div id="draft-dependencies"></div>
-        <button id="draft-add-dependencies" class="secondary" type="button">Añadir dependencia</button>
-        <h4>Requisitos de capacidad</h4>
-        <p>Deja vacío el código de paso si el requisito aplica al playbook completo.</p>
-        <div id="draft-requirements"></div>
-        <button id="draft-add-requirements" class="secondary" type="button">Añadir requisito</button>
+        <label class="field draft-span">Objetivo<textarea name="objective" maxlength="4000" rows="3" required></textarea></label>
+        <label class="field draft-span">Instrucciones generales<textarea name="instructions" maxlength="12000" rows="4" required></textarea></label>
+        </div></section>
+        <section class="draft-section" aria-labelledby="draft-section-steps"><header class="draft-section-head"><span class="draft-section-number" aria-hidden="true">2</span><div><h4 id="draft-section-steps">Pasos <span id="draft-count-steps" class="draft-count"></span></h4><p>Usa códigos en mayúsculas, por ejemplo VERIFICAR_ALERTA. Cada paso tiene una posición única.</p></div></header>
+        <div id="draft-steps" class="draft-rows"></div>
+        <button id="draft-add-steps" class="secondary draft-add" type="button"><span aria-hidden="true">+</span> Añadir paso</button></section>
+        <section class="draft-section" aria-labelledby="draft-section-dependencies"><header class="draft-section-head"><span class="draft-section-number" aria-hidden="true">3</span><div><h4 id="draft-section-dependencies">Dependencias <span id="draft-count-dependencies" class="draft-count"></span></h4><p>Indica qué paso debe terminar antes de que comience el siguiente.</p></div></header>
+        <div id="draft-dependencies" class="draft-rows"></div>
+        <button id="draft-add-dependencies" class="secondary draft-add" type="button"><span aria-hidden="true">+</span> Añadir dependencia</button></section>
+        <section class="draft-section" aria-labelledby="draft-section-requirements"><header class="draft-section-head"><span class="draft-section-number" aria-hidden="true">4</span><div><h4 id="draft-section-requirements">Requisitos de capacidad <span id="draft-count-requirements" class="draft-count"></span></h4><p>Deja «Todo el playbook» si el requisito no corresponde a un paso concreto.</p></div></header>
+        <div id="draft-requirements" class="draft-rows"></div>
+        <button id="draft-add-requirements" class="secondary draft-add" type="button"><span aria-hidden="true">+</span> Añadir requisito</button></section>
         <label id="draft-reason-field" class="field" hidden>Motivo del cambio<textarea name="reason" maxlength="2000" rows="3"></textarea></label>
         <p id="draft-form-status" role="status" aria-live="polite"></p>
         <div class="incident-actions"><button id="draft-save" class="primary" type="submit">Guardar borrador</button></div>
@@ -193,7 +194,7 @@
       <p id="draft-review-status" role="status" aria-live="polite"></p>
     </section>
 
-    <div class="incident-actions">
+    <div class="incident-actions draft-footer">
       <button id="draft-review-open" class="secondary" type="button" hidden>Revisar versión guardada</button>
       <button id="draft-discard" class="secondary" type="button">Cerrar versión y descartar cambios</button>
       <button id="draft-reload" class="secondary" type="button" hidden>Descartar cambios y recargar versión</button>
@@ -261,7 +262,7 @@
           <div class="home-heading"><div><span class="section-kicker">REGISTRO Y SEGUIMIENTO</span><h1 id="incident-title" tabindex="-1">Incidentes</h1><p id="incident-subtitle"></p></div><div class="incident-actions"><button id="incident-back" class="secondary" type="button" hidden>Volver al listado</button><button id="incident-refresh" class="secondary" type="button">Actualizar</button><button id="incident-new" class="primary" type="button">Registrar incidente</button></div></div>
           <p id="incident-feedback" class="incident-feedback" role="status"></p>
           <p id="incident-result" class="success-notice" role="status" hidden></p>
-          <section id="incident-list" class="incident-stack" aria-label="Listado de incidentes" hidden><div class="incident-panel"><div class="panel-heading"><h2>Incidentes de la organización</h2></div><div id="incident-list-table" class="table-scroll incident-table" tabindex="0" role="region" aria-label="Listado de incidentes con desplazamiento"><table><caption class="sr-only">Incidentes ordenados por identificador.</caption><thead><tr><th scope="col">Incidente</th><th scope="col">Estado</th><th scope="col">Severidad</th><th scope="col">Registrado</th></tr></thead><tbody id="incident-list-rows"></tbody></table></div><div class="panel-footer"><span id="incident-list-status" role="status"></span><div class="pagination"><button id="incident-previous" class="secondary" type="button">Anterior</button><button id="incident-next" class="secondary" type="button">Siguiente</button></div></div></div></section>
+          <section id="incident-list" class="incident-stack" aria-label="Listado de incidentes" hidden><div class="incident-panel"><div class="panel-heading"><h2>Incidentes de la organización</h2></div><div id="incident-list-table" class="table-scroll incident-table" tabindex="0" role="region" aria-label="Listado de incidentes con desplazamiento"><table><caption class="sr-only">Incidentes ordenados por identificador.</caption><thead><tr><th scope="col">Incidente</th><th scope="col">Estado</th><th scope="col">Severidad</th><th scope="col">Registrado</th></tr></thead><tbody id="incident-list-rows"></tbody></table></div><div class="panel-footer"><span id="incident-list-status" role="status"></span><div class="pagination"><button id="incident-previous" class="secondary" type="button">Página anterior</button><button id="incident-next" class="secondary" type="button">Página siguiente</button></div></div></div></section>
           <section id="incident-editor" class="incident-stack incident-editor" aria-label="Registro de incidente" hidden><div class="incident-card"><p class="incident-help">El registro está disponible para analistas y administradores de la organización.</p><div id="incident-form-notice" class="notice" role="alert" hidden></div><form id="incident-form" novalidate>
             <div class="field"><label for="inc-title">Título del incidente</label><input id="inc-title" name="title" maxlength="200" required autocomplete="off" aria-describedby="inc-title-error" placeholder="Ej. Correos sospechosos recibidos por el equipo"><span id="inc-title-error" class="field-error" hidden></span></div>
             <div class="field"><label for="inc-category">Categoría</label><select id="inc-category" name="categoryId" required aria-describedby="inc-category-error category-status"><option value="">Selecciona una categoría</option></select><span id="inc-category-error" class="field-error" hidden></span><span id="category-status" class="field-hint" role="status"></span><button id="category-more" class="secondary" type="button" hidden>Cargar más categorías</button></div>
@@ -445,7 +446,7 @@
           <section id="incident-ai" class="incident-stack" aria-label="Asistencia local supervisada" hidden>
   <article class="incident-card">
     <div class="incident-actions">
-      <button id="ai-back" class="secondary" type="button">Volver</button>
+      <button id="ai-back" class="secondary" type="button">Volver al detalle del incidente</button>
       <button id="ai-refresh" class="secondary" type="button">Actualizar asistencia</button>
     </div>
     <p id="ai-scope" class="incident-context"></p>
@@ -483,7 +484,7 @@
         <label class="field">Decisión humana<select id="ai-decision" required></select></label>
         <p id="ai-decision-effect" class="incident-context" hidden>La conversión crea un borrador privado en Playbooks, con las notas revisadas y la versión de origen.</p>
         <label class="field">Motivo de la decisión<textarea id="ai-decision-reason" maxlength="2000" rows="2" required></textarea></label>
-        <button type="submit">Registrar decisión</button>
+        <button type="submit" class="primary">Registrar decisión</button>
       </fieldset>
     </form>
   </article>
@@ -499,9 +500,9 @@
           <section id="incident-evidence" class="incident-stack" aria-label="Evidencias y revisión operativa" hidden>
   <article class="incident-card">
     <div class="incident-actions">
-      <button id="evidence-back" class="secondary" type="button">Volver</button>
+      <button id="evidence-back" class="secondary" type="button">Volver al detalle del incidente</button>
       <button id="evidence-refresh" class="secondary" type="button">Actualizar evidencias</button>
-      <button id="evidence-new" type="button">Registrar evidencia</button>
+      <button id="evidence-new" class="primary" type="button">Registrar evidencia</button>
     </div>
     <p id="evidence-summary" class="incident-context"></p>
     <p id="evidence-message" role="status"></p>
@@ -519,7 +520,7 @@
       <a id="evidence-download" download hidden>Descargar archivo</a>
       <button id="evidence-verify" class="secondary" type="button" hidden>Verificar archivo</button>
       <button id="evidence-recover" class="secondary" type="button" hidden>Recuperar archivo</button>
-      <button id="evidence-withdraw" class="secondary" type="button" hidden>Retirar evidencia</button>
+      <button id="evidence-withdraw" class="secondary ux-danger" type="button" hidden>Retirar evidencia</button>
       <button id="evidence-review" class="secondary" type="button" hidden>Revisar operación</button>
     </div>
     <h3>Historial de la evidencia</h3>
@@ -570,7 +571,7 @@
       </div>
       <p id="evidence-form-effect" class="incident-context" hidden></p>
       <label class="field">Motivo de la operación<textarea name="reason" maxlength="2000" rows="2"></textarea></label>
-      <button type="submit">Guardar operación</button>
+      <button type="submit" class="primary">Guardar operación</button>
     </fieldset>
     <button id="evidence-form-cancel" class="secondary" type="button">Cerrar formulario</button>
   </form>

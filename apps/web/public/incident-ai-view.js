@@ -137,6 +137,7 @@ export class IncidentAiView {
     text('message', scope.message || (scope.busy ? 'Consultando…' : ''));
     text('preview-message', scope.previewMessage ?? '');
     $('back').disabled = saving;
+    text('back', scope.runId ? 'Volver a la ejecución' : 'Volver al detalle del incidente');
     $('refresh').disabled = busy;
     $('sources').hidden = scope.mode !== 'proposal' || !scope.page;
     $('sources').disabled = locked;

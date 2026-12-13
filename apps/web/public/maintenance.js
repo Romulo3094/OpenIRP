@@ -37,21 +37,23 @@ export class MaintenanceView{
   this.form.addEventListener('input',()=>this.dirty=true);this.form.addEventListener('submit',e=>{e.preventDefault();void this.save();});
   this.root.append(h,this.hint,this.tabs,this.feedback,this.commands,this.form,this.content);document.querySelector('.home-content').append(this.root);
  }
- clear(){this.generation++;this.kind=null;this.rows=[];this.nextSkip=null;this.skip=0;this.pageLimit=incidentPageSizes[0];this.searchText='';this.dirty=false;this.editing=null;this.signature='';this.busy=false;this.frozen=false;if(this.form){this.form.replaceChildren();this.form.hidden=true;this.content.replaceChildren();}}
+ clear(){this.generation++;this.kind=null;this.rows=[];this.nextSkip=null;this.skip=0;this.pageLimit=incidentPageSizes[0];this.searchText='';this.dirty=false;this.editing=null;this.signature='';this.busy=false;this.frozen=false;if(this.form){this.form.replaceChildren();this.form.hidden=true;this.content.replaceChildren();}this.markTab();}
  setContext(context,org){this.invitationPanel?.sync(context,org);const signature=JSON.stringify([context?.userId,org,context?.canCreateOrganization,context?.organizationRoles?.[org]]);if(signature===this.signature)return;this.clear();this.signature=signature;this.context=context;this.org=org;this.platform=context?.canCreateOrganization===true;this.admin=context?.organizationRoles?.[org]==='OrgAdmin';this.available=Boolean(context&&(org||this.platform));this.renderTabs();}
  confirmLeave(){return !this.busy&&(!this.dirty||window.confirm('Descartar los cambios no guardados del mantenedor?'));}
  renderTabs(){
   this.tabs.replaceChildren();this.hint.textContent=this.org?'Los activos y capacidades corresponden exclusivamente a la organización activa. Los catálogos de plataforma son compartidos.':'Administración de plataforma. Selecciona una organización para consultar su inventario.';
-  if(this.org)for(const [key,label] of [['assets','Activos'],['capabilities','Capacidades de la organización']])this.tabs.append(button(label,()=>{if(this.confirmLeave())void this.open(key);}));
-  if(this.platform){for(const [key,label] of [['incident-categories','Categorías de incidentes'],['capabilities-catalog','Catálogo de capacidades'],['accounts','Estado de cuentas']])this.tabs.append(button(label,()=>{if(this.confirmLeave())void this.open(key);}));this.tabs.append(button('Playbooks públicos',()=>this.openPublic()));}
-  this.tabs.append(button('Organizaciones y miembros',()=>this.openOrganizations()));
+  if(this.org)for(const [key,label] of [['assets','Activos'],['capabilities','Capacidades de la organización']])this.tabs.append(this.tab(key,label));
+  if(this.platform){for(const [key,label] of [['incident-categories','Categorías de incidentes'],['capabilities-catalog','Catálogo de capacidades'],['accounts','Estado de cuentas']])this.tabs.append(this.tab(key,label));this.tabs.append(button('Playbooks públicos',()=>this.openPublic()));}
+  this.tabs.append(button('Organizaciones y miembros',()=>this.openOrganizations()));this.markTab();
  }
+ tab(key,label){const tab=button(label,()=>{if(this.confirmLeave())void this.open(key);});tab.dataset.tab=key;return tab;}
+ markTab(){for(const tab of this.tabs?.children??[])if(tab.dataset.tab&&tab.dataset.tab===this.kind)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');}
  editable(){return ['incident-categories','capabilities-catalog','accounts'].includes(this.kind)?this.platform:this.admin;}
  async open(kind,skip=0){
   if(this.busy)return;
   if(!Number.isSafeInteger(skip)||skip<0||skip>1000000)throw new Error('Página inválida.');
   if(this.kind!==kind)this.searchText='';
-  const generation=++this.generation;this.kind=kind;this.skip=skip;this.rows=[];this.nextSkip=null;this.frozen=false;this.form.hidden=true;this.form.replaceChildren();this.dirty=false;this.editing=null;this.content.replaceChildren();this.commands.replaceChildren();
+  const generation=++this.generation;this.kind=kind;this.skip=skip;this.rows=[];this.nextSkip=null;this.frozen=false;this.form.hidden=true;this.form.replaceChildren();this.dirty=false;this.editing=null;this.content.replaceChildren();this.commands.replaceChildren();this.markTab();
   if(kind==='accounts'){this.edit(null);return;}
   this.feedback.textContent='Consultando registros…';this.busy=true;this.changed();
   try{const path=maintenancePath(kind,this.org);const extra=this.platform&&kind.endsWith('catalog')||this.platform&&kind==='incident-categories'?'&includeInactive=true':'';const page=validateMaintenancePage(await this.api.request(path+'?skip='+skip+'&limit='+this.pageLimit+extra),kind,this.org,skip,this.pageLimit);if(generation!==this.generation)return;this.rows=page.items;this.nextSkip=page.nextSkip;this.feedback.textContent=tablePageSummary(skip,this.pageLimit,this.rows.length)+'. Búsqueda limitada a esta página.';this.renderRows();}
