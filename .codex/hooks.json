@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/estado-proyecto.mjs",
+            "command": "node -e \"require(require('path').join(require('child_process').execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim(),'.claude','hooks','estado-proyecto.mjs'))\"",
             "timeout": 10
           }
         ]
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/registro-cambios.mjs post",
+            "command": "node -e \"process.argv[2]='post';require(require('path').join(require('child_process').execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim(),'.claude','hooks','registro-cambios.mjs'))\"",
             "timeout": 10
           }
         ]
@@ -40,7 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/registro-cambios.mjs stop",
+            "command": "node -e \"process.argv[2]='stop';require(require('path').join(require('child_process').execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim(),'.claude','hooks','registro-cambios.mjs'))\"",
             "timeout": 10
           }
         ]

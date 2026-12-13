@@ -4,9 +4,16 @@
 //        Codex:       apply_patch (rutas dentro del parche en tool_input.command)
 //   node registro-cambios.mjs stop  -> Stop: si hay cambios sin registrar, pide registrarlos antes de terminar
 // Editar Estado_Proyecto.md limpia la lista. Solo considera archivos dentro del proyecto.
+// Grafo: si se editó código, post deja .claude/.grafo-pendiente y stop lanza actualizar-grafo.mjs desacoplado
+// (graphify update, solo AST), sin bloquear la respuesta.
 import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Extensiones que alteran la estructura de código del grafo (la documentación la actualiza /graphify --update).
+const CODIGO = new Set(['.cs', '.csproj', '.slnx', '.props', '.targets', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx',
+  '.css', '.html', '.ps1', '.psm1', '.sh', '.py', '.sql', '.yaml', '.yml', '.json', '.toml']);
 
 const mode = process.argv[2];
 let input = {};
@@ -26,6 +33,8 @@ function projectRoot() {
 
 const root = projectRoot();
 const marker = path.join(root, '.claude', '.cambios-sin-registrar');
+const grafoPendiente = path.join(root, '.claude', '.grafo-pendiente');
+const esCodigo = rel => CODIGO.has(path.extname(rel).toLowerCase()) && !/^(graphify-out|artifacts|node_modules)\//.test(rel);
 const estado = path.join(root, 'OpenIRP_Documentacion', 'Estado_Proyecto.md');
 const norm = p => path.resolve(p).toLowerCase();
 
@@ -56,6 +65,7 @@ if (mode === 'post') {
     if (rel.startsWith('..') || path.isAbsolute(rel)) continue; // fuera del proyecto (memoria, scratchpad)
     if (norm(abs) === norm(marker)) continue;
     const entry = rel.replaceAll('\\', '/');
+    if (esCodigo(entry)) { mkdirSync(path.dirname(grafoPendiente), { recursive: true }); writeFileSync(grafoPendiente, `${new Date().toISOString()} ${entry}\n`); }
     if (!list.includes(entry)) { list.push(entry); changed = true; }
   }
   if (changed) {
@@ -66,6 +76,13 @@ if (mode === 'post') {
 }
 
 if (mode === 'stop') {
+  // Grafo: lanzar la actualización desacoplada antes de cualquier bloqueo (no espera a que termine).
+  if (existsSync(grafoPendiente) && existsSync(path.join(root, 'graphify-out'))) {
+    try {
+      const actualizador = path.join(path.dirname(fileURLToPath(import.meta.url)), 'actualizar-grafo.mjs');
+      spawn(process.execPath, [actualizador, root], { cwd: root, detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    } catch { /* sin grafo actualizado no se bloquea el cierre; la marca queda para reintentar */ }
+  }
   if (input?.stop_hook_active) process.exit(0); // evita bucles: solo se pide una vez por respuesta
   const list = pending();
   if (list.length === 0) process.exit(0);

@@ -105,5 +105,8 @@ OpenIRP_Documentacion/Registro_Administrador_OpenIRP.md
 # Configuración local de agentes (las skills y hooks versionados sí se indexan)
 .claude/settings.local.json
 .claude/.cambios-sin-registrar
+.claude/.grafo-pendiente
+.claude/.grafo-bloqueo
+.claude/.grafo.log
 .claude/worktrees/
 .claude/skills/**/.trash/

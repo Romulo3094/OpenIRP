@@ -10,14 +10,14 @@ Plataforma web open source de respuesta a incidentes para PYMES (proyecto acadé
 2. Contrastarlo con la realidad usando `git status -sb` y `git log --oneline -5`. Si algo no coincide, el repositorio manda: corregir el archivo de estado.
 3. Para el detalle de un tema, ir a la guía o a la sección de la bitácora enlazada, **no** releer la bitácora completa ni reconstruir el contexto desde el historial del chat.
 4. **Después de cada cambio realizado** (código, configuración, documentación, base de datos o entorno), registrarlo en `Estado_Proyecto.md` → *Registro de sesiones* antes de dar por terminada la respuesta: fecha, agente, qué cambió y por qué, archivos principales y verificación. Actualizar además *Estado rápido*, *Pendientes* y *Errores conocidos* cuando corresponda. Todo bug o error nuevo se registra con su síntoma, causa y solución. Varios cambios de una misma tarea pueden ir en una sola entrada; un cambio revertido también se registra.
-5. En Claude Code y Codex esto se controla de forma automática con hooks versionados que comparten los scripts de `.claude/hooks/` (configurados en `.claude/settings.json` y `.codex/hooks.json`): al iniciar se inyecta el *Estado rápido*, se anotan los archivos editados y no se permite cerrar la respuesta hasta actualizar `Estado_Proyecto.md`. Codex ejecuta los hooks de proyecto solo después de que el usuario los apruebe en `/hooks`, y de nuevo cada vez que cambian. Copilot CLI no tiene hooks de proyecto: debe cumplirlo manualmente.
+5. En Claude Code y Codex esto se controla de forma automática con hooks versionados que comparten los scripts de `.claude/hooks/` (configurados en `.claude/settings.json` y `.codex/hooks.json`): al iniciar se inyecta el *Estado rápido*, se anotan los archivos editados, no se permite cerrar la respuesta hasta actualizar `Estado_Proyecto.md` y, si se editó código, se actualiza el grafo en segundo plano. En Codex los comandos resuelven la raíz con Git, así que funcionan aunque la sesión se abra en una subcarpeta. Codex ejecuta los hooks de proyecto solo después de que el usuario los apruebe en `/hooks`, y de nuevo cada vez que cambian. Copilot CLI no tiene hooks de proyecto: debe cumplirlo manualmente.
 
 ## Forma de trabajo (estándar de ingeniería)
 
 Se aplica el estándar general del usuario (fuente local `~/.agents/estandar-trabajo.md`, cargada de forma global en Claude Code, Codex y Copilot CLI). Esta sección resume lo esencial adaptado a OpenIRP para los agentes que no lo tengan cargado. **Ante un conflicto prevalece este archivo**, y entre dos reglas, la más segura.
 
 1. **Modo:** OpenIRP es un proyecto existente (modo B). Las tareas suelen ser de corrección (C), refactorización (D) o auditoría (E). El diagnóstico inicial se sustituye por el protocolo de sesión; la inspección amplia del repositorio se hace solo cuando la tarea lo requiere.
-2. **Ciclo, proporcional al tamaño de la tarea:** análisis → plan (archivos, riesgos, criterios de aceptación y forma de validar) → implementación incremental → validación → revisión crítica como revisor independiente → documentación.
+2. **Ciclo, proporcional al tamaño de la tarea:** análisis (con los grafos de código, ver *Graphify*) → plan (archivos, riesgos, criterios de aceptación y forma de validar) → implementación incremental → validación → revisión crítica como revisor independiente → documentación.
 3. **Pensamiento crítico:** no aprobar las propuestas por defecto. Señalar alternativas superiores, malas prácticas o vulnerabilidades con sus consecuencias. No inventar requisitos, dependencias ni resultados. Que un código sea desconocido no lo hace incorrecto.
 4. **Calidad:** SOLID, KISS y YAGNI en proporción al problema, sin sobreingeniería ni patrones decorativos. Nada de cambios cosméticos ajenos a la tarea ni de placeholders presentados como terminados. Verificar APIs y versiones antes de usarlas. Cobertura del 80 % como objetivo orientativo en los componentes críticos; no manipular las pruebas ni eliminar pruebas válidas que fallen.
 5. **Seguridad desde el diseño** (OWASP, CWE, NIST, CIS). Cada hallazgo se documenta con descripción, evidencia, componente, impacto, severidad estimada, mitigación y estado de validación, distinguiendo los confirmados de los potenciales. No desactivar controles para que algo funcione.
@@ -118,6 +118,15 @@ Los lanzadores no migran ni crean usuarios. Las migraciones EF se crean en `Open
 - **Frontend:** todo archivo nuevo de `public/` se registra en `server.mjs` (`files`) y en el script `check` de `package.json`; si falta en `server.mjs`, el gateway responde 404 y la app queda en «Comprobando tu sesión». Cada ruta API nueva necesita su regex en `resolveRoute`.
 - Los clientes `*-api.js` validan entradas y respuestas. Las vistas insertan datos con `textContent`. Una escritura con resultado incierto (timeout, 5xx) no se reenvía automáticamente.
 
+### Revisión transversal de errores del frontend
+
+Regla obligatoria solicitada por el usuario el 2026-12-09. Ante cualquier corrección de un problema o error del frontend:
+
+1. Identificar **todos** los demás elementos y pantallas que compartan estructura, componente, patrón, CSS o lógica con el elemento afectado, incluidas copias independientes. La revisión no termina en la pantalla reportada.
+2. Verificar cada instancia relacionada y corregir todas las que presenten la misma causa, preferentemente desde el componente compartido. Conservar las diferencias justificadas de función, permisos y contratos.
+3. Validar comportamiento y regresiones de esas instancias, incluidos estados y accesibilidad. Para tablas/listados: paginación, tamaño de página, filtros/orden, cabecera y scroll, vacíos/carga/errores, móvil y teclado. Aplicar el mismo criterio a formularios, botones, combos, modales, navegación y demás estructuras equivalentes.
+4. Registrar en la guía de entrega/bitácora qué instancias se revisaron, cuáles cambiaron y qué pruebas se ejecutaron. Toda instancia relacionada no verificada debe figurar como pendiente, con su impedimento, en Estado_Proyecto.md; no declarar completada la revisión transversal hasta validarla. Escribir esta regla no acredita una auditoría retroactiva de todo el frontend.
+
 ## Documentación de cada entrega
 
 Al cerrar un cambio funcional:
@@ -166,10 +175,24 @@ non-code files, or when MCP results are insufficient.
 
 ## Graphify
 
-Complementa codebase-memory-mcp con un grafo local, análisis de comunidades y visualización HTML en `graphify-out/`. Se mantiene la prioridad del MCP; Graphify se usa cuando el usuario lo pide, para comunidades o visualización, o cuando el MCP no alcanza.
+Complementa codebase-memory-mcp con un grafo local, análisis de comunidades y visualización HTML en `graphify-out/`.
+
+**Consulta obligatoria antes de modificar el aplicativo.** En la fase de análisis de cualquier cambio de código, y antes de leer archivos a ciegas:
+
+1. **Impacto entre archivos (graphify):** `graphify query "<área o síntoma>"` y `graphify explain "<módulo>"` para ver qué módulos, pantallas, estilos y pruebas se relacionan; `graphify path "<A>" "<B>"` para las dependencias entre dos piezas. En una corrección del frontend, sirve como punto de partida del inventario de la *Revisión transversal*, que igual se verifica leyendo el código.
+2. **Detalle de símbolos (codebase-memory):** `search_graph`, `trace_path` y `get_code_snippet` para quién llama a qué y para el código exacto.
+3. **Leer** solo los archivos que señalen los dos grafos. Un resultado del grafo es una pista, no una prueba: confirmarlo en el código antes de afirmarlo o de cambiarlo.
+
+Para una pregunta o un cambio trivial y localizado basta con codebase-memory.
+
+**Actualización automática** (solo AST: sin LLM ni red; la documentación se actualiza con `/graphify --update`):
+
+- **Al cerrar cada respuesta** de Claude Code o Codex en la que se editó código, el hook `registro-cambios.mjs` lanza `actualizar-grafo.mjs` en segundo plano (`graphify update .`, unos 35 s, sin bloquear). Usa un bloqueo (`.claude/.grafo-bloqueo`) y deja el resultado en `.claude/.grafo.log`. Si falla, la marca `.claude/.grafo-pendiente` se conserva y se reintenta en el siguiente cierre.
+- **Después de cada commit y cambio de rama**, desde cualquier herramienta (incluido Copilot, que no tiene hooks), lo hacen los hooks de Git `post-commit` y `post-checkout` de graphify, también en segundo plano, con log en `~/.cache/graphify-rebuild.log`. Viven en `.git/hooks` y no se versionan: en un clon nuevo, ejecutar `graphify hook install` (`graphify hook status` para comprobarlo).
+- Las escrituras hechas con comandos de shell no activan el hook del agente (hallazgo HOOK-02): en ese caso, ejecutar `graphify update .` a mano.
 
 - `/graphify` → leer y seguir la skill de Graphify instalada. Cada herramienta tiene su variante, instalada por graphify: Claude Code `~/.claude/skills/graphify`, Codex `~/.codex/skills/graphify` y Copilot `~/.copilot/skills/graphify`. Para reinstalarla: `graphify install --platform <claude|codex>` o `graphify copilot install`.
 - Con `graphify-out/graph.json` presente: `graphify query "<pregunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<concepto>"`.
-- Después de cambiar código: `graphify update .` (solo AST, sin llamadas a IA externa) y luego `graphify export html`. Con más de 5.000 nodos la visualización agrupa comunidades.
+- La visualización no se regenera sola: `graphify export html` cuando se necesite. Con más de 5.000 nodos agrupa comunidades.
 - `.graphifyignore` (versionado) define el alcance del escaneo y debe excluir dependencias, salidas generadas, configuración local, secretos y **documentos privados**: toda exclusión de privacidad de `.gitignore` (por ejemplo, `Registro_Administrador_OpenIRP.md`) se replica allí. Los artefactos del grafo son locales e ignorados por Git; si faltan, se crean con `graphify update .`.
 - Si un archivo privado llegó a entrar al grafo: excluirlo, ejecutar `graphify update .`, borrar sus entradas de `graphify-out/cache` y comprobar que no quede ninguna referencia en `graph.json`, `GRAPH_REPORT.md`, la caché ni `graph.html`.
