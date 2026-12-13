@@ -1195,3 +1195,19 @@ Sincronización existente ejecutada para Codex y Copilot; Claude importa la fuen
 ## 81. Revisión transversal de las demás tablas del frontend (2026-12-09)
 
 Codex aplicó la regla transversal solicitada: inventario de 11 variantes (panorama/listado Incidentes, cuatro mantenedores, comparación y cuatro tablas exportables). Cantidad5/10/25/50/100 y navegación en listado/mantenedores/comparación, CSS de cabeceras/scroll y estados sin partir, mantenedores con vacío/reintento/filtro retenido e informes accesibles/imprimibles sin recortar sus registros. Sintaxis y 259/259 frontend;14/14 Chromium finales tras corregir sincronización del test de logout y el ajuste visual de estados. Revisión independiente gpt-6.1-sol, inventario/métodos por variante y capturas sintéticas. Sin datos de negocio alterados, C#/migraciones, dependencias, reinicios habituales ni GitHub. [Inventario, archivos, pruebas y límites](entregas/Revision_Transversal_Tablas_2026-12-09.md).
+
+## 82. Sistema de diseño y consistencia UX/UI del frontend (2026-12-13)
+
+Claude Code aplicó, a pedido del usuario y tras aprobar el diagnóstico, tres fases sin tocar lógica de negocio ni contratos: (1) tokens de color, tipografía (12–30 px) y radios en un único `:root`, 45 colores repetidos y 28 tamaños menores a 12 px migrados, y conflicto de `.nav-current` resuelto; (2) variante `.ux-danger` reutilizada en cinco acciones destructivas, cursor de deshabilitado, anillo de foco único, insignias de severidad iguales a las de estado y pestaña activa en Mantenedores; (3) paginación «Página anterior/siguiente» en Inicio y listado, errores de invitaciones con `role="alert"` sin acumularse, y sprite SVG propio en lugar de glifos Unicode, con flechas fuera del nombre accesible. Inventario transversal, cifras y pendientes en la [guía](entregas/Sistema_Diseno_UX_2026-12-13.md).
+
+## 83. Distribución de filtros, recorrido y tarjetas (2026-12-13)
+
+Claude Code corrigió, a partir de capturas del usuario, la alineación de los filtros de Inicio, convirtió el recorrido de 13 etapas en una línea de flujo numerada y extendió las secciones de tarjetas a todo el ancho; además, ajustes de botones sin clase, espaciados de ejecuciones, administración y mantenedores. 259/259 frontend y 14/14 Chromium. Detalle en la [guía §6](entregas/Sistema_Diseno_UX_2026-12-13.md).
+
+## 84. Tamaño y agrupación de botones (2026-12-13)
+
+Claude Code unificó todos los botones de acción en 44 px y 13 px, separó los saltos del avance en el recorrido, agrupó «Guardar» y «Guardar y continuar →» en los seis formularios de evaluación y nombró el destino de los «Volver» de Evidencias e IA. Inventario de 248 botones, 259/259 frontend y 14/14 Chromium. Detalle en la [guía §7](entregas/Sistema_Diseno_UX_2026-12-13.md).
+
+## 85. Rediseño del editor y del visor de playbooks (2026-12-13)
+
+Claude Code reorganizó el editor de borradores en cuatro secciones numeradas, con filas compactas, opciones seleccionables y «Quitar» separado de las acciones de orden. También rediseñó el visor: encabezado con etiquetas, objetivo destacado, pasos como línea de tiempo, dependencias como etiquetas y capacidades por nombre. Se mantuvieron los contratos, la validación y el guardado. 259/259 frontend y 14/14 Chromium. Detalle en la [guía §8](entregas/Sistema_Diseno_UX_2026-12-13.md).

@@ -1930,3 +1930,16 @@ Codex corrigió el panorama: tamaños 5/10/25/50/100, cinco por defecto, rangos/
 ## 93. Consistencia y validación de once variantes de tabla (2026-12-09)
 
 Codex aplicó la regla transversal solicitada: inventario de 11 variantes (panorama/listado Incidentes, cuatro mantenedores, comparación y cuatro tablas exportables). Cantidad5/10/25/50/100 y navegación en listado/mantenedores/comparación, CSS de cabeceras/scroll y estados sin partir, mantenedores con vacío/reintento/filtro retenido e informes accesibles/imprimibles sin recortar sus registros. Sintaxis y 259/259 frontend;14/14 Chromium finales tras corregir sincronización del test de logout y el ajuste visual de estados. Revisión independiente gpt-6.1-sol, inventario/métodos por variante y capturas sintéticas. Sin datos de negocio alterados, C#/migraciones, dependencias, reinicios habituales ni GitHub. [Inventario, archivos, pruebas y límites](entregas/Revision_Transversal_Tablas_2026-12-09.md).
+
+## 94. Sistema de diseño del frontend (2026-12-13)
+
+Se incorpora una base de tokens de diseño (color, tipografía, radios y foco) y componentes compartidos (peligro, deshabilitado, insignias, pestañas activas, iconos SVG accesibles) como referencia para las pantallas nuevas: usar `var(--…)` en lugar de colores literales, `--fs-xs` (12 px) como tamaño mínimo, `.ux-danger` para acciones destructivas e `icon()` de `workbench.js` para iconografía. Detalle en la [guía](entregas/Sistema_Diseno_UX_2026-12-13.md).
+
+Pasadas posteriores del mismo día, también en la guía (§6–8):
+- **Distribución:** filtros de búsqueda en rejilla, recorrido del incidente como línea de flujo numerada y tarjetas a todo el ancho.
+- **Botones:** un solo tamaño (44 px, 13 px) para acciones principales y secundarias, con saltos a la izquierda y avance a la derecha, y las acciones destructivas en rojo y separadas.
+- **Playbooks:** editor en cuatro secciones numeradas, con pasos plegables y filas compactas; visor con los pasos como línea de tiempo, las dependencias como etiquetas y las capacidades por nombre.
+
+Criterio para las pantallas nuevas: botones `primary`/`secondary` sin tamaños propios y acciones destructivas con `.ux-danger`, separadas de las de avance.
+
+Desde el 2026-12-13, todo trabajo nuevo se realiza en una rama y no sobre `master`; la rama se integra solo cuando lo ordena el usuario (ver `AGENTS.md` → *Ramas de trabajo*).

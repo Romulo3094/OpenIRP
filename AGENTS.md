@@ -56,6 +56,17 @@ En este proyecto trabajan Claude Code y Codex, y ocasionalmente Copilot CLI. Se 
 | `openirp-postgres` y Ollama | Compartidos y de solo uso; ningún agente los reinicia ni los recrea. |
 | `artifacts/` | Una subcarpeta por entrega y ejecución (los scripts ya agregan un GUID). |
 
+### Ramas de trabajo (obligatorio desde el 2026-12-13)
+
+Regla solicitada por el usuario el 2026-12-13, para todas las herramientas:
+
+1. **Nunca trabajar directamente sobre `master`.** Todo trabajo nuevo (código, configuración o documentación) se hace en una rama.
+2. **Antes de empezar**, revisar las ramas abiertas (`git branch --list`, `git branch -r` y el *Registro de sesiones*):
+   - Si existe una rama de trabajo abierta, es decir, no integrada en `master`, se sigue usando esa rama.
+   - Si no hay ninguna, se crea una desde `master` actualizado: `trabajo/<tema>`, o `agente/<herramienta>-<tema>` si se trabaja en paralelo con worktree.
+3. **La rama se integra en `master` solo cuando el usuario ordena el merge.** Hasta entonces, los commits y el push, cuando se soliciten, van a la rama.
+4. La rama en uso se anota en *Estado rápido* (línea *Git*) y en cada entrada del *Registro de sesiones*.
+
 ### Trabajo en paralelo con worktrees
 
 - Solo cuando dos agentes escriben a la vez. Rama `agente/<herramienta>-<tema>` y worktree fuera del repositorio: `git worktree add ../OpenIRP-wt/<tema> -b agente/<herramienta>-<tema>`. `git worktree list` y `git branch --list "agente/*"` hacen de tablero de reservas.

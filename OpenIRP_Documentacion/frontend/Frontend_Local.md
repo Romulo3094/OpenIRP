@@ -668,3 +668,7 @@ Panorama de incidentes permite 5/10/25/50/100 registros, cinco por defecto. Camb
 ## Revisión transversal de tablas (2026-12-09)
 
 Revisadas11 variantes. Listado Incidentes, los cuatro mantenedores y comparación permiten 5/10/25/50/100, con controles compartidos; se corrigieron cabeceras/scroll, vacíos/reintento y estados móviles. Informes con cuatro regiones/captions, estados vacíos y documento completo al imprimir.259 frontend y14 Chromium finales; revisión independiente, inventario y capturas sintéticas. No se revisó visualmente cada lista de tarjetas ni se certifica lector/impresión física. Ctrl+F5 después de conservar borradores; sin reinicios habituales ni cambios de base. [Entrega completa](../entregas/Revision_Transversal_Tablas_2026-12-09.md).
+
+## Sistema de diseño (2026-12-13)
+
+`styles.css` define en `:root` los tokens de color, tipografía, radios y foco; el resto de las hojas los consume. Tamaño mínimo de texto 12 px, anillo de foco único, `.ux-danger` para acciones destructivas, insignias de severidad con la forma de las de estado, pestaña activa en Mantenedores y sprite SVG en `index.html` (`icon()` y `arrowLabel()` en `workbench.js`). Detalle e inventario en la [guía](../entregas/Sistema_Diseno_UX_2026-12-13.md).

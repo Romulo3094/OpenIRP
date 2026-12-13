@@ -88,6 +88,8 @@ En orden cronológico:
 
 - [Revisión transversal de once variantes de tabla (2026-12-09)](entregas/Revision_Transversal_Tablas_2026-12-09.md)
 
+- [Sistema de diseño y consistencia UX/UI del frontend (2026-12-13)](entregas/Sistema_Diseno_UX_2026-12-13.md)
+
 ## Frontend
 
 - [Frontend local: acceso, incidentes y playbooks](frontend/Frontend_Local.md): documento vivo, con una sección por entrega de la web.
