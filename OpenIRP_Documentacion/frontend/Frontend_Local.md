@@ -660,3 +660,11 @@ Verificación: `npm run check` correcto y 248/248 pruebas del frontend. La prueb
 ## Manual de usuario actualizado el 9 de diciembre de 2026
 
 El [manual Word](<../manual/Manual de usuario de OpenIRP.docx>) incorpora los flujos vigentes, búsqueda global, estados, enlaces por etapa/tarea, sesión, invitaciones y recuperación SMTP, mantenedores, comparación e informes. Son 18 páginas con imágenes, tablas y diagramas; el índice y la maquetación se comprobaron visualmente. SMTP sigue pendiente de configuración. [Registro de la actualización documental](../manual/Actualizacion_Manual_Usuario_2026-12-09.md).
+
+## Tabla de Inicio y tamaño de página (2026-12-09)
+
+Panorama de incidentes permite 5/10/25/50/100 registros, cinco por defecto. Cambiar tamaño vuelve a la primera página y mantiene filtros; el retroceso usa el límite vigente y los indicadores siguen siendo globales. Cabecera corregida para que no se vean filas por encima al desplazar. Sintaxis/254 frontend y 10 recorridos Chromium sintéticos correctos; revisión independiente. La pantalla habitual ya cargó el selector sin reinicios; en pestañas anteriores, Ctrl+F5 tras conservar borradores. [Entrega y límites](../entregas/Tabla_Incidentes_Paginacion_2026-12-09.md).
+
+## Revisión transversal de tablas (2026-12-09)
+
+Revisadas11 variantes. Listado Incidentes, los cuatro mantenedores y comparación permiten 5/10/25/50/100, con controles compartidos; se corrigieron cabeceras/scroll, vacíos/reintento y estados móviles. Informes con cuatro regiones/captions, estados vacíos y documento completo al imprimir.259 frontend y14 Chromium finales; revisión independiente, inventario y capturas sintéticas. No se revisó visualmente cada lista de tarjetas ni se certifica lector/impresión física. Ctrl+F5 después de conservar borradores; sin reinicios habituales ni cambios de base. [Entrega completa](../entregas/Revision_Transversal_Tablas_2026-12-09.md).

@@ -84,6 +84,10 @@ En orden cronológico:
 - [Mejoras integrales: Docker, búsqueda, acceso privado e informes (2026-12-08)](entregas/Mejoras_Integrales_2026-12-08.md)
 - [Endurecimiento del acceso y controles de calidad (2026-12-09)](entregas/Endurecimiento_Acceso_Calidad_2026-12-09.md)
 
+- [Tabla de incidentes: cabecera y paginación (2026-12-09)](entregas/Tabla_Incidentes_Paginacion_2026-12-09.md)
+
+- [Revisión transversal de once variantes de tabla (2026-12-09)](entregas/Revision_Transversal_Tablas_2026-12-09.md)
+
 ## Frontend
 
 - [Frontend local: acceso, incidentes y playbooks](frontend/Frontend_Local.md): documento vivo, con una sección por entrega de la web.
@@ -91,8 +95,11 @@ En orden cronológico:
 
 ## Operación
 
+- [Renovación de los tres casos de práctica (2026-12-09)](operacion/Renovacion_Casos_Practica_2026-12-09.md).
+
 - [Ejecución y depuración local](operacion/Ejecucion_Depuracion_Local.md)
 - [Swagger UI local](operacion/Swagger_Local.md)
+- [Verificación de hooks Claude/Codex (2026-12-09)](operacion/Verificacion_Hooks_2026-12-09.md)
 
 ## Referencia
 
@@ -105,6 +112,8 @@ En orden cronológico:
 - Plantillas: [escenarios.json](evaluacion/escenarios.json) y [registro.csv](evaluacion/registro.csv)
 
 ## Manual
+
+- [Guía práctica de tres casos](manual/Guia_Practica_Tres_Casos_2026-12-09.md) · [Versión para leer e imprimir](manual/Guia_Practica_Tres_Casos_2026-12-09.html).
 
 - [Manual de usuario de OpenIRP (Word)](<manual/Manual de usuario de OpenIRP.docx>), con sus imágenes en [figuras/](manual/figuras/)
 - [Actualización del manual (2026-12-09)](manual/Actualizacion_Manual_Usuario_2026-12-09.md)

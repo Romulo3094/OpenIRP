@@ -1908,3 +1908,25 @@ Verificación: API completa 1476/1476 en PG17; casos afectados 11/11 en PG17 y P
 ## 88. Actualización de la guía de uso para la entrega integral (2026-12-09)
 
 Actualizado el [manual de usuario Word](<manual/Manual de usuario de OpenIRP.docx>) con las funciones de diciembre: trece etapas, búsqueda global, sesión/acceso privado, mantenedores, comparación e informes. Se conserva el flujo de evaluación, respuesta y cierre con revisión humana. Edición de 18 páginas con 10 imágenes y 10 tablas, índice actualizado y todas las páginas revisadas. SMTP continúa pendiente de configuración. Cambio documental, sin iniciar la aplicación ni modificar la base. [Registro y verificación](manual/Actualizacion_Manual_Usuario_2026-12-09.md), bitácora §74.
+
+## 89. Verificación de controles de sesión de los agentes (2026-12-09)
+
+Revisión de hooks compartidos completada con dos hallazgos de fiabilidad/cobertura: rutas relativas Codex desde subcarpetas y escrituras shell fuera del matcher de registro. Pruebas sintéticas 20/23 correctas; tres fallos por la primera causa. Pendientes corregir el lanzamiento y validar aprobación/activación desde el cliente del proyecto. Configuración original conservada; sin cambios funcionales, migraciones ni publicación. [Informe](operacion/Verificacion_Hooks_2026-12-09.md), bitácora §76.
+
+## 90. Aprendizaje operativo mediante tres casos (2026-12-09)
+
+Guía práctica de tres escenarios progresivos: phishing con cierre directo por máximo Medio, compromiso de cuenta con máximo Alto y ransomware con máximo Crítico. Reutiliza el flujo existente y exige aceptación vigente de riesgo por ORG_ADMIN en todos los cierres; los dos últimos requieren además solicitud y decisión administrativa. Desconocidos siguen Pending/null hasta evaluación explícita. Material de formación, sin ejecución empírica, modificaciones de base ni certificación de resultados. Pendiente sustituir los tres incidentes anteriores.
+
+[Guía paso a paso](manual/Guia_Practica_Tres_Casos_2026-12-09.md) · [Versión imprimible](manual/Guia_Practica_Tres_Casos_2026-12-09.html).
+
+## 91. Preparación efectiva del entorno de aprendizaje (2026-12-09)
+
+Codex ejecutó la sustitución solicitada tras respaldo privado restaurado sin red y verificado. Retirada lógica de tres incidentes mediante Descartado, cancelando la ejecución activa sin fingir cumplimiento. Conservados 42 eventos originales y 3 evidencias; creados tres casos PRÁCTICA, Registrados/revisión 1 y evaluaciones desconocidas. Verificados interfaz y base: 6 incidentes (3 históricos descartados y 3 nuevos), 51 eventos; sin cambios de usuarios, organizaciones, membresías ni playbooks. Guía MD/HTML actualizada con enlaces a casos existentes para evitar duplicados. Sin migraciones, reinicios, pruebas contra openirp_dev ni GitHub. [Operación y evidencia](operacion/Renovacion_Casos_Practica_2026-12-09.md).
+
+## 92. Corrección del panorama paginado de incidentes (2026-12-09)
+
+Codex corrigió el panorama: tamaños 5/10/25/50/100, cinco por defecto, rangos/totales, anterior/siguiente según tamaño y reinicio de página/scroll manteniendo filtros. Cabecera opaca sin espacio superior que exponga filas, también en estilos del listado. Sintaxis y 254/254 frontend; 10/10 navegador sintético tras corregir etiqueta accesible detectada en la primera pasada (7/10). Revisión independiente gpt-6.1-sol y 14/14 focalizadas, capturas finales guardadas y revisadas. No hubo escrituras de negocio en openirp_dev, cambios de API, dependencias, migraciones, reinicios habituales ni GitHub. [Alcance, archivos, uso y evidencia](entregas/Tabla_Incidentes_Paginacion_2026-12-09.md).
+
+## 93. Consistencia y validación de once variantes de tabla (2026-12-09)
+
+Codex aplicó la regla transversal solicitada: inventario de 11 variantes (panorama/listado Incidentes, cuatro mantenedores, comparación y cuatro tablas exportables). Cantidad5/10/25/50/100 y navegación en listado/mantenedores/comparación, CSS de cabeceras/scroll y estados sin partir, mantenedores con vacío/reintento/filtro retenido e informes accesibles/imprimibles sin recortar sus registros. Sintaxis y 259/259 frontend;14/14 Chromium finales tras corregir sincronización del test de logout y el ajuste visual de estados. Revisión independiente gpt-6.1-sol, inventario/métodos por variante y capturas sintéticas. Sin datos de negocio alterados, C#/migraciones, dependencias, reinicios habituales ni GitHub. [Inventario, archivos, pruebas y límites](entregas/Revision_Transversal_Tablas_2026-12-09.md).

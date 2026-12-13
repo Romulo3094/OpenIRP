@@ -1165,3 +1165,33 @@ Resultado: 18 páginas, 10 imágenes y 10 tablas; índice de páginas actualizad
 ## 75. Reorganización de la carpeta de documentación (2026-12-09)
 
 La carpeta tenía más de 60 archivos sueltos. En la raíz quedan el estado, esta bitácora, la planificación y un [índice](README.md). Las guías pasaron a subcarpetas: `iteraciones/` (Paso 26 e iteraciones 2–40, con número de dos dígitos para que se ordenen bien), `entregas/`, `frontend/`, `operacion/`, `referencia/`, `evaluacion/` y `manual/`. Los archivos se movieron con `git mv`. Los enlaces relativos de todo el repositorio, incluidas las secciones anteriores de esta bitácora, se recalcularon de forma mecánica: 0 enlaces rotos entre 979 revisados. El texto histórico no se modificó, salvo las rutas y los nombres de las iteraciones 2–9. `AGENTS.md` y la skill de entrega indican dónde va cada guía nueva.
+
+## 76. Verificación aislada de hooks Claude y Codex (2026-12-09)
+
+Codex verificó la configuración y los dos scripts compartidos sin modificarlos: 20/23 comprobaciones correctas en un repositorio temporal. Los tres fallos corresponden a SessionStart/PostToolUse/Stop de Codex al arrancar desde una subcarpeta, porque el comando usa una ruta relativa antes de que el script resuelva Git. El registro no cubre escrituras shell; se mantiene la obligación manual. La aprobación/activación de los tres hooks en el cliente no quedó acreditada; no se cambiaron aprobaciones. Sin procesos de aplicación, base ni GitHub. [Informe, mitigaciones y evidencias](operacion/Verificacion_Hooks_2026-12-09.md).
+
+## 77. Guía de aprendizaje con tres casos nuevos (2026-12-09)
+
+Codex preparó ejercicios de phishing, compromiso de cuenta y ransomware simulado: trece etapas, datos iniciales y posteriores, evaluaciones, seis tareas por guía, ejemplos de evidencia, resolución, riesgo y cierre. Contrastados formularios, catálogo y políticas; Markdown y HTML imprimible sin dependencias externas ni capturas nuevas. No se escribieron datos ni se retiraron incidentes: su sustitución sigue pendiente. Preservado el Word abierto/modificado y el trabajo previo. Verificación estructural y enlaces locales correctos; sin pruebas funcionales porque no cambió código.
+
+[Guía paso a paso](manual/Guia_Practica_Tres_Casos_2026-12-09.md) · [Versión imprimible](manual/Guia_Practica_Tres_Casos_2026-12-09.html).
+
+Verificación documental: 8 capítulos, 13 pasos, 12 tablas, 18 ejemplos de evidencia; 6 enlaces locales de referencia y 8 anclas de contenido válidos. `git diff --check` sin errores. Manifiesto con hashes y alcance en `artifacts/guia-casos-aprendizaje-20261209/verification.json`. No se realizó render visual ni prueba de los recorridos.
+
+## 78. Incidentes anteriores retirados y tres prácticas registradas (2026-12-09)
+
+Codex ejecutó la sustitución solicitada tras respaldo privado restaurado sin red y verificado. Retirada lógica de tres incidentes mediante Descartado, cancelando la ejecución activa sin fingir cumplimiento. Conservados 42 eventos originales y 3 evidencias; creados tres casos PRÁCTICA, Registrados/revisión 1 y evaluaciones desconocidas. Verificados interfaz y base: 6 incidentes (3 históricos descartados y 3 nuevos), 51 eventos; sin cambios de usuarios, organizaciones, membresías ni playbooks. Guía MD/HTML actualizada con enlaces a casos existentes para evitar duplicados. Sin migraciones, reinicios, pruebas contra openirp_dev ni GitHub. [Operación y evidencia](operacion/Renovacion_Casos_Practica_2026-12-09.md).
+
+## 79. Tabla de incidentes: tamaño de página, navegación y cabecera (2026-12-09)
+
+Codex corrigió el panorama: tamaños 5/10/25/50/100, cinco por defecto, rangos/totales, anterior/siguiente según tamaño y reinicio de página/scroll manteniendo filtros. Cabecera opaca sin espacio superior que exponga filas, también en estilos del listado. Sintaxis y 254/254 frontend; 10/10 navegador sintético tras corregir etiqueta accesible detectada en la primera pasada (7/10). Revisión independiente gpt-6.1-sol y 14/14 focalizadas, capturas finales guardadas y revisadas. No hubo escrituras de negocio en openirp_dev, cambios de API, dependencias, migraciones, reinicios habituales ni GitHub. [Alcance, archivos, uso y evidencia](entregas/Tabla_Incidentes_Paginacion_2026-12-09.md).
+
+## 80. Regla permanente de revisión transversal del frontend (2026-12-09)
+
+Por solicitud del usuario, Codex incorporó en la fuente global ~/.agents/estandar-trabajo.md (§8) y en AGENTS.md de OpenIRP (Convenciones de código) la obligación de verificar todos los elementos/pantallas con estructura, componente, patrón, CSS o lógica compartida, incluidas copias independientes, al corregir errores frontend. Se corrigen las instancias con la misma causa, preservando diferencias funcionales y permisos; la entrega debe inventariar lo revisado, resultados y cualquier pendiente, sin declarar completada una revisión con elementos sin verificar. Incluye tablas/paginación, formularios, botones, selectores, modales y navegación.
+
+Sincronización existente ejecutada para Codex y Copilot; Claude importa la fuente. Verificados regla única en cuatro archivos, importación de Claude, colas de instrucciones personalizadas preservadas y 21 roles sin cambios. Respaldos y manifiesto en artifacts/regla-revision-transversal-20261209/. No se modificó código, base ni GitHub ni se ejecutaron pruebas de aplicación; esta tarea registra una instrucción, no acredita revisión retroactiva de todo el frontend.
+
+## 81. Revisión transversal de las demás tablas del frontend (2026-12-09)
+
+Codex aplicó la regla transversal solicitada: inventario de 11 variantes (panorama/listado Incidentes, cuatro mantenedores, comparación y cuatro tablas exportables). Cantidad5/10/25/50/100 y navegación en listado/mantenedores/comparación, CSS de cabeceras/scroll y estados sin partir, mantenedores con vacío/reintento/filtro retenido e informes accesibles/imprimibles sin recortar sus registros. Sintaxis y 259/259 frontend;14/14 Chromium finales tras corregir sincronización del test de logout y el ajuste visual de estados. Revisión independiente gpt-6.1-sol, inventario/métodos por variante y capturas sintéticas. Sin datos de negocio alterados, C#/migraciones, dependencias, reinicios habituales ni GitHub. [Inventario, archivos, pruebas y límites](entregas/Revision_Transversal_Tablas_2026-12-09.md).

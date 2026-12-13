@@ -50,6 +50,10 @@ Las siguientes capacidades forman parte de la propuesta de desarrollo. Su dispon
 
 ### Gestión de incidentes
 
+Listado de Incidentes, mantenedores y comparación de versiones incorporan cantidad por página y cabeceras/scroll consistentes. Los informes mantienen todos los registros autorizados para imprimir. [Revisión de tablas](OpenIRP_Documentacion/entregas/Revision_Transversal_Tablas_2026-12-09.md).
+
+El panorama de Inicio permite elegir 5, 10, 25, 50 o 100 registros por página y navegar con Anterior/Siguiente, con indicadores globales de la consulta. [Uso y verificación](OpenIRP_Documentacion/entregas/Tabla_Incidentes_Paginacion_2026-12-09.md).
+
 - Registro de incidentes de ciberseguridad.
 - Clasificación según tipo y características.
 - Identificación de información contextual relevante.
