@@ -53,6 +53,21 @@
 #draft-workspace .draft-checkbox{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius-pill);background:var(--surface);font-size:var(--fs-sm);cursor:pointer}
 #draft-workspace .draft-checkbox:has(input:checked){background:#e5efff;border-color:#648fc5;color:#164075}
 #draft-workspace .draft-checkbox input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--primary)}
+.draft-controls{margin-top:16px;padding:14px 16px;border:1px solid var(--border-subtle);border-radius:var(--radius);background:var(--surface)}
+.draft-controls h5,.pb-controls h5{margin:0 0 4px;font-size:var(--fs-md)}
+.draft-controls>p{margin:0 0 12px;color:var(--muted);font-size:var(--fs-sm);line-height:1.5}
+.draft-controls>.draft-controls-missing,.pb-controls-missing{padding:8px 12px;border-left:4px solid #b58b22;background:#fff4ce;color:#684b00}
+.draft-control-rows{display:grid;gap:12px}
+.draft-control-rows:not(:empty){margin-bottom:12px}
+#draft-form .draft-control{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;min-width:0;margin:0!important;padding:12px 14px!important;border:1px solid var(--border-subtle)!important;border-radius:var(--radius)}
+#draft-workspace .draft-section .draft-control .field{align-content:start}
+.draft-control legend{padding:0 6px;font-size:var(--fs-sm);font-weight:700}
+.draft-control small,.pb-controls small{display:block;color:var(--muted);font-size:var(--fs-xs);line-height:1.5}
+.draft-control .draft-remove-control{justify-self:end;grid-column:1/-1}
+.pb-controls{margin-top:12px;padding:10px 14px;border-left:4px solid var(--primary);background:#f1f6ff}
+.pb-controls ul{display:grid;gap:8px;margin:0;padding-left:18px;line-height:1.5}
+.pb-step-body>.pb-controls-missing{margin:12px 0 0;font-size:var(--fs-sm)}
+@media(max-width:760px){#draft-form .draft-control{grid-template-columns:1fr}}
 .draft-row-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle)}
 .draft-moves{display:flex;gap:8px}
 #home-view .draft-remove{margin-left:auto}

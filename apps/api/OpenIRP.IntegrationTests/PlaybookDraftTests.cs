@@ -21,10 +21,13 @@ public sealed partial class IdentityAdministrationTests
         return await action(scope.ServiceProvider.GetRequiredService<IPlaybookDraftService>());
     }
 
+    private static PlaybookStepControl StepControl(string text = "Comprobar la capacidad de aislamiento", string term = "capacidad") =>
+        new(text, "aislar los equipos", "Control sintético de prueba", [term]);
+
     private async Task<PlaybookDraftContent> DraftContent() => new("Procedimiento privado", await IncidentCategoryId(),
         "Objetivo confidencial", "Instrucciones privadas", [
             new("DETECT", 10, "Análisis", "Preservar antecedentes", true, false, true),
-            new("CONTAIN", 20, "Contención", "Aislamiento autorizado", true, true, true),
+            new("CONTAIN", 20, "Contención", "Aislamiento autorizado", true, true, true, [StepControl()]),
             new("RECOVER", 30, "Recuperación", "Validar recuperación", false, false, false)],
         [new("DETECT", "CONTAIN"), new("CONTAIN", "RECOVER")],
         [new(await CapabilityId(), null, PlaybookRequirementLevel.Required),

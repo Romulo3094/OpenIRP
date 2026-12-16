@@ -19,7 +19,7 @@ public sealed partial class IdentityAdministrationTests
 {
     private async Task<(ExecutionFixture Fixture,ExecutionItem Run)> DependencySeed(bool controls=false)
     {
-        var f=await ExecutionSeed(customize:controls?c=>c with{Steps=c.Steps.Select((s,i)=>s with{RequiresApproval=i==1,RequiresEvidence=i==1}).ToList()}:null);
+        var f=await ExecutionSeed(customize:controls?c=>c with{Steps=c.Steps.Select((s,i)=>s with{RequiresApproval=i==1,RequiresEvidence=i==1,Controls=i==1?[StepControl()]:null}).ToList()}:null);
         var e=await BeginExecution(f);e=await AssignTask(f,e,e.Tasks[0].Id);e=await AskSkip(f,e);e=await DecideSkip(f,e,await LastSkipRequest(f,e));
         e=await AssignTask(f,e,e.Tasks[1].Id);return(f,e);
     }

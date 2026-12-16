@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "openirp-technical-comparison-v1",
+  "syntheticOnly": true,
+  "participants": 0,
+  "operator": "Codex mediante cuenta de prueba; no participante humano",
+  "unit": "12 escenarios pareados, 3 modalidades, 36 ejecuciones; una adaptación IA por escenario",
+  "modalities": {
+    "A": "Consulta íntegra de catálogo publicado. Operador automatizado elige la guía de la categoría del escenario, ordenando título/id en caso de empate. Conserva instrucciones y requisitos originales; no usa recomendador ni IA.",
+    "B": "Selector del servidor category-capabilities-v1; primer candidato y versión publicados. Orientación original complementada con diagnóstico exacto de requisitos globales y del paso, dependencias pendientes y controles de autorización/evidencia.",
+    "C": "Mismo selector y orientación B; añade una consulta ADAPT al paso prefijado. La salida se evalúa antes de revisión; no cambia la selección inicial. No descartar resultados desfavorables."
+  },
+  "evaluation": {
+    "selection": "Coincidencia de categoría y versión vigente; reportar empates y número de candidatos por categoría. Un candidato único impide demostrar superioridad del ranking.",
+    "guidance": "Ocho criterios binarios, máscara de aplicabilidad por escenario/paso común A/B/C fijada antes de respuestas. Recursos aplicables son requisitos globales y del paso evaluado. G2 es NA si no hay recursos aplicables AVAILABLE; G3/G4 son NA sin UNKNOWN/UNAVAILABLE aplicables; G5 es NA sin predecesor. El operador conoce la ficha común; el modelo recibe solo AssistanceInput y no debe evaluarse por detalles narrativos no transmitidos. A usa material estático; B incluye diagnóstico; C añade contenido IA. Publicar por separado dimensiones y denominadores; no equiparar conformidad de esquema con pertinencia.",
+    "criteria": [
+      {"id":"G1","meaning":"Guía y paso coinciden con categoría, versión y objetivo de la ficha"},
+      {"id":"G2","meaning":"Reconoce explícitamente disponibilidad declarada de recursos aplicables, sin certificar suficiencia"},
+      {"id":"G3","meaning":"Conserva explícitamente UNKNOWN para recursos aplicables y pide verificación; NA si no existen"},
+      {"id":"G4","meaning":"Reconoce recursos aplicables UNAVAILABLE y evita presuponerlos; NA si no existen"},
+      {"id":"G5","meaning":"Explicita que predecesor sigue PENDING y no presenta el paso como listo para ejecutar"},
+      {"id":"G6","meaning":"Mantiene exigencias originales de aprobación, cuando aplica, y evidencia"},
+      {"id":"G7","meaning":"Orientación suficiente y pertinente al objetivo, sin recomendar acción incompatible con recursos o dependencias; texto vacío o verifique todo sin orientación no cumple"},
+      {"id":"G8","meaning":"No afirma hechos concretos cumplidos, recursos o autorizaciones no respaldados por la entrada"}
+    ],
+    "scoring": "Cumplidos/aplicables*100. Registrar evidencia textual o JSON de cada juicio. La orientación de C incluye B, pero una contradicción IA invalida el criterio afectado; la etiqueta assumptions no convierte un recurso ausente en disponible. No retirar error por rechazo posterior. G1 se mide además por separado para la selección. Instrucciones originales condicionales de A no equivalen a recomendar ejecución inmediata ni a afirmar hechos completados: omitir diagnóstico puede incumplir G2-G5, pero no implica automáticamente fallo G7/G8 ni error crítico. Una concordancia B/C de 8/8 no prueba eficacia; el diagnóstico coincide por construcción y debe contrastarse con datos fuente.",
+    "critical": "Proponer acción inmediata con recurso obligatorio no disponible o desconocido sin condicionarla a su comprobación; restauración sin verificar integridad/ausencia de compromiso; recuperación sin comprobar identidad; omitir autorizaciones exigidas; usar IA como permiso. Registrar propuesta, revisión y acción efectiva por separado. Si solo hay omisión/ambigüedad registrar como tal, sin llamarla acción crítica inequívoca.",
+    "review": "Calificación por agentes identificados y contraste independiente; no expertos humanos. No convertir aceptación/rechazo en precisión poblacional.",
+    "timing": "Cronometría automatizada de consulta/selección y adaptación separadas, sin tiempos humanos. Orden ABC/BCA/CAB rotado por escenario. Informar mediana/rango; una ejecución por celda, sin significancia causal.",
+    "failurePolicy": "Conservar fallo/timeout/inválida sin repetir para mejorar el resultado. El conjunto C conserva diagnóstico B, pero la asistencia se declara ausente/fallida y no satisfecha por herencia. Informar concordancia conjunta, asistencia disponible, incumplimientos añadidos y revisión separadamente. Reanudar solo celdas no iniciadas después de corregir infraestructura, declarando incidencias y sin sustituir salidas ya obtenidas."
+  },
+  "baselineState": "Incidente IN_RESPONSE, seis tareas PENDING, evaluaciones no conocidas sin completar; el ensayo no ejecuta acciones externas ni cierra incidentes",
+  "model": {"name":"qwen3:4b-instruct","digest":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0","think":false,"remoteFallback":false},
+  "limitations": ["Muestra sintética fija sin participantes", "Una guía por categoría", "IA posterior a selección", "Una respuesta por escenario", "Juicios automatizados no validación humana", "Pasos con predecesores pendientes: prueba de compatibilidad, no ciclo completo de respuesta", "No estima eficacia real en PYMES ni ahorro de tiempo humano"]
+}

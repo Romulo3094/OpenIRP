@@ -1,10 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { confirmExecutionStart, startExecutionBody } from '../public/incident-executions.js';
+import { confirmExecutionStart, startExecutionBody, validateRecommendations } from '../public/incident-executions.js';
 import { resolveRoute } from '../server.mjs';
 
 const uuid = suffix => '11111111-1111-4111-8111-' + String(suffix).padStart(12, '0');
 const incident = { id: uuid(1), organizationId: uuid(2), categoryId: uuid(3), status: 'IN_RESPONSE', revision: 7 };
+
+test('recommendation receipt binds tenant, incident, revision and never authorizes execution', () => {
+  const result = { organizationId: incident.organizationId, incidentId: incident.id, incidentRevision: 7,
+    ruleVersion: 'category-capabilities-v1', authorizesExecution: false,
+    items: [{ playbookId: uuid(4), versionId: uuid(5), versionNumber: 1, playbookRevision: 3,
+      title: 'Guía', visibility: 'PUBLIC', requiredCoverage: 'Unknown', rank: 1,
+      requirements: [{ capabilityId: uuid(6), code: 'BACKUPS', stepId: null, level: 'Required', coverage: 'Unknown', availability: 'Unknown' }] }] };
+  assert.equal(validateRecommendations(result, incident), result);
+  for (const patch of [{ organizationId: uuid(99) }, { incidentId: uuid(99) }, { incidentRevision: 8 },
+    { authorizesExecution: true }, { items: [...result.items, ...result.items] }]) {
+    assert.throws(() => validateRecommendations({ ...result, ...patch }, incident));
+  }
+  for (const patch of [{ rank: 2 }, { visibility: 'OTHER' }, { requiredCoverage: 'Safe' },
+    { requirements: [{ ...result.items[0].requirements[0], availability: 'Low' }] }]) {
+    assert.throws(() => validateRecommendations({ ...result, items: [{ ...result.items[0], ...patch }] }, incident));
+  }
+});
+
+test('gateway exposes recommendation reads only for exact scoped path and GET', () => {
+  const base = `/api/organizations/${incident.organizationId}/incidents/${incident.id}/playbook-recommendations`;
+  const route = (path, method) => resolveRoute(new URL(path, 'https://localhost'), method);
+  assert.equal(route(base, 'GET'), 'GET');
+  assert.equal(route(base, 'POST'), null);
+  assert.equal(route(base + '?force=true', 'GET'), null);
+  assert.equal(route(base.replace(incident.id, 'invalid'), 'GET'), undefined);
+});
 const steps = [1, 2].map(position => ({
   id: uuid(position + 7), code: 'STEP' + position, position, phase: 'Análisis', instructions: 'Validar',
   isRequired: true, requiresApproval: false, requiresEvidence: true

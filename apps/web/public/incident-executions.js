@@ -8,6 +8,26 @@ const positive = value => Number.isSafeInteger(value) && value > 0;
 const nullableId = value => value === null || isUuid(value);
 const date = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
 
+export function validateRecommendations(result, incident) {
+  const coverage = ['DeclaredAvailable', 'Unavailable', 'Unknown', 'InactiveCatalog'];
+  if (result?.organizationId !== incident.organizationId || result.incidentId !== incident.id ||
+      result.incidentRevision !== incident.revision || result.ruleVersion !== 'category-capabilities-v1' ||
+      result.authorizesExecution !== false || !Array.isArray(result.items) ||
+      new Set(result.items.map(row => row?.playbookId)).size !== result.items.length ||
+      result.items.some((row, index) => !isUuid(row?.playbookId) || !isUuid(row.versionId) ||
+        !positive(row.versionNumber) || !positive(row.playbookRevision) || row.rank !== index + 1 ||
+        typeof row.title !== 'string' || !row.title.trim() || row.title.length > 200 ||
+        !['PUBLIC', 'PRIVATE'].includes(row.visibility) ||
+        !['NoRequiredCapabilities', 'DeclaredAvailable', 'Unknown', 'Gaps'].includes(row.requiredCoverage) ||
+        !Array.isArray(row.requirements) || row.requirements.length > 300 ||
+        row.requirements.some(req => !isUuid(req?.capabilityId) || !nullableId(req.stepId) ||
+          typeof req.code !== 'string' || !req.code || !['Required', 'Recommended'].includes(req.level) ||
+          !coverage.includes(req.coverage) || !['Available', 'Unavailable', 'Unknown'].includes(req.availability)))) {
+    throw new Error('Recomendaciones inválidas o contexto desactualizado. Actualiza las ejecuciones.');
+  }
+  return result;
+}
+
 export function executionPath(organization, incident) {
   if (!isUuid(organization) || !isUuid(incident)) throw new Error('Identificadores de ejecución inválidos.');
   return `/api/organizations/${organization}/incidents/${incident}/executions`;
@@ -83,6 +103,41 @@ export function confirmExecutionStart(run, incident, source) {
 }
 
 export const executionMethods = {
+  async executionRecommendations() {
+    const s = this.state;
+    if (s.phase !== 'executions' || s.executionMode !== 'select' || s.executionLoading || s.conflict || s.uncertain) return;
+    const generation = this.generation;
+    this.emit({ executionLoading: true, executionRecommendations: null, executionIssue: '' });
+    try {
+      const result = await this.api.request(`/api/organizations/${s.organization}/incidents/${s.item.id}/playbook-recommendations`);
+      const checked = validateRecommendations(result, s.item);
+      if (this.current(generation)) this.emit({ executionRecommendations: checked });
+    } catch (error) {
+      if (this.current(generation)) this.executionFailure(error, 'No se pudo confirmar la recomendación. Actualiza las ejecuciones.');
+    } finally {
+      if (this.current(generation)) this.emit({ executionLoading: false });
+    }
+  },
+
+  async chooseRecommendedSource(id) {
+    const s = this.state;
+    const candidate = s.executionRecommendations?.items.find(row => row.playbookId === id);
+    if (!candidate || s.phase !== 'executions' || s.executionMode !== 'select' || s.executionLoading || s.conflict || s.uncertain) return;
+    const generation = this.generation;
+    const scope = candidate.visibility === 'PUBLIC' ? 'public' : 'private';
+    this.emit({ executionLoading: true, executionSource: null, executionIssue: '' });
+    try {
+      const path = scopePath(s.organization, scope).replace(/\/published$/, '');
+      const source = validateCurrent(await this.api.request(path + '/' + id + '/current'), s.organization, scope, id);
+      if (source.versionId !== candidate.versionId || source.playbook.revision !== candidate.playbookRevision ||
+          source.playbook.categoryId !== s.item.categoryId) throw new Error('Publicación modificada.');
+      if (this.current(generation)) this.emit({ executionSource: source });
+    } catch (error) {
+      if (this.current(generation)) this.executionFailure(error, 'La publicación cambió o no está disponible. Actualiza las ejecuciones.');
+    } finally {
+      if (this.current(generation)) this.emit({ executionLoading: false });
+    }
+  },
   async openExecutions(id = this.state.item?.id) {
     const { organization } = this.state;
     if (!id || this.state.phase.startsWith('saving')) return;

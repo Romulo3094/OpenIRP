@@ -49,7 +49,8 @@ public sealed partial class IncidentService
         var category=await db.IncidentCategories.Where(c=>c.Id==scope.Parent.CategoryId).Select(c=>c.Code).SingleAsync(ct);var i=scope.Parent;
         var input=new AssistanceInput(OllamaLocalAssistant.SchemaVersion,category,i.Severity?.ToString(),i.MaximumSeverityReached?.ToString(),
             i.ConfidentialityImpact?.ToString(),i.IntegrityImpact?.ToString(),i.AvailabilityImpact?.ToString(),i.Scope?.ToString(),i.OperationalImpact?.ToString(),i.AssessedCriticality?.ToString(),
-            step.Code,step.Phase,step.Instructions,scope.Task.Status,step.IsRequired,step.RequiresApproval,step.RequiresEvidence,capabilities,dependencies);
+            step.Code,step.Phase,step.Instructions,scope.Task.Status,step.IsRequired,step.RequiresApproval,step.RequiresEvidence,capabilities,dependencies,
+            adapt?OpenIRP.Application.Playbooks.PlaybookStepControls.Parse(step.ControlsJson):null);
         if(!OllamaLocalAssistant.FitsInputBudget(input,adapt))throw Error(409,"ai_context_too_large");
         return new(task,i.Revision,scope.Run.Revision,await RiskContext(org,inc,ct),input) {Kind=adapt?"ADAPT_STEP":"EXPLAIN_STEP"};
     }
@@ -76,7 +77,7 @@ public sealed partial class IncidentService
             catch(OperationCanceledException)when(ct.IsCancellationRequested){throw;}
             catch{reply=new("unconfigured",null,"UNAVAILABLE","ai_unavailable",null);}
             clock.Stop();
-            if(reply.Outcome=="VALID"&&!OllamaLocalAssistant.ValidExplanation(reply.Recommendation,snapshot.Input.StepCode))reply=reply with{Outcome="INVALID",ErrorCode="ai_invalid_output",Recommendation=null};
+            if(reply.Outcome=="VALID"&&!(adapt ? OllamaLocalAssistant.ValidAdaptation(reply.Recommendation,snapshot.Input.StepCode) : OllamaLocalAssistant.ValidExplanation(reply.Recommendation,snapshot.Input.StepCode)))reply=reply with{Outcome="INVALID",ErrorCode="ai_invalid_output",Recommendation=null};
             if(reply.Outcome is not ("VALID" or "INVALID" or "UNAVAILABLE"))reply=new("unconfigured",null,"UNAVAILABLE","ai_invalid_provider_reply",null);
             var errors=new[]{"ai_disabled","ai_invalid_configuration","ai_busy","ai_unavailable","ai_invalid_transport","ai_local_model_missing","ai_invalid_output","ai_timeout","ai_invalid_provider_reply","ai_context_too_large","ai_reasoning_output_rejected"};
             if(reply.Model is not ("qwen3:4b-instruct" or "unconfigured"))reply=reply with{Model="unconfigured"};

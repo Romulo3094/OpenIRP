@@ -19,7 +19,7 @@ public sealed partial class IdentityAdministrationTests
         var seed = await Seed(); var incident = await RegisterIncident(seed.Admin, seed.Org.Id);
         await InScope(async (_, db) => { await db.GetService<IMigrator>().MigrateAsync("20261023220910_IncidentLifecycleClosure"); await db.Database.MigrateAsync(); return true; });
         Assert.Equal(incident.Id, (await Incidents(s => s.GetAsync(seed.Admin, seed.Org.Id, incident.Id))).Id);
-        var content = await DraftContent(); var draft = await Playbooks(s => s.CreateAsync(seed.Admin, seed.Org.Id, new(content)));
+        var content = await DraftContent(); var draft = await Playbooks(s => s.CreateAsync(seed.Admin, seed.Org.Id, new(content))); await ForgetStepControls();
         var error = await Assert.ThrowsAsync<PostgresException>(() => InScope(async (_, db) =>
             { await db.GetService<IMigrator>().MigrateAsync("20261023220910_IncidentLifecycleClosure"); return true; }));
         Assert.Contains("Cannot roll back playbook drafts", error.MessageText);

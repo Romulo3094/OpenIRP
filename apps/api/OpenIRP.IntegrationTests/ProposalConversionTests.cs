@@ -34,7 +34,8 @@ public sealed partial class IdentityAdministrationTests
             Assert.Equal("DRAFT",target.Status);Assert.Equal(1,target.VersionNumber);Assert.Equal(1,target.Playbook.Revision);Assert.Null(target.Playbook.CurrentPublishedVersionId);
             Assert.Equal(f.Playbook.VersionId,target.Playbook.SourceVersionId);Assert.Equal(f.Playbook.Playbook.Revision,target.Playbook.SourceRevision);Assert.Equal(decision.TargetVersionId,target.VersionId);
             Assert.Equal(expected.Title,target.Playbook.Title);Assert.Equal(expected.Objective,target.Objective);Assert.Equal(expected.Instructions,target.Instructions);
-            Assert.Equal(expected.Steps,target.Steps.Select(s=>new PlaybookStepInput(s.Code,s.Position,s.Phase,s.Instructions,s.IsRequired,s.RequiresApproval,s.RequiresEvidence)).ToArray());
+            Assert.Equal(JsonSerializer.Serialize(expected.Steps),JsonSerializer.Serialize(target.Steps.Select(s=>new PlaybookStepInput(s.Code,s.Position,s.Phase,s.Instructions,s.IsRequired,s.RequiresApproval,s.RequiresEvidence,PlaybookStepControls.Normalize(s.Controls)))));
+            Assert.Contains(target.Steps,s=>s.Controls.Count==1);Assert.DoesNotContain("capacidad de aislamiento",stored.ContextJson);
             var codes=target.Steps.ToDictionary(s=>s.Id,s=>s.Code);
             Assert.Equal(expected.Dependencies.OrderBy(d=>d.PredecessorCode).ThenBy(d=>d.SuccessorCode),target.Dependencies.Select(d=>new PlaybookDependencyInput(codes[d.PredecessorId],codes[d.SuccessorId])).OrderBy(d=>d.PredecessorCode).ThenBy(d=>d.SuccessorCode));
             Assert.Equal(expected.Requirements.OrderBy(r=>r.StepCode).ThenBy(r=>r.CapabilityId),target.Requirements.Select(r=>new PlaybookRequirementInput(r.CapabilityId,r.StepId is null?null:codes[r.StepId.Value],r.Level)).OrderBy(r=>r.StepCode).ThenBy(r=>r.CapabilityId));

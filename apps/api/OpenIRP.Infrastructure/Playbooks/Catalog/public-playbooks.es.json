@@ -22,7 +22,25 @@
         "instructions": "Preservar el correo original y sus cabeceras. Identificar destinatarios, enlaces, adjuntos e interacción del usuario. Analizar muestras solo en un entorno aislado.",
         "isRequired": true,
         "requiresApproval": false,
-        "requiresEvidence": true
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Preservar el correo original y sus cabeceras",
+            "beforeAction": "analizar, mover o eliminar el mensaje",
+            "source": "Instrucción del paso, adaptada de IRM-16 Phishing (CERT Société Générale)",
+            "terms": [
+              "cabeceras"
+            ]
+          },
+          {
+            "text": "Analizar las muestras solo en un entorno aislado",
+            "beforeAction": "abrir enlaces o adjuntos",
+            "source": "Instrucción del paso, adaptada de IRM-16 Phishing (CERT Société Générale)",
+            "terms": [
+              "aislado"
+            ]
+          }
+        ]
       },
       {
         "code": "CONTAIN",
@@ -31,7 +49,25 @@
         "instructions": "Con autorización, bloquear indicadores confirmados y poner en cuarentena los mensajes de la campaña. Registrar alcance, impacto y reversión. Advertir a los destinatarios por un canal confiable.",
         "isRequired": true,
         "requiresApproval": true,
-        "requiresEvidence": true
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Confirmar los indicadores de la campaña",
+            "beforeAction": "bloquearlos o poner mensajes en cuarentena",
+            "source": "Instrucción del paso, adaptada de IRM-16 Phishing (CERT Société Générale)",
+            "terms": [
+              "indicadores"
+            ]
+          },
+          {
+            "text": "Registrar el alcance, el impacto y la reversión de cada medida",
+            "beforeAction": "dar por terminada la contención",
+            "source": "Instrucción del paso, adaptada de IRM-16 Phishing (CERT Société Générale)",
+            "terms": [
+              "reversión"
+            ]
+          }
+        ]
       },
       {
         "code": "REMEDIATE",
@@ -40,7 +76,25 @@
         "instructions": "Si hubo exposición de credenciales, activar el procedimiento de compromiso de cuenta. Si se ejecutó un adjunto, escalar al equipo de análisis de malware.",
         "isRequired": true,
         "requiresApproval": true,
-        "requiresEvidence": true
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Determinar si hubo exposición de credenciales",
+            "beforeAction": "dar por terminada la erradicación",
+            "source": "Instrucción del paso, adaptada de IRM-16 Phishing (CERT Société Générale)",
+            "terms": [
+              "credenciales"
+            ]
+          },
+          {
+            "text": "Determinar si se ejecutó algún adjunto",
+            "beforeAction": "dar por terminada la erradicación",
+            "source": "Instrucción del paso, adaptada de IRM-16 Phishing (CERT Société Générale)",
+            "terms": [
+              "adjunto"
+            ]
+          }
+        ]
       },
       {
         "code": "RECOVER",
@@ -49,7 +103,26 @@
         "instructions": "Comprobar que cesaron los mensajes y accesos maliciosos; vigilar dominios y cuentas afectados. Validar los servicios antes de retirar medidas temporales.",
         "isRequired": true,
         "requiresApproval": true,
-        "requiresEvidence": true
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Comprobar que cesaron los mensajes y accesos maliciosos",
+            "beforeAction": "retirar medidas temporales",
+            "source": "Instrucción del paso, adaptada de IRM-16 Phishing (CERT Société Générale)",
+            "terms": [
+              "mensajes",
+              "accesos"
+            ]
+          },
+          {
+            "text": "Validar los servicios",
+            "beforeAction": "retirar medidas temporales",
+            "source": "Instrucción del paso, adaptada de IRM-16 Phishing (CERT Société Générale)",
+            "terms": [
+              "servicios"
+            ]
+          }
+        ]
       },
       {
         "code": "LESSONS",
@@ -124,7 +197,18 @@
         "instructions": "Preservar registros de autenticación y auditoría, correos y reglas del buzón. Delimitar cuentas, privilegios, datos expuestos y posibles transacciones fraudulentas.",
         "isRequired": true,
         "requiresApproval": false,
-        "requiresEvidence": true
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Preservar los registros de autenticación y las reglas del buzón",
+            "beforeAction": "modificar la cuenta o el buzón",
+            "source": "Instrucción del paso, adaptada de IRM-22 Business Email Compromise (CERT Société Générale)",
+            "terms": [
+              "registros",
+              "buzón"
+            ]
+          }
+        ]
       },
       {
         "code": "CONTAIN",
@@ -133,7 +217,25 @@
         "instructions": "Con autorización, restringir la cuenta afectada, revocar sesiones y tokens y cambiar credenciales desde un equipo confiable. Verificar que el administrador de recuperación no esté comprometido.",
         "isRequired": true,
         "requiresApproval": true,
-        "requiresEvidence": true
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Verificar que el administrador de recuperación no esté comprometido",
+            "beforeAction": "cambiar credenciales",
+            "source": "Instrucción del paso, adaptada de IRM-22 Business Email Compromise (CERT Société Générale)",
+            "terms": [
+              "administrador"
+            ]
+          },
+          {
+            "text": "Usar un equipo confiable",
+            "beforeAction": "cambiar credenciales",
+            "source": "Instrucción del paso, adaptada de IRM-22 Business Email Compromise (CERT Société Générale)",
+            "terms": [
+              "equipo confiable"
+            ]
+          }
+        ]
       },
       {
         "code": "REMEDIATE",
@@ -142,7 +244,25 @@
         "instructions": "Retirar reglas, delegaciones y permisos de aplicaciones no autorizados. Revisar mecanismos de recuperación y MFA. Corregir el acceso inicial y verificar cuentas relacionadas.",
         "isRequired": true,
         "requiresApproval": true,
-        "requiresEvidence": true
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Revisar los mecanismos de recuperación y la MFA",
+            "beforeAction": "dar por corregido el acceso",
+            "source": "Instrucción del paso, adaptada de IRM-22 Business Email Compromise (CERT Société Générale)",
+            "terms": [
+              "MFA"
+            ]
+          },
+          {
+            "text": "Verificar las cuentas relacionadas",
+            "beforeAction": "dar por terminada la erradicación",
+            "source": "Instrucción del paso, adaptada de IRM-22 Business Email Compromise (CERT Société Générale)",
+            "terms": [
+              "cuentas relacionadas"
+            ]
+          }
+        ]
       },
       {
         "code": "RECOVER",
@@ -151,7 +271,33 @@
         "instructions": "Restituir acceso gradualmente tras comprobar identidad y controles de autenticación. Vigilar actividad anómala. Ante fraude, coordinar con finanzas y el banco mediante contactos verificados.",
         "isRequired": true,
         "requiresApproval": true,
-        "requiresEvidence": true
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Comprobar la identidad de la persona titular",
+            "beforeAction": "restituir el acceso",
+            "source": "Instrucción del paso, adaptada de IRM-22 Business Email Compromise (CERT Société Générale)",
+            "terms": [
+              "identidad"
+            ]
+          },
+          {
+            "text": "Comprobar los controles de autenticación",
+            "beforeAction": "restituir el acceso",
+            "source": "Instrucción del paso, adaptada de IRM-22 Business Email Compromise (CERT Société Générale)",
+            "terms": [
+              "autenticación"
+            ]
+          },
+          {
+            "text": "Usar contactos verificados",
+            "beforeAction": "coordinar con el banco ante un fraude",
+            "source": "Instrucción del paso, adaptada de IRM-22 Business Email Compromise (CERT Société Générale)",
+            "terms": [
+              "contactos verificados"
+            ]
+          }
+        ]
       },
       {
         "code": "LESSONS",
@@ -226,7 +372,25 @@
         "instructions": "Priorizar aislamiento de red de equipos afectados y protección de respaldos. Registrar decisiones; evitar apagados o reinicios improvisados que destruyan evidencia volátil. Escalar si el aislamiento no es viable.",
         "isRequired": true,
         "requiresApproval": true,
-        "requiresEvidence": true
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Proteger los respaldos",
+            "beforeAction": "dar por terminada la contención",
+            "source": "Instrucción del paso, adaptada de IRM-17 Ransomware (CERT Société Générale)",
+            "terms": [
+              "respaldos"
+            ]
+          },
+          {
+            "text": "Evitar apagados o reinicios improvisados que destruyan evidencia volátil",
+            "beforeAction": "intervenir los equipos afectados",
+            "source": "Instrucción del paso, adaptada de IRM-17 Ransomware (CERT Société Générale)",
+            "terms": [
+              "evidencia volátil"
+            ]
+          }
+        ]
       },
       {
         "code": "IDENTIFY",
@@ -235,7 +399,18 @@
         "instructions": "Preservar notas de rescate, registros e indicadores. Determinar equipos, cuentas, recursos compartidos y posible exfiltración; buscar el acceso inicial y movimiento lateral.",
         "isRequired": true,
         "requiresApproval": false,
-        "requiresEvidence": true
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Preservar las notas de rescate, los registros y los indicadores",
+            "beforeAction": "modificar o limpiar los equipos",
+            "source": "Instrucción del paso, adaptada de IRM-17 Ransomware (CERT Société Générale)",
+            "terms": [
+              "notas de rescate",
+              "registros"
+            ]
+          }
+        ]
       },
       {
         "code": "REMEDIATE",
@@ -244,7 +419,26 @@
         "instructions": "Conservar evidencia antes de reconstruir. Eliminar persistencia y accesos del atacante, corregir vulnerabilidades y renovar credenciales afectadas desde sistemas confiables.",
         "isRequired": true,
         "requiresApproval": true,
-        "requiresEvidence": true
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Conservar la evidencia",
+            "beforeAction": "reconstruir los sistemas",
+            "source": "Instrucción del paso, adaptada de IRM-17 Ransomware (CERT Société Générale)",
+            "terms": [
+              "evidencia"
+            ]
+          },
+          {
+            "text": "Renovar las credenciales afectadas desde sistemas confiables",
+            "beforeAction": "dar por eliminado el acceso del atacante",
+            "source": "Instrucción del paso, adaptada de IRM-17 Ransomware (CERT Société Générale)",
+            "terms": [
+              "credenciales",
+              "confiables"
+            ]
+          }
+        ]
       },
       {
         "code": "RECOVER",
@@ -253,7 +447,34 @@
         "instructions": "Validar integridad y ausencia de compromiso en respaldos y destino. Restaurar en entorno aislado, probar servicios y reconectar gradualmente con monitoreo. Detenerse si reaparecen indicadores.",
         "isRequired": true,
         "requiresApproval": true,
-        "requiresEvidence": true
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Validar la integridad de los respaldos y que no estén comprometidos",
+            "beforeAction": "restaurar",
+            "source": "Instrucción del paso, adaptada de IRM-17 Ransomware (CERT Société Générale)",
+            "terms": [
+              "integridad",
+              "respaldos"
+            ]
+          },
+          {
+            "text": "Restaurar y probar primero en un entorno aislado",
+            "beforeAction": "reconectar los servicios",
+            "source": "Instrucción del paso, adaptada de IRM-17 Ransomware (CERT Société Générale)",
+            "terms": [
+              "aislado"
+            ]
+          },
+          {
+            "text": "Detener la recuperación si reaparecen indicadores",
+            "beforeAction": "continuar la reconexión",
+            "source": "Instrucción del paso, adaptada de IRM-17 Ransomware (CERT Société Générale)",
+            "terms": [
+              "indicadores"
+            ]
+          }
+        ]
       },
       {
         "code": "LESSONS",
@@ -302,6 +523,185 @@
         "capabilityCode": "BACKUPS",
         "stepCode": "RECOVER",
         "level": "Required"
+      },
+      {
+        "capabilityCode": "SECURITY_LOGS",
+        "stepCode": "IDENTIFY",
+        "level": "Recommended"
+      }
+    ]
+  },
+  {
+    "key": "malware",
+    "categoryCode": "MALWARE",
+    "title": "Malware sin ransomware · Respuesta inicial",
+    "objective": "Investigar y contener código malicioso en equipos sin presumir cifrado ni disponibilidad de herramientas.",
+    "instructions": "OpenIRP starter:malware:v1\nElaboración propia de OpenIRP. Orientación técnica: Souppaya y Scarfone (2013), NIST SP 800-83 Rev. 1, https://doi.org/10.6028/NIST.SP.800-83r1 . No reproduce texto del informe ni implica aprobación de NIST. Contenido propio ofrecido bajo CC BY 3.0 Unported, https://creativecommons.org/licenses/by/3.0/ .\nProcedimiento manual: preservar evidencia, comprobar recursos y obtener autorización antes de actuar. No ejecutar muestras en equipos de trabajo. Desconocido no equivale a seguro; escalar si faltan medios. Revisar riesgo residual antes del cierre.",
+    "steps": [
+      {
+        "code": "PREPARE",
+        "position": 10,
+        "phase": "Preparación",
+        "instructions": "Confirmar responsables y soporte técnico. Registrar recursos de análisis disponibles y los que se desconocen; acordar autorización y canal de escalamiento.",
+        "isRequired": true,
+        "requiresApproval": false,
+        "requiresEvidence": true
+      },
+      {
+        "code": "IDENTIFY",
+        "position": 20,
+        "phase": "Identificación",
+        "instructions": "Preservar registros y muestras sin ejecutarlas. Delimitar equipos e indicadores confirmados. Analizar solo en entorno aislado por personal competente; sin EDR, solicitar registros al soporte o escalar, sin suponer visibilidad completa.",
+        "isRequired": true,
+        "requiresApproval": false,
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Preservar registros y muestras sin ejecutarlas",
+            "beforeAction": "iniciar el análisis",
+            "source": "Instrucción del paso; orientación de NIST SP 800-83 Rev. 1",
+            "terms": [
+              "muestras"
+            ]
+          },
+          {
+            "text": "Analizar solo en un entorno aislado y con personal competente",
+            "beforeAction": "examinar las muestras",
+            "source": "Instrucción del paso; orientación de NIST SP 800-83 Rev. 1",
+            "terms": [
+              "aislado"
+            ]
+          }
+        ]
+      },
+      {
+        "code": "CONTAIN",
+        "position": 30,
+        "phase": "Contención",
+        "instructions": "Con autorización y evidencia, aislar equipos afectados mediante capacidad comprobada; si no existe, acordar contención alternativa con soporte y escalar. Registrar impacto y reversión.",
+        "isRequired": true,
+        "requiresApproval": true,
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Comprobar la capacidad de aislamiento",
+            "beforeAction": "aislar los equipos afectados",
+            "source": "Instrucción del paso; orientación de NIST SP 800-83 Rev. 1",
+            "terms": [
+              "capacidad"
+            ]
+          },
+          {
+            "text": "Registrar el impacto y la reversión de la medida",
+            "beforeAction": "dar por terminada la contención",
+            "source": "Instrucción del paso; orientación de NIST SP 800-83 Rev. 1",
+            "terms": [
+              "reversión"
+            ]
+          }
+        ]
+      },
+      {
+        "code": "REMEDIATE",
+        "position": 40,
+        "phase": "Erradicación",
+        "instructions": "Identificar persistencia y vía de entrada. Con autorización, eliminar o reinstalar desde medios confiables y corregir la causa. Sin capacidad técnica suficiente, mantener contención y escalar.",
+        "isRequired": true,
+        "requiresApproval": true,
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Identificar la persistencia y la vía de entrada",
+            "beforeAction": "eliminar o reinstalar",
+            "source": "Instrucción del paso; orientación de NIST SP 800-83 Rev. 1",
+            "terms": [
+              "persistencia"
+            ]
+          },
+          {
+            "text": "Usar solo medios confiables",
+            "beforeAction": "reinstalar",
+            "source": "Instrucción del paso; orientación de NIST SP 800-83 Rev. 1",
+            "terms": [
+              "medios confiables"
+            ]
+          }
+        ]
+      },
+      {
+        "code": "RECOVER",
+        "position": 50,
+        "phase": "Recuperación",
+        "instructions": "Comprobar erradicación y validar sistema y servicios antes de reconectar. Restaurar datos solo si se necesita y existe copia recuperable verificada; no presumir respaldos. Mantener monitoreo y autorización.",
+        "isRequired": true,
+        "requiresApproval": true,
+        "requiresEvidence": true,
+        "controls": [
+          {
+            "text": "Comprobar la erradicación y validar el sistema",
+            "beforeAction": "reconectar",
+            "source": "Instrucción del paso; orientación de NIST SP 800-83 Rev. 1",
+            "terms": [
+              "erradicación"
+            ]
+          },
+          {
+            "text": "Verificar que la copia sea recuperable",
+            "beforeAction": "restaurar datos",
+            "source": "Instrucción del paso; orientación de NIST SP 800-83 Rev. 1",
+            "terms": [
+              "copia"
+            ]
+          }
+        ]
+      },
+      {
+        "code": "LESSONS",
+        "position": 60,
+        "phase": "Lecciones aprendidas",
+        "instructions": "Registrar alcance comprobado, incertidumbres, causa y medidas. Evaluar riesgo residual y mejoras; no declarar cierre por ausencia de alertas.",
+        "isRequired": true,
+        "requiresApproval": false,
+        "requiresEvidence": true
+      }
+    ],
+    "dependencies": [
+      {
+        "predecessorCode": "PREPARE",
+        "successorCode": "IDENTIFY"
+      },
+      {
+        "predecessorCode": "IDENTIFY",
+        "successorCode": "CONTAIN"
+      },
+      {
+        "predecessorCode": "CONTAIN",
+        "successorCode": "REMEDIATE"
+      },
+      {
+        "predecessorCode": "REMEDIATE",
+        "successorCode": "RECOVER"
+      },
+      {
+        "predecessorCode": "RECOVER",
+        "successorCode": "LESSONS"
+      }
+    ],
+    "requirements": [
+      {
+        "capabilityCode": "IT_STAFF",
+        "stepCode": null,
+        "level": "Required"
+      },
+      {
+        "capabilityCode": "DEVICE_ISOLATION",
+        "stepCode": "CONTAIN",
+        "level": "Required"
+      },
+      {
+        "capabilityCode": "ENDPOINT_PROTECTION",
+        "stepCode": "IDENTIFY",
+        "level": "Recommended"
       },
       {
         "capabilityCode": "SECURITY_LOGS",

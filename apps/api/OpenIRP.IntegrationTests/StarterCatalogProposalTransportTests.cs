@@ -14,14 +14,15 @@ public sealed partial class LocalAiTransportTests
         using var doc=JsonDocument.Parse(stream);
         var entry=doc.RootElement.EnumerateArray().Single(e=>e.GetProperty("categoryCode").GetString()==category);
         return new(PlaybookProposalProtocol.SchemaVersion,new(category,"REGISTERED",null,null,null,null,null,null,null,null),
-            entry.GetProperty("steps").Deserialize<PlaybookStepInput[]>(OllamaLocalAssistant.Json)!,
+            // Como en IncidentProposalContextService: la propuesta no recibe los controles por paso.
+            entry.GetProperty("steps").Deserialize<PlaybookStepInput[]>(OllamaLocalAssistant.Json)!.Select(s=>s with{Controls=null}).ToArray(),
             entry.GetProperty("dependencies").Deserialize<PlaybookDependencyInput[]>(OllamaLocalAssistant.Json)!,
             entry.GetProperty("requirements").EnumerateArray().Select(e=>new ProposalRequirement(e.GetProperty("capabilityCode").GetString()!,
                 e.GetProperty("stepCode").ValueKind==JsonValueKind.Null?null:e.GetProperty("stepCode").GetString(),e.GetProperty("level").GetString()!.ToUpperInvariant())).ToArray());
     }
 
     [Theory,Trait("Feature","ProposalTransport")]
-    [InlineData("PHISHING")][InlineData("ACCOUNT_COMPROMISE")][InlineData("RANSOMWARE")]
+    [InlineData("PHISHING")][InlineData("ACCOUNT_COMPROMISE")][InlineData("RANSOMWARE")][InlineData("MALWARE")]
     public async Task PublishedStarterCatalogFitsBoundedProposalTransportWithoutDroppingControls(string category)
     {
         var input=CatalogInput(category);Assert.True(OllamaLocalAssistant.FitsProposalBudget(input));

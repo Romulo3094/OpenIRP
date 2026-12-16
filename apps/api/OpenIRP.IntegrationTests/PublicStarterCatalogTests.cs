@@ -14,11 +14,12 @@ public sealed partial class IdentityAdministrationTests
     {
         using var scope = app.Services.CreateScope();
         return await new PublicPlaybookCatalogInstaller(scope.ServiceProvider.GetRequiredService<OpenIrpDbContext>(),
-            scope.ServiceProvider.GetRequiredService<IPlaybookDraftService>()).InstallAsync(actor, reason);
+            scope.ServiceProvider.GetRequiredService<IPlaybookDraftService>(),
+            scope.ServiceProvider.GetRequiredService<OpenIRP.Application.Inventory.IInventoryService>()).InstallAsync(actor, reason);
     }
 
     [Fact, Trait("Feature", "PublicStarterCatalog")]
-    public async Task StarterCatalogProposalContextsAllowAllThreeFullPublishedTemplates()
+    public async Task StarterCatalogProposalContextsAllowAllFourFullPublishedTemplates()
     {
         var seed = await Seed(); var installed = await InstallCatalog(seed.Platform);
         foreach (var entry in installed)
@@ -37,14 +38,14 @@ public sealed partial class IdentityAdministrationTests
     }
 
     [Fact, Trait("Feature", "PublicStarterCatalog")]
-    public async Task StarterCatalogPublishesThreeAttributedGuidesThroughAuditedReviews()
+    public async Task StarterCatalogPublishesFourAttributedGuidesThroughAuditedReviews()
     {
         var seed = await Seed();
         var result = await InstallCatalog(seed.Platform);
-        Assert.Equal(3, result.Count);
+        Assert.Equal(4, result.Count);
         Assert.All(result, r => { Assert.True(r.Created); Assert.Equal("PUBLISHED", r.Status); });
         var categories = await InScope((_, db) => db.IncidentCategories.ToDictionaryAsync(c => c.Id, c => c.Code));
-        var expected = new[] { "PHISHING", "ACCOUNT_COMPROMISE", "RANSOMWARE" };
+        var expected = new[] { "PHISHING", "ACCOUNT_COMPROMISE", "RANSOMWARE", "MALWARE" };
         for (var i = 0; i < result.Count; i++)
         {
             var item = await Playbooks(s => s.CurrentAsync(seed.Admin, null, result[i].PlaybookId));
@@ -55,15 +56,15 @@ public sealed partial class IdentityAdministrationTests
             Assert.Equal(5, item.Dependencies.Count);
             Assert.All(item.Steps, s => Assert.True(s.RequiresEvidence));
             Assert.Contains(item.Steps, s => s.RequiresApproval);
-            Assert.Contains("CERT Société Générale", item.Instructions);
+            Assert.Contains(i < 3 ? "CERT Société Générale" : "NIST SP 800-83", item.Instructions);
             Assert.Contains("https://creativecommons.org/licenses/by/3.0/", item.Instructions);
             var reviews = await Playbooks(s => s.ReviewsAsync(seed.Platform, null, item.Playbook.Id));
             Assert.Equal(new[] { "SUBMITTED", "PUBLISHED" }, reviews.Select(r => r.Action));
             Assert.True(reviews[1].SelfApproval);
             Assert.Equal(reviews[0].ContentHash, reviews[1].ContentHash);
         }
-        Assert.Equal(9, await InScope((_, db) => db.AuditEvents.CountAsync(e => e.Action.StartsWith("playbook."))));
-        Assert.Equal(3, (await Playbooks(s => s.ListCurrentAsync(seed.Admin, null))).Items.Count);
+        Assert.Equal(12, await InScope((_, db) => db.AuditEvents.CountAsync(e => e.Action.StartsWith("playbook."))));
+        Assert.Equal(4, (await Playbooks(s => s.ListCurrentAsync(seed.Admin, null))).Items.Count);
         Assert.Empty((await Playbooks(s => s.ListAsync(seed.Admin, seed.Org.Id))).Items);
     }
 
@@ -93,7 +94,7 @@ public sealed partial class IdentityAdministrationTests
         Assert.All(second, r => Assert.False(r.Created));
         Assert.Equal(first.Select(r => r.PlaybookId), second.Select(r => r.PlaybookId));
         Assert.Equal("DRAFT", second[0].Status);
-        Assert.Equal(3, await InScope((_, db) => db.Playbooks.CountAsync()));
+        Assert.Equal(4, await InScope((_, db) => db.Playbooks.CountAsync()));
         Assert.Equal(countBefore, await InScope((_, db) => db.AuditEvents.CountAsync()));
         var retained = await Playbooks(s => s.GetAsync(seed.Platform, null, item.Playbook.Id));
         Assert.Equal("Guía local revisada", retained.Playbook.Title);
@@ -109,7 +110,7 @@ public sealed partial class IdentityAdministrationTests
         await Rejected(409, () => InstallCatalog(seed.Platform), "starter_catalog_reference_unavailable");
         Assert.Equal(0, await InScope((_, db) => db.Playbooks.CountAsync()));
         await InScope(async (_, db) => { (await db.CapabilityCatalog.SingleAsync(c => c.Code == "BACKUPS")).IsActive = true; await db.SaveChangesAsync(); return true; });
-        Assert.Equal(3, (await InstallCatalog(seed.Platform)).Count);
+        Assert.Equal(4, (await InstallCatalog(seed.Platform)).Count);
     }
 
     [Fact, Trait("Feature", "PublicStarterCatalog")]
@@ -132,6 +133,6 @@ public sealed partial class IdentityAdministrationTests
         Assert.Contains(200, statuses);
         var final = await InstallCatalog(seed.Platform);
         Assert.All(final, r => Assert.False(r.Created));
-        Assert.Equal(3, await InScope((_, db) => db.Playbooks.CountAsync()));
+        Assert.Equal(4, await InScope((_, db) => db.Playbooks.CountAsync()));
     }
 }

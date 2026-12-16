@@ -123,6 +123,7 @@ li[data-tone=danger] .journey-marker{border-color:#c07b77;background:#ffe8e6;col
 .incident-editor .incident-card>p{max-width:90ch}
 .asset-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;margin:16px 0}
 .asset-rows>li{margin:0!important}
+.asset-rows>li button{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
 .asset-rows>li>:last-child{margin-bottom:0}
 #execution-list>h2{margin-top:28px}
 #admin-members>.incident-actions{align-items:center;justify-content:space-between}

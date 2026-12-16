@@ -1,13 +1,13 @@
 [CmdletBinding()]
-param([switch]$SkipBuild,[switch]$KeepRunning)
+param([switch]$SkipBuild,[switch]$KeepRunning,[int]$Port=55437)
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
 $run=Join-Path $repo ('artifacts/browser-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $run | Out-Null
 function Check([string]$step){if($LASTEXITCODE -ne 0){throw "$step falló ($LASTEXITCODE)."}}
-foreach($port in @(55437,8644,8645)){
- $probe=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,$port)
- try{$probe.Start()}catch{throw "Puerto de pruebas $port ocupado; se conserva el proceso."}finally{$probe.Stop()}
+foreach($busy in @($Port,8644,8645)){
+ $probe=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,$busy)
+ try{$probe.Start()}catch{throw "Puerto de pruebas $busy ocupado; se conserva el proceso."}finally{$probe.Stop()}
 }
 $endpoint=docker context inspect --format '{{.Endpoints.docker.Host}}';Check 'Docker local'
 if($endpoint -notmatch '^(npipe:|unix:)'){throw 'Solo se permite Docker local.'}
@@ -24,9 +24,9 @@ try{
  if(!$SkipBuild){dotnet build apps/api/OpenIRP.slnx -c Release *> (Join-Path $run 'build.log');Check 'Build'}
  $env:POSTGRES_PASSWORD=[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
  $database='openirp_test_browser_'+[guid]::NewGuid().ToString('N')
- $container=docker run --rm -d --name $database --label openirp.browser.fixture=true -p 127.0.0.1:55437:5432 -e POSTGRES_USER=openirp_test_owner -e "POSTGRES_DB=$database" -e POSTGRES_PASSWORD postgres:17;Check 'PostgreSQL temporal'
+ $container=docker run --rm -d --name $database --label openirp.browser.fixture=true -p "127.0.0.1:${Port}:5432" -e POSTGRES_USER=openirp_test_owner -e "POSTGRES_DB=$database" -e POSTGRES_PASSWORD postgres:17;Check 'PostgreSQL temporal'
  $ready=$false;for($i=0;$i -lt 60;$i++){docker exec $container pg_isready -h 127.0.0.1 -U openirp_test_owner -d $database 2>$null|Out-Null;if($LASTEXITCODE -eq 0){$ready=$true;break};Start-Sleep -Milliseconds 250};if(!$ready){throw 'PostgreSQL no disponible.'}
- $env:ConnectionStrings__OpenIRP="Host=127.0.0.1;Port=55437;Database=$database;Username=openirp_test_owner;Password=$env:POSTGRES_PASSWORD"
+ $env:ConnectionStrings__OpenIRP="Host=127.0.0.1;Port=$Port;Database=$database;Username=openirp_test_owner;Password=$env:POSTGRES_PASSWORD"
  $env:ASPNETCORE_ENVIRONMENT='Testing';$env:ASPNETCORE_URLS='https://localhost:8645';$env:LocalAI__Enabled='false';$env:Logging__LogLevel__Default='Warning'
  $env:EvidenceFiles__RootPath=Join-Path $run 'private-evidence';$env:DataProtection__KeysPath=Join-Path $run 'private-keys'
  foreach($path in @($env:DataProtection__KeysPath,(Join-Path $env:EvidenceFiles__RootPath 'objects'),(Join-Path $env:EvidenceFiles__RootPath 'staging'))){New-Item -ItemType Directory -Path $path -Force|Out-Null}
@@ -52,7 +52,7 @@ try{
  $content=@{title='Comparación versionada de laboratorio';categoryId=$categories.items[0].id;objective='Verificar diferencias';instructions='No ejecutar acciones reales.';steps=@(@{code='VERIFY';position=1;phase='Identificación';instructions='Instrucción original';isRequired=$true;requiresApproval=$false;requiresEvidence=$false});dependencies=@();requirements=@()}
  $v1=Publish $admin $draftRoot (Post $admin $draftRoot @{content=$content})
  $v2=Post $admin "$draftRoot/$($v1.playbook.id)/versions" @{sourceVersionId=$v1.versionId;expectedRevision=$v1.playbook.revision;reason='Versión sintética para comparar'}
- $content.steps[0].instructions='Instrucción revisada';$content.steps[0].requiresApproval=$true
+ $content.steps[0].instructions='Instrucción revisada';$content.steps[0].requiresApproval=$true;$content.steps[0].controls=@(@{text='Comprobar la identidad del titular';beforeAction='restituir el acceso';source='Fuente sintética';terms=@('identidad')})
  for($n=2;$n -le 14;$n++){$content.steps+=@{code=('QA'+$n.ToString('D2'));position=$n;phase='Identificación';instructions='Paso adicional sintético para revisar paginación y cabeceras. No ejecutar acciones reales.';isRequired=$false;requiresApproval=$false;requiresEvidence=$false}}
  $v2=Put $admin "$draftRoot/$($v2.playbook.id)/draft" @{content=$content;expectedRevision=$v2.playbook.revision;reason='Actualizar instrucciones y aprobación en la fixture'}
  $v2=Publish $admin $draftRoot $v2

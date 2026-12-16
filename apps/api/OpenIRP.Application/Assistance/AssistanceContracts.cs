@@ -6,7 +6,8 @@ public sealed record AssistanceDependency(string StepCode,string Status);
 public sealed record AssistanceInput(string SchemaVersion,string Category,string? Severity,string? MaximumSeverity,
     string? Confidentiality,string? Integrity,string? Availability,string? Scope,string? OperationalImpact,string? Criticality,
     string StepCode,string Phase,string Instructions,string TaskStatus,bool IsRequired,bool RequiresApproval,bool RequiresEvidence,
-    IReadOnlyList<AssistanceCapability> Capabilities,IReadOnlyList<AssistanceDependency> Predecessors);
+    IReadOnlyList<AssistanceCapability> Capabilities,IReadOnlyList<AssistanceDependency> Predecessors,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OpenIRP.Application.Playbooks.PlaybookStepControl>? Controls=null);
 public sealed record AssistanceContext(Guid TaskId,long IncidentRevision,long ExecutionRevision,string ContextToken,AssistanceInput Input)
 {
     public string Kind { get; init; } = "EXPLAIN_STEP";

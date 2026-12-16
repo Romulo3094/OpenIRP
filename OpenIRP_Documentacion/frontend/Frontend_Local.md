@@ -1,5 +1,7 @@
 # Frontend local · Acceso, Incidentes y Playbooks
 
+Selector contextual: [contrato, uso, verificación y comparación técnica](../entregas/Selector_Contextual_Comparacion_Tecnica_2026-12-15.md). La selección conserva los controles normales de inicio y no autoriza acciones.
+
 Frontend local modular en HTML, CSS y JavaScript ES modules, con Node.js 24+ para el gateway de desarrollo y las pruebas. No requiere instalar paquetes. Incluye Acceso, Inicio y las entregas3A–4I de Incidentes: listado, registro, edición, asignación, detalle, historial, activos afectados, capacidades, CIA, contexto operativo, criticidad, severidad, ciclo de vida, preparación de cierre, riesgo residual y decisión de cierre. Incluye5A: catálogo de playbooks publicados y detalle de versión vigente. Mantiene selección de organización, indicadores de la página visible y actualización manual.
 
 ## Ejecutar en Windows
@@ -672,3 +674,7 @@ Revisadas11 variantes. Listado Incidentes, los cuatro mantenedores y comparació
 ## Sistema de diseño (2026-12-13)
 
 `styles.css` define en `:root` los tokens de color, tipografía, radios y foco; el resto de las hojas los consume. Tamaño mínimo de texto 12 px, anillo de foco único, `.ux-danger` para acciones destructivas, insignias de severidad con la forma de las de estado, pestaña activa en Mantenedores y sprite SVG en `index.html` (`icon()` y `arrowLabel()` en `workbench.js`). Detalle e inventario en la [guía](../entregas/Sistema_Diseno_UX_2026-12-13.md).
+
+## Controles obligatorios por paso (2026-12-16)
+
+El editor de playbooks permite declarar hasta tres controles por paso, con validación en el campo afectado. El visor, la vista previa de revisión, la comparación de versiones y la asistencia de IA los muestran. Módulo nuevo: `playbook-controls.js`, registrado en `server.mjs` y en `check`. Requiere la API con la migración PlaybookStepControls. [Guía e inventario de pantallas](../entregas/Controles_Obligatorios_Paso_2026-12-16.md).

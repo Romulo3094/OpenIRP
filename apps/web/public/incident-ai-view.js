@@ -1,4 +1,5 @@
 import { operations } from './incident-ai-api.js';
+import { controlText } from './playbook-controls.js';
 
 const $ = id => document.getElementById('ai-' + id);
 const text = (id, value) => { $(id).textContent = value; };
@@ -14,7 +15,8 @@ const inputs = {
   confidentiality: 'Confidencialidad', integrity: 'Integridad', availability: 'Disponibilidad',
   scope: 'Alcance', operationalImpact: 'Impacto operativo', criticality: 'Criticidad', stepCode: 'Código del paso',
   phase: 'Fase', instructions: 'Instrucciones', taskStatus: 'Estado de la tarea', isRequired: 'Paso obligatorio',
-  requiresApproval: 'Requiere aprobación', requiresEvidence: 'Requiere evidencia',
+  requiresApproval: 'Requiere aprobación', requiresEvidence: 'Requiere evidencia', controls: 'Controles obligatorios',
+  text: 'Control', beforeAction: 'Antes de', source: 'Fuente', terms: 'Palabras comprobadas en la respuesta',
   capabilities: 'Capacidades', predecessors: 'Dependencias previas', executions: 'Conteos de ejecuciones', tasks: 'Conteos de tareas',
   steps: 'Pasos', dependencies: 'Dependencias', requirements: 'Requisitos', incident: 'Contexto del incidente',
   code: 'Código', level: 'Nivel', requirement: 'Requisito', active: 'Activa', position: 'Posición',
@@ -192,6 +194,9 @@ export class IncidentAiView {
       'Revisión del incidente ' + row.incidentRevision].join(' · '));
     if (row.outcome === 'VALID') {
       if (row.recommendation) listItem($('output'), row.recommendation.stepCode, row.recommendation.guidance);
+      // Los controles vienen del playbook, no del modelo: se muestran completos para contrastar la sugerencia.
+      const controls = row.kind === 'ADAPT_STEP' ? scope.context?.input.controls : null;
+      if (controls?.length) listItem($('output'), 'Controles obligatorios del paso según el playbook', controls.map(controlText).join('\n'));
       if (row.summary) listItem($('output'), 'Resumen', row.summary.overview);
       for (const step of row.notes?.steps ?? []) {
         const entry = listItem($('output'), step.stepCode, step.guidance);

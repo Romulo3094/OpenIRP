@@ -42,6 +42,7 @@ public sealed record IncidentEventPage(IReadOnlyList<IncidentEventItem> Items, l
 
 public interface IIncidentService
 {
+    Task<PlaybookRecommendations> RecommendPlaybooksAsync(Guid actor, Guid organization, Guid incident, CancellationToken ct = default);
     Task<IncidentReport> ReportAsync(Guid actor,Guid organization,Guid incident,long revision,CancellationToken ct=default);
     Task<IncidentJourney> JourneyAsync(Guid actor,Guid organization,Guid incident,CancellationToken ct=default);
     Task<IncidentSearchResult> SearchAsync(Guid actor, Guid organization, IncidentSearch query, CancellationToken ct = default);

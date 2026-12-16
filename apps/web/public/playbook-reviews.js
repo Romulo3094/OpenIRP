@@ -1,3 +1,4 @@
+import { stepsWithoutControl } from './playbook-controls.js';
 import { isUuid } from './home.js';
 import { checkedText, draftContent, draftDetail, draftPath, sameDraftContent } from './playbook-drafts.js';
 
@@ -8,6 +9,11 @@ export const reviewActions = Object.freeze({
   WITHDRAWN: 'Retiro'
 });
 
+function requireControls(base) {
+  const missing = stepsWithoutControl(base.steps);
+  if (missing.length) throw new Error(`Los pasos que requieren aprobación necesitan al menos un control obligatorio. Falta en: ${missing.join(', ')}. Agrégalo en el borrador.`);
+}
+
 export function reviewCommand(base, fields) {
   const revision = base.playbook.revision;
   if (!Number.isSafeInteger(revision) || revision < 1 || revision >= Number.MAX_SAFE_INTEGER ||
@@ -16,11 +22,13 @@ export function reviewCommand(base, fields) {
   const body = { reason: checkedText(fields.reason, 'El motivo', 2000), expectedRevision: revision };
   if (base.status === 'DRAFT' && base.reviewRequestId === null) {
     if (!base.steps.length) throw new Error('Agrega al menos un paso al borrador antes de solicitar revisión.');
+    requireControls(base);
     return { path, method: 'POST', body, status: 'IN_REVIEW' };
   }
   if (base.status !== 'IN_REVIEW' || !isUuid(base.reviewRequestId)) throw new Error('La versión ya no tiene una revisión pendiente.');
   if (!['publish', 'reject'].includes(fields.decision)) throw new Error('Elige si quieres publicar o devolver a borrador.');
   body.publish = fields.decision === 'publish';
+  if (body.publish) requireControls(base);
   if (body.publish && !['self', 'other'].includes(fields.relationship)) {
     throw new Error('Indica quién solicitó la revisión antes de publicar.');
   }

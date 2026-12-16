@@ -43,6 +43,42 @@ public sealed partial class IdentityAdministrationTests
             e=await AssignTask(f,e,e.Tasks[0].Id);await Rejected(409,()=>TaskState(f,e,e.Tasks[0].Id,ExecutionTaskState.InProgress));
         });
     }
+    [Fact,Trait("Feature","AdaptStep")]
+    public async Task AdaptationRejectsUnsupportedAssumptionsFromProviderEvenWhenMarkedValid()
+    {
+        var f=await ExecutionSeed();var e=await BeginExecution(f);
+        var fake=new FakeAssistant(input=>Task.FromResult(Healthy(input) with {Recommendation=new(input.StepCode,"Revisar paso",[],["Supuesto no comprobado"])}));
+        await WithAssistant(fake,async runtime=>
+        {
+            var result=await Adapt(runtime,f,e);Assert.Equal("INVALID",result.Outcome);Assert.Null(result.Recommendation);
+            Assert.Equal("ai_invalid_output",result.ErrorCode);Assert.Equal(1,fake.Calls);
+            Assert.Equal(e.Tasks,(await Executions(s=>s.GetAsync(f.Admin,f.Org,f.Incident.Id,e.Id))).Tasks);
+        });
+    }
+    [Theory,Trait("Feature","AdaptStep")]
+    [InlineData("openirp-adapt-step-v1")] [InlineData("openirp-adapt-step-v2")] [InlineData("openirp-adapt-step-v3")]
+    public async Task AdaptationV4KeepsEarlierPromptsAsValidHistoryWithoutRelabelingOrReusingThem(string legacyPrompt)
+    {
+        var f=await ExecutionSeed();var e=await BeginExecution(f);
+        await WithAssistant(new FakeAssistant(),async runtime=>
+        {
+            var explanation=await Explain(runtime,f,e);
+            var legacyId=await InScope(async(_,db)=>
+            {
+                var legacy=await db.AssistanceAssessments.AsNoTracking().SingleAsync(a=>a.Id==explanation.Id);
+                legacy.Id=Guid.NewGuid();legacy.Kind="ADAPT_STEP";legacy.PromptVersion=legacyPrompt;legacy.CorrelationId=Guid.NewGuid();
+                db.AssistanceAssessments.Add(legacy);
+                db.AuditEvents.Add(new AuditEvent {ActorType="USER",ActorUserId=legacy.ActorUserId,OrganizationId=legacy.OrganizationId,CorrelationId=legacy.CorrelationId,
+                    Action="ai.assistance.evaluated",Outcome="SUCCESS",ResourceType="assistance_assessment",ResourceId=legacy.Id,OccurredAt=legacy.OccurredAt,DetailsJson="{\"kind\":\"ADAPT_STEP\",\"outcome\":\"VALID\"}"});
+                await db.SaveChangesAsync();return legacy.Id;
+            });
+            var history=await ReadAssessment(runtime,f,e,legacyId);
+            Assert.Equal("VALID",history.Outcome);Assert.Equal(legacyPrompt,history.PromptVersion);Assert.False(history.IsCurrent);
+            var current=await Adapt(runtime,f,e);Assert.Equal("openirp-adapt-step-v4",current.PromptVersion);Assert.Equal("VALID",current.Outcome);
+            await ReviewAi(runtime,f,e,current.Id,ReviewCommand(current));
+            Assert.Equal("VALID",(await ReadAssessment(runtime,f,e,legacyId)).Outcome);
+        });
+    }
     [Theory,Trait("Feature","AdaptStep")]
     [InlineData("UNAVAILABLE")] [InlineData("INVALID")]
     public async Task FailedAdaptationIsAuditableAndManualResponseRemainsAvailable(string outcome)

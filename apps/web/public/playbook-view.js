@@ -1,3 +1,4 @@
+import { controlDetail, controlText } from './playbook-controls.js';
 import { PlaybookCatalog } from './playbooks.js';
 import { isUuid } from './home.js';
 export class PlaybookView {
@@ -81,6 +82,15 @@ export function appendPlaybookContent(container, item, { capabilityNames = null 
     const flags = add('ul', '', body, 'pb-flags');
     flags.setAttribute('aria-label', 'Condiciones del paso');
     for (const [key, [yes, no]] of Object.entries(flagText)) add('li', step[key] ? yes : no, flags, step[key] ? 'pb-flag pb-flag-on' : 'pb-flag');
+    if (step.controls?.length) {
+      const controls = add('div', '', body, 'pb-controls');
+      add('h5', 'Controles obligatorios', controls);
+      const list = add('ul', '', controls);
+      for (const control of step.controls) {
+        const entry = add('li', controlText(control), list);
+        add('small', controlDetail(control), entry);
+      }
+    } else if (step.requiresApproval) add('p', 'Sin controles obligatorios declarados. La próxima versión deberá incluir al menos uno.', body, 'pb-controls-missing');
   }
   if (!ordered.length) add('p', 'Sin pasos.', stepsBox);
   const codes = new Map(item.steps.map(step => [step.id.toLowerCase(), step.code]));

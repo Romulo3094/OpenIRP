@@ -5,7 +5,8 @@ namespace OpenIRP.Application.Playbooks;
 
 public sealed record PlaybookStepInput(string Code, int Position, string Phase, string Instructions,
     [property: JsonRequired] bool IsRequired, [property: JsonRequired] bool RequiresApproval,
-    [property: JsonRequired] bool RequiresEvidence);
+    [property: JsonRequired] bool RequiresEvidence,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PlaybookStepControl>? Controls = null);
 public sealed record PlaybookDependencyInput(string PredecessorCode, string SuccessorCode);
 public sealed record PlaybookRequirementInput(Guid CapabilityId, string? StepCode,
     [property: JsonRequired] PlaybookRequirementLevel Level);
@@ -18,7 +19,7 @@ public sealed record UpdatePlaybookDraft([property: JsonRequired] PlaybookDraftC
 public sealed record PlaybookSummary(Guid Id, Guid? OrganizationId, string Visibility, Guid CategoryId,
     string Title, long Revision, DateTimeOffset CreatedAt, Guid? CurrentPublishedVersionId = null, Guid? SourceVersionId = null, long? SourceRevision = null);
 public sealed record PlaybookStepItem(Guid Id, string Code, int Position, string Phase, string Instructions,
-    bool IsRequired, bool RequiresApproval, bool RequiresEvidence);
+    bool IsRequired, bool RequiresApproval, bool RequiresEvidence, IReadOnlyList<PlaybookStepControl> Controls);
 public sealed record PlaybookDependencyItem(Guid Id, Guid PredecessorId, Guid SuccessorId);
 public sealed record PlaybookRequirementItem(Guid Id, Guid CapabilityId, Guid? StepId, PlaybookRequirementLevel Level);
 public sealed record PlaybookDraftItem(PlaybookSummary Playbook, Guid VersionId, int VersionNumber, string Status,

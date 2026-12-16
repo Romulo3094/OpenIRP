@@ -1,3 +1,4 @@
+import { controlDetail, controlText } from './playbook-controls.js';
 import { pageSizeControl, tablePageSummary } from './home.js';
 
 export function comparePlaybookContent(before,after){
@@ -9,6 +10,8 @@ export function comparePlaybookContent(before,after){
  for(const code of new Set([...a.keys(),...b.keys()])){
   const left=a.get(code),right=b.get(code);if(!left||!right){add('Paso '+code,left,right);continue;}
   for(const [field,label]of Object.entries(fields))add('Paso '+code+' · '+label,left[field],right[field]);
+  const controls=step=>step.controls?.length?step.controls.map(c=>controlText(c)+' '+controlDetail(c)).join('\n'):'Ninguno';
+  add('Paso '+code+' · Controles obligatorios',controls(left),controls(right));
  }
  const dependencies=v=>new Set(v.dependencies.map(d=>d.predecessorCode+' → '+d.successorCode));const da=dependencies(before),db=dependencies(after);
  for(const edge of new Set([...da,...db]))add('Dependencia '+edge,da.has(edge)?'Presente':'Ausente',db.has(edge)?'Presente':'Ausente');

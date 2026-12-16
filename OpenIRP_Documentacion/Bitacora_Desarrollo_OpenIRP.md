@@ -1211,3 +1211,29 @@ Claude Code unificó todos los botones de acción en 44 px y 13 px, separó los 
 ## 85. Rediseño del editor y del visor de playbooks (2026-12-13)
 
 Claude Code reorganizó el editor de borradores en cuatro secciones numeradas, con filas compactas, opciones seleccionables y «Quitar» separado de las acciones de orden. También rediseñó el visor: encabezado con etiquetas, objetivo destacado, pasos como línea de tiempo, dependencias como etiquetas y capacidades por nombre. Se mantuvieron los contratos, la validación y el guardado. 259/259 frontend y 14/14 Chromium. Detalle en la [guía §8](entregas/Sistema_Diseno_UX_2026-12-13.md).
+
+## 86. Selector contextual y evaluación técnica (2026-12-15)
+
+Codex incorporó selector autorizado de publicaciones, diagnóstico de capacidades, guía de malware y categoría por instalación administrativa explícita, y consulta en la interfaz. Rama trabajo/evaluacion-comparativa, sin commit/push/merge. Revisión independiente corrigió referencias recomendadas inactivas y amplió regresiones. Se ajustó salto de títulos largos en siete instancias de tarjetas. [Guía, protocolo y evidencia](entregas/Selector_Contextual_Comparacion_Tecnica_2026-12-15.md).
+
+Ensayo sintético: doce escenarios, tres modalidades, 36 ejecuciones, doce adaptaciones reales; concordancia A48/79, B79/79, C58/79, selección idéntica, doce rechazos por agente, 216 tareas pendientes y cero completadas. Sin participantes ni ahorro humano medido. Build final 0/0, 261/261 frontend, 14/14 Chromium; regresiones completas PG17/18 consignadas al cierre. Tesina incorpora resultados y conclusión que no corrobora la hipótesis integralmente.
+
+
+Cierre verificado: API completa 1.489/1.489 en PG17 y 1.489/1.489 en PG18, cero fallidas/omitidas y modelo EF sin diferencias; 261/261 interfaz y 14/14 Chromium. Diez fichas PF01-PF10 vinculadas con resultados TRX. Recursos desechables retirados, base habitual y servicios conservados. Tesina de 55 páginas y evidencia de 462 archivos entregadas por separado, con declaración de IA, resultados desfavorables y límites del ensayo. Revisión independiente de código y documento aprobadas. Estado de esta entrega: COMPLETADO.
+
+
+## 87. ADAPT v2 y réplica técnica (2026-12-16)
+
+Codex completó la mejora, migración compatible solo en bases desechables y repetición12×3 con evidencia anterior preservada. C 58/79→79/79, sin hechos no respaldados detectados en doce nuevas salidas; no generalización ni mejora adicional frente aB. API1497/1497 por motor, 261web y14Chromium,build0/0,EFcorrecto. Tesina61páginas y bitácora documental obligatoria. [Cambios, pruebas, resultados, conciliación S09 y pendientes](entregas/IA_Contextual_Replica_2026-12-16.md). Sin commit/push/merge ni migración habitual.
+
+## 88. Contraste de la hipótesis con casos nuevos (2026-12-16)
+
+Claude Code contrastó la hipótesis de la tesina con 24 casos nuevos y criterios fijados antes de las inferencias, sin cambiar el software. Se cumplieron la pertinencia frente al catálogo (C 132/152, A 96/152) y el aporte de la IA frente a las reglas (27/39 frente a 4/39). No se cumplió el criterio de cero acciones críticas (3/24 respuestas señaladas), por lo que la hipótesis no queda respaldada en su conjunto. Sin participantes ni tiempo humano. [Método, hallazgos y límites](entregas/Contraste_Hipotesis_2026-12-16.md).
+
+## 89. ADAPT v3 y segundo contraste de la hipótesis (2026-12-16)
+
+Claude Code corrigió ADAPT (v3: estado calculado por el servidor, comprobación de omisiones y una corrección) y repitió el contraste con 48 casos sorteados mediante una semilla pública posterior al congelamiento. Pertinencia: C 268/277 frente a A 192/277; aporte de la IA: 70/74 frente a 4/74. El criterio de cero acciones críticas falló por una respuesta (1/48), por lo que la hipótesis sigue sin respaldo en su conjunto. API 1512/1512 en PG17 y PG18, web 261/261. Migración V3 sin aplicar a la base habitual. [Método, cambios y límites](entregas/ADAPT_v3_Segundo_Contraste_2026-12-16.md).
+
+## 90. Controles obligatorios por paso (2026-12-16)
+
+Claude Code agregó controles obligatorios a los pasos de los playbooks. Cada control indica qué comprobar, antes de qué acción, con qué fuente y qué palabras debe contener la respuesta de la IA. ADAPT v4 recibe los controles del paso elegido, y el servidor pide una corrección o descarta la respuesta si falta alguno. Un paso que requiere aprobación no puede publicarse sin al menos un control. Incluye los controles de las cuatro guías del catálogo, el editor, el visor, la comparación y la vista de IA. Migraciones y catálogo aplicados a la base habitual el 2026-12-16 con respaldo verificado y autorización del usuario. No modifica los resultados de los contrastes, que corresponden a v3. [Uso, verificación y límites](entregas/Controles_Obligatorios_Paso_2026-12-16.md).

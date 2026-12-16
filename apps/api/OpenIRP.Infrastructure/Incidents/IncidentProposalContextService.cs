@@ -68,7 +68,7 @@ public sealed partial class IncidentService
         var capabilities=await db.CapabilityCatalog.AsNoTracking().Where(c=>capabilityIds.Contains(c.Id)&&c.IsActive).ToDictionaryAsync(c=>c.Id,ct);
         if(capabilities.Count!=capabilityIds.Length)throw Error(409,"inactive_or_unknown_playbook_capability");
         var template=new PlaybookDraftContent(sourceVersion.Title,sourceVersion.CategoryId,sourceVersion.Objective,sourceVersion.Instructions,
-            Array.AsReadOnly(steps.Select(s=>new PlaybookStepInput(s.Code,s.Position,s.Phase,s.Instructions,s.IsRequired,s.RequiresApproval,s.RequiresEvidence)).ToArray()),
+            Array.AsReadOnly(steps.Select(s=>new PlaybookStepInput(s.Code,s.Position,s.Phase,s.Instructions,s.IsRequired,s.RequiresApproval,s.RequiresEvidence,PlaybookStepControls.Parse(s.ControlsJson))).ToArray()),
             Array.AsReadOnly(edges.Select(d=>new PlaybookDependencyInput(codes[d.PredecessorId],codes[d.SuccessorId]))
                 .OrderBy(d=>d.PredecessorCode,StringComparer.Ordinal).ThenBy(d=>d.SuccessorCode,StringComparer.Ordinal).ToArray()),
             Array.AsReadOnly(requirements.Select(r=>new PlaybookRequirementInput(r.CapabilityId,r.StepId is null?null:codes[r.StepId.Value],r.Level))
@@ -77,7 +77,8 @@ public sealed partial class IncidentService
         var state=await SummaryInput(org,incident,ct);
         var input=new PlaybookProposalInput(PlaybookProposalProtocol.SchemaVersion,
             new(state.Category,state.Status,state.Severity,state.MaximumSeverity,state.Confidentiality,state.Integrity,state.Availability,state.Scope,state.OperationalImpact,state.Criticality),
-            template.Steps,template.Dependencies,
+            // Los controles viajan intactos en la plantilla; el modelo solo redacta notas y no los recibe ni los cambia.
+            Array.AsReadOnly(template.Steps.Select(s=>s with{Controls=null}).ToArray()),template.Dependencies,
             Array.AsReadOnly(template.Requirements.Select(r=>new ProposalRequirement(capabilities[r.CapabilityId].Code,r.StepCode,r.Level==PlaybookRequirementLevel.Required?"REQUIRED":"RECOMMENDED"))
                 .OrderBy(r=>r.StepCode,StringComparer.Ordinal).ThenBy(r=>r.Code,StringComparer.Ordinal).ToArray()));
         if(!OllamaLocalAssistant.ValidProposalInput(input))throw Error(409,"invalid_proposal_template");

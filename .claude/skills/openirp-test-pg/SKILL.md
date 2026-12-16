@@ -25,7 +25,7 @@ Desde la raíz del repo, en PowerShell 7:
 
 ## Features disponibles (Trait "Feature")
 
-IncidentWorkflow, Executions, StepApprovals, SkipAuthorizations, DependencyExceptions, DependencyReadiness, DependencyRevocations, SecurityHolds, DerivedSecurity, Evidence, EvidenceFiles, EvidenceReadiness, RestrictedEvidence, FileVerification, OperationalReviews, CapabilityReadiness, ClosureReadiness, ClosureContext, ClosureRisk, IncidentChangeContext, PlaybookDrafts, PlaybookPublication, PlaybookCloning, PublicStarterCatalog, LocalAi, LocalAiTransport, AdaptStep, AdaptTransport, IncidentSummary, SummaryTransport, AiReviews, PlaybookProposalContract, ProposalContext, ProposalTransport, ProposalPersistence, ProposalRejections, ProposalConversions, SessionExperience, SessionCookieRecovery, UxDisplay.
+IncidentWorkflow, Executions, StepApprovals, SkipAuthorizations, DependencyExceptions, DependencyReadiness, DependencyRevocations, SecurityHolds, DerivedSecurity, Evidence, EvidenceFiles, EvidenceReadiness, RestrictedEvidence, FileVerification, OperationalReviews, CapabilityReadiness, ClosureReadiness, ClosureContext, ClosureRisk, IncidentChangeContext, PlaybookDrafts, PlaybookPublication, PlaybookCloning, PublicStarterCatalog, LocalAi, LocalAiTransport, AdaptStep, AdaptTransport, StepControls, IncidentSummary, SummaryTransport, AiReviews, PlaybookProposalContract, ProposalContext, ProposalTransport, ProposalPersistence, ProposalRejections, ProposalConversions, SessionExperience, SessionCookieRecovery, UxDisplay.
 
 Los tests sin Trait (Identity, Inventory, IncidentTests, etc.) se seleccionan con `FullyQualifiedName~<Clase>`. Lista actualizada: `grep -rhoE 'Trait\("Feature", *"[A-Za-z]+"\)' apps/api/OpenIRP.IntegrationTests | sort -u`.
 
