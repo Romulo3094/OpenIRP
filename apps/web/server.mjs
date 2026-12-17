@@ -33,6 +33,7 @@ const files = new Map([
   ['/playbook-clones.js', ['playbook-clones.js', 'text/javascript; charset=utf-8']],
   ['/playbook-versions.js', ['playbook-versions.js', 'text/javascript; charset=utf-8']],
   ['/playbook-reviews.js', ['playbook-reviews.js', 'text/javascript; charset=utf-8']],
+  ['/playbook-controls.js', ['playbook-controls.js', 'text/javascript; charset=utf-8']],
   ['/playbook-drafts.js', ['playbook-drafts.js', 'text/javascript; charset=utf-8']],
   ['/playbook-draft-view.js', ['playbook-draft-view.js', 'text/javascript; charset=utf-8']],
   ['/playbooks.css', ['playbooks.css', 'text/css; charset=utf-8']],
@@ -153,6 +154,7 @@ const membershipList = new RegExp('^' + membershipRoot + '$', 'i');
 const membershipDetail = new RegExp('^' + membershipRoot + '/' + uuid + '$', 'i');
 
 export function resolveRoute(url, requestedMethod = 'GET') {
+  if(new RegExp(`^/api/organizations/${uuid}/incidents/${uuid}/playbook-recommendations$`,'i').test(url.pathname))return url.search||requestedMethod!=='GET'?null:'GET';
   if(new RegExp(`^/api/organizations/${uuid}/incidents/${uuid}/journey$`,'i').test(url.pathname))return url.search?null:'GET';
   if(new RegExp(`^/api/organizations/${uuid}/incidents/${uuid}/report$`,'i').test(url.pathname))return url.searchParams.size===1&&url.searchParams.has('revision')&&/^[1-9][0-9]*$/.test(url.searchParams.get('revision'))&&Number.isSafeInteger(Number(url.searchParams.get('revision')))?'GET':null;
   if(['/api/access/recover','/api/access/reset','/api/access/invitations/context','/api/access/invitations/accept'].includes(url.pathname))return url.search?null:'POST';

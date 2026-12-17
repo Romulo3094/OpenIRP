@@ -3,6 +3,7 @@ import {
   checkedText, confirmDraftSave, draftContent, draftDetail, draftPage, draftPath, limits, validateDraftContent
 } from './playbook-drafts.js';
 import { isUuid } from './home.js';
+import { controlFields, controlLimits } from './playbook-controls.js';
 import { confirmVersionAction, validateVersionPage, versionActions, versionCommand } from './playbook-versions.js';
 import { cloneCommand, confirmClone, validateOrigin } from './playbook-clones.js';
 import { scopePath, validateCurrent } from './playbooks.js';
@@ -297,6 +298,7 @@ export class PlaybookDraftView {
     actions.append(remove);
     group.append(grid);
     if (flags.children.length) group.append(flags);
+    if (kind === 'steps') group.append(this.stepControls(values.controls));
     group.append(actions);
     $('draft-' + kind).append(group);
     if (kind === 'steps') {
@@ -313,6 +315,9 @@ export class PlaybookDraftView {
         phase.textContent = group.querySelector('[data-field=phase]').value;
         marks.textContent = [['isRequired', 'Obligatorio'], ['requiresApproval', 'Aprobación'], ['requiresEvidence', 'Evidencia']]
           .filter(([field]) => group.querySelector(`[data-field=${field}]`).checked).map(([, text]) => text).join(' · ');
+        const controls = group.querySelectorAll('.draft-control').length;
+        if (controls) marks.textContent += (marks.textContent ? ' · ' : '') + (controls === 1 ? '1 control' : controls + ' controles');
+        group.querySelector('.draft-controls-missing').hidden = controls > 0 || !group.querySelector('[data-field=requiresApproval]').checked;
         this.refreshStepReferences();
       };
       for (const node of [...group.children]) if (node !== legend) details.append(node);
@@ -337,6 +342,66 @@ export class PlaybookDraftView {
     return group;
   }
 
+  stepControls(values = []) {
+    const box = document.createElement('div');
+    box.className = 'draft-controls';
+    const title = document.createElement('h5');
+    title.textContent = 'Controles obligatorios';
+    const help = document.createElement('p');
+    help.textContent = `Hasta ${controlLimits.controls}. La IA local debe incluirlos al adaptar este paso; si omite alguno, su respuesta se corrige o se descarta.`;
+    const missing = document.createElement('p');
+    missing.className = 'draft-controls-missing';
+    missing.textContent = 'Este paso requiere aprobación: agrega al menos un control antes de enviarlo a revisión.';
+    const rows = document.createElement('div');
+    rows.className = 'draft-control-rows';
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'secondary draft-add-control';
+    add.textContent = 'Agregar control';
+    const changed = () => {
+      add.disabled = rows.children.length >= controlLimits.controls;
+      [...rows.children].forEach((row, index) => { row.querySelector('legend').textContent = 'Control ' + (index + 1); });
+      box.closest('.draft-row')?.dispatchEvent(new Event('ux-step-update'));
+    };
+    const append = (control = {}) => {
+      const row = document.createElement('fieldset');
+      row.className = 'draft-control';
+      row.append(document.createElement('legend'));
+      for (const [name, text, max, hint] of controlFields) {
+        const label = document.createElement('label');
+        label.className = 'field';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = max;
+        input.dataset.controlField = name;
+        input.value = name === 'terms' ? (control.terms ?? []).join(', ') : control[name] ?? '';
+        const note = document.createElement('small');
+        note.textContent = hint;
+        label.append(document.createTextNode(text), input, note);
+        row.append(label);
+      }
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'secondary ux-danger draft-remove-control';
+      remove.textContent = 'Quitar control';
+      remove.addEventListener('click', () => { row.remove(); this.dirty = true; changed(); add.focus(); });
+      row.append(remove);
+      rows.append(row);
+      return row;
+    };
+    for (const control of values) append(control);
+    add.addEventListener('click', () => {
+      if (rows.children.length >= controlLimits.controls) return;
+      const row = append();
+      this.dirty = true;
+      changed();
+      row.querySelector('input').focus();
+    });
+    box.append(title, help, missing, rows, add);
+    changed();
+    return box;
+  }
+
   refreshStepReferences() {
     for(const kind of Object.keys(labels)){const count=$('draft-count-'+kind),total=$('draft-'+kind)?.children.length??0;if(count)count.textContent=total?'('+total+')':'';}
     const codes=[...$('draft-steps').children].map(row=>row.querySelector('[data-field=code]')?.value.trim()).filter(Boolean);
@@ -353,7 +418,8 @@ export class PlaybookDraftView {
     if(!group)return;
     const panel=group.querySelector('details');if(panel)panel.open=true;
     const message=document.createElement('p');message.className='field-error ux-row-error';message.id='ux-draft-validation-'+this.form.querySelectorAll('.ux-row-error').length;message.setAttribute('role','alert');message.textContent=error.message;
-    group.append(message);const input=error.section?group.querySelector('[data-field="'+error.field+'"]'):this.fields[error.field];
+    const control=error.control===undefined?null:group.querySelectorAll('.draft-control')[error.control];
+    (control??group).append(message);const input=control?control.querySelector('[data-control-field="'+error.field+'"]'):error.section?group.querySelector('[data-field="'+error.field+'"]'):this.fields[error.field];
     if(input){input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',message.id);input.focus();}
   }
   clearValidation() {
@@ -377,6 +443,12 @@ export class PlaybookDraftView {
         })
       ));
     }
+    content.steps.forEach((step, index) => {
+      step.controls = Array.from($('draft-steps').children[index].querySelectorAll('.draft-control'), row => {
+        const control = Object.fromEntries(Array.from(row.querySelectorAll('[data-control-field]'), input => [input.dataset.controlField, input.value]));
+        return { ...control, terms: control.terms.split(',') };
+      });
+    });
     return validateDraftContent(content);
   }
 
@@ -717,6 +789,7 @@ export class PlaybookDraftView {
     } catch (error) {
       if (generation !== this.generation) return;
       if ([401, 403].includes(error?.status)) this.readFailure(error);
+      else if (error?.code === 'playbook_approval_step_requires_control') this.status(error.message);
       else if (error?.status === 400) this.status(cloning
         ? 'La API rechazó la clonación. Revisa el motivo y los datos de la publicación.'
         : 'La API rechazó la solicitud. Revisa los datos y la relación con quien solicitó la revisión.');
@@ -789,7 +862,7 @@ export class PlaybookDraftView {
       if ([401, 403].includes(error?.status)) {
         this.readFailure(error);
       } else if ([400, 413, 422, 429].includes(error?.status)) {
-        this.status('El servidor rechazó el guardado. Revisa los campos indicados antes de volver a enviar.');
+        this.status(error.code === 'invalid_playbook_step_control' ? error.message : 'El servidor rechazó el guardado. Revisa los campos indicados antes de volver a enviar.');
         this.clearValidation();for(const issue of [...(error.validation??[])].reverse())this.presentValidation(issue);
       } else {
         this.frozen = true;

@@ -66,7 +66,7 @@ public sealed partial class IdentityAdministrationTests
     {
         var codes = item.Steps.ToDictionary(s => s.Id, s => s.Code);
         return new(item.Playbook.Title, item.Playbook.CategoryId, item.Objective, item.Instructions,
-            item.Steps.Select(s => new PlaybookStepInput(s.Code, s.Position, s.Phase, s.Instructions, s.IsRequired, s.RequiresApproval, s.RequiresEvidence)).ToList(),
+            item.Steps.Select(s => new PlaybookStepInput(s.Code, s.Position, s.Phase, s.Instructions, s.IsRequired, s.RequiresApproval, s.RequiresEvidence, PlaybookStepControls.Normalize(s.Controls))).ToList(),
             item.Dependencies.Select(d => new PlaybookDependencyInput(codes[d.PredecessorId], codes[d.SuccessorId])).ToList(),
             item.Requirements.Select(r => new PlaybookRequirementInput(r.CapabilityId, r.StepId is null ? null : codes[r.StepId.Value], r.Level)).ToList());
     }

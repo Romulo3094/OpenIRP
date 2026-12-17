@@ -83,7 +83,9 @@ internal static class PlaybookMapping
             {
                 t.HasCheckConstraint("ck_playbook_step_code", "code ~ '^[A-Z][A-Z0-9_]{0,59}$'");
                 t.HasCheckConstraint("ck_playbook_step_content", "position BETWEEN 1 AND 10000 AND btrim(phase) <> '' AND btrim(instructions) <> ''");
+                t.HasCheckConstraint("ck_playbook_step_controls", "CASE WHEN jsonb_typeof(controls_json)='array' THEN jsonb_array_length(controls_json)<=3 ELSE false END AND octet_length(controls_json::text)<=8192");
             });
+            b.Property(e => e.ControlsJson).HasColumnType("jsonb").HasDefaultValueSql("'[]'::jsonb").IsRequired();
             b.HasKey(e => e.Id); b.Property(e => e.Id).ValueGeneratedNever();
             b.HasAlternateKey(e => new { e.VersionId, e.Id });
             b.Property(e => e.Code).HasMaxLength(60).IsRequired();

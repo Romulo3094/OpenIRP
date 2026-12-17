@@ -132,7 +132,7 @@ public sealed partial class IdentityAdministrationTests
     [Fact,Trait("Feature","SecurityHolds")]
     public async Task SqlAlsoFreezesRunningTasksAndContinuityDoesNotRemoveStepApprovalOrEvidence()
     {
-        var f=await ExecutionSeed(customize:c=>c with{Steps=c.Steps.Select((s,i)=>s with{RequiresApproval=i==0,RequiresEvidence=i==0}).ToList()});var e=await BeginExecution(f);e=await AssignTask(f,e,e.Tasks[0].Id);
+        var f=await ExecutionSeed(customize:c=>c with{Steps=c.Steps.Select((s,i)=>s with{RequiresApproval=i==0,RequiresEvidence=i==0,Controls=i==0?[StepControl()]:null}).ToList()});var e=await BeginExecution(f);e=await AssignTask(f,e,e.Tasks[0].Id);
         var h=await HoldVersion(f);e=await DecideHold(f,e,h.Id);
         await Rejected(409,()=>TaskState(f,e,e.Tasks[0].Id,ExecutionTaskState.InProgress),"task_approval_required");
         e=await AskStep(f,e);e=await DecideStep(f,e,await LastStepRequest(f,e));e=await TaskState(f,e,e.Tasks[0].Id,ExecutionTaskState.InProgress);

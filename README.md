@@ -1,5 +1,8 @@
 # OpenIRP
 
+
+Entrega de asistencia: [ADAPT v2, réplica de doce escenarios y límites de sus resultados](OpenIRP_Documentacion/entregas/IA_Contextual_Replica_2026-12-16.md).
+
 **Open Source Incident Response Playbook Platform**
 
 *Plataforma web de código abierto para la gestión, recomendación y adaptación contextualizada de playbooks de respuesta a incidentes de ciberseguridad.*
@@ -480,6 +483,8 @@ Hay Dockerfiles de API/web y un stack **nuevo e independiente** infra/compose.ap
 Verificación: Release 0 errores/advertencias; API 1471/1471 PG17 y 1471/1471 PG18; frontend 245/245; ocho recorridos de navegador. Los workflows CI están configurados localmente y se ejecutarán al publicar esta entrega; no se hizo una nueva publicación durante este trabajo.
 
 ## Guía de uso actualizada
+
+El selector contextual y la comparación técnica de doce escenarios se describen en la [guía de selección y resultados](OpenIRP_Documentacion/entregas/Selector_Contextual_Comparacion_Tecnica_2026-12-15.md). La evidencia distingue consulta de catálogo, reglas y adaptación de IA; no es un estudio de participantes.
 
 [Manual de usuario de OpenIRP en Word](<OpenIRP_Documentacion/manual/Manual de usuario de OpenIRP.docx>), edición del 9 de diciembre de 2026: 18 páginas con el recorrido completo desde el acceso y la declaración hasta riesgo residual, cierre y exportación. Incluye búsqueda global, mantenedores, sesión, invitaciones privadas, comparación de versiones e interpretación de estados. SMTP requiere configuración administrativa previa.
 

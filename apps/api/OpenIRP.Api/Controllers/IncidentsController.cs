@@ -13,6 +13,9 @@ public sealed class IncidentsController(IIncidentService service) : ControllerBa
     [HttpGet]
     public async Task<IActionResult> List(Guid organization, [FromQuery] int skip = 0, [FromQuery] int limit = 50, CancellationToken ct = default) =>
         Ok(await service.ListAsync(Actor, organization, skip, limit, ct));
+    [HttpGet("{incident:guid}/playbook-recommendations")]
+    public async Task<IActionResult> Recommendations(Guid organization, Guid incident, CancellationToken ct) =>
+        Ok(await service.RecommendPlaybooksAsync(Actor, organization, incident, ct));
     [HttpGet("{incident:guid}/report")]
     public async Task<IActionResult> Report(Guid organization,Guid incident,[FromQuery] long revision,CancellationToken ct)=>Ok(await service.ReportAsync(Actor,organization,incident,revision,ct));
     [HttpGet("{incident:guid}/journey")]

@@ -17,7 +17,7 @@ namespace OpenIRP.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -395,7 +395,7 @@ namespace OpenIRP.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_assistance_outcome", "(outcome='VALID' AND error_code IS NULL AND recommendation_json IS NOT NULL AND jsonb_typeof(recommendation_json::jsonb)='object' AND octet_length(recommendation_json)<=16384) OR (outcome IN ('INVALID','UNAVAILABLE','STALE') AND error_code IS NOT NULL AND recommendation_json IS NULL)");
 
-                            t.HasCheckConstraint("ck_assistance_values", "((kind='EXPLAIN_STEP' AND prompt_version='openirp-explain-step-v1') OR (kind='ADAPT_STEP' AND prompt_version='openirp-adapt-step-v1')) AND schema_version='openirp-assistance-v1' AND incident_revision>0 AND execution_revision>0 AND duration_ms BETWEEN 0 AND 600000 AND context_token ~ '^risk-v1:[0-9a-f]{64}$' AND input_hash ~ '^[0-9a-f]{64}$' AND (model_digest IS NULL OR model_digest ~ '^[0-9a-f]{64}$')");
+                            t.HasCheckConstraint("ck_assistance_values", "((kind='EXPLAIN_STEP' AND prompt_version='openirp-explain-step-v1') OR (kind='ADAPT_STEP' AND prompt_version IN ('openirp-adapt-step-v1','openirp-adapt-step-v2','openirp-adapt-step-v3','openirp-adapt-step-v4'))) AND schema_version='openirp-assistance-v1' AND incident_revision>0 AND execution_revision>0 AND duration_ms BETWEEN 0 AND 600000 AND context_token ~ '^risk-v1:[0-9a-f]{64}$' AND input_hash ~ '^[0-9a-f]{64}$' AND (model_digest IS NULL OR model_digest ~ '^[0-9a-f]{64}$')");
                         });
                 });
 
@@ -3447,6 +3447,13 @@ namespace OpenIRP.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(60)")
                         .HasColumnName("code");
 
+                    b.Property<string>("ControlsJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("controls_json")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
                     b.Property<string>("Instructions")
                         .IsRequired()
                         .HasMaxLength(8000)
@@ -3498,6 +3505,8 @@ namespace OpenIRP.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_playbook_step_code", "code ~ '^[A-Z][A-Z0-9_]{0,59}$'");
 
                             t.HasCheckConstraint("ck_playbook_step_content", "position BETWEEN 1 AND 10000 AND btrim(phase) <> '' AND btrim(instructions) <> ''");
+
+                            t.HasCheckConstraint("ck_playbook_step_controls", "CASE WHEN jsonb_typeof(controls_json)='array' THEN jsonb_array_length(controls_json)<=3 ELSE false END AND octet_length(controls_json::text)<=8192");
                         });
                 });
 

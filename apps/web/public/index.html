@@ -339,6 +339,10 @@
               </div>
               <div id="execution-selector" hidden>
                 <h2>Playbooks de la categoría del incidente</h2>
+                <button id="execution-recommend" class="secondary" type="button">Consultar recomendaciones por contexto</button>
+                <p>El orden considera requisitos declarados. Una recomendación no autoriza acciones ni confirma que todos los pasos estén listos.</p>
+                <p id="execution-recommend-status" role="status"></p>
+                <ol id="execution-recommend-rows" class="asset-rows"></ol>
                 <label class="field">Catálogo para ejecución
                   <select id="execution-scope">
                     <option value="private">Organización activa</option>

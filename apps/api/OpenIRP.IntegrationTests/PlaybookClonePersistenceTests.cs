@@ -116,7 +116,7 @@ public sealed partial class IdentityAdministrationTests
         Assert.Null(origin.SourceVersionId); Assert.Null(origin.SourceRevision); Assert.Null(origin.Reason);
         Assert.Equal(version, (await Playbooks(s => s.GetAsync(seed.Admin, seed.Org.Id, playbook))).VersionId);
         var source = await PublishedPlaybook(seed.Platform, null);
-        var clone = await Playbooks(s => s.CloneAsync(seed.Admin, seed.Org.Id, CloneRequest(source)));
+        var clone = await Playbooks(s => s.CloneAsync(seed.Admin, seed.Org.Id, CloneRequest(source))); await ForgetStepControls();
         var error = await Assert.ThrowsAsync<PostgresException>(() => InScope(async (_, db) =>
             { await db.GetService<IMigrator>().MigrateAsync("20261024010838_PlaybookPublication"); return true; }));
         Assert.Contains("Cannot roll back playbook cloning", error.MessageText);

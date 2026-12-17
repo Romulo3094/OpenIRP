@@ -1,3 +1,4 @@
+import { validStepControls } from './playbook-controls.js';
 import { isUuid } from './home.js';
 
 const invalid=()=>{throw new Error('Invalid published playbook response');};
@@ -23,7 +24,7 @@ export function validateCurrent(data,organization,source,id){
 }
 export function validateVersionGraph(data){
   if(!Array.isArray(data.steps)||data.steps.length>100||!Array.isArray(data.dependencies)||data.dependencies.length>500||!Array.isArray(data.requirements)||data.requirements.length>300)invalid();
-  for(const s of data.steps)if(!isUuid(s.id)||typeof s.code!=='string'||typeof s.phase!=='string'||typeof s.instructions!=='string'||!integer(s.position)||['isRequired','requiresApproval','requiresEvidence'].some(k=>typeof s[k]!=='boolean'))invalid();
+  for(const s of data.steps)if(!isUuid(s.id)||typeof s.code!=='string'||typeof s.phase!=='string'||typeof s.instructions!=='string'||!integer(s.position)||['isRequired','requiresApproval','requiresEvidence'].some(k=>typeof s[k]!=='boolean')||(s.controls!==undefined&&!validStepControls(s.controls)))invalid();
   if(!unique(data.steps)||new Set(data.steps.map(s=>s.code)).size!==data.steps.length||new Set(data.steps.map(s=>s.position)).size!==data.steps.length)invalid();
   const ids=new Set(data.steps.map(s=>s.id.toLowerCase()));
   for(const d of data.dependencies)if(!isUuid(d.id)||!isUuid(d.predecessorId)||!isUuid(d.successorId)||!ids.has(d.predecessorId.toLowerCase())||!ids.has(d.successorId.toLowerCase())||d.predecessorId===d.successorId)invalid();

@@ -67,3 +67,7 @@ Instalados y publicados los tres playbooks en la base local `openirp_dev`. Se ve
 La propuesta conserva la plantilla completa con sus controles. Se corrigió el límite que impedía consultar las tres guías iniciales: las propuestas pueden usar hasta 8192 de contexto, manteniendo respuestas breves y el modo sin razonamiento. Una plantilla mayor sigue produciendo un mensaje específico y requiere seleccionar/adaptar una plantilla más breve mediante el flujo normal; no se recorta automáticamente.
 
 Si la API está abierta bajo VS Code con la compilación anterior, detener e iniciar nuevamente la depuración y recargar el navegador antes de seleccionar la guía. Una excepción anterior mostrada por el depurador no corresponde a una respuesta del modelo: era el rechazo local del presupuesto antes de la inferencia.
+
+### Controles obligatorios (2026-12-16)
+
+Las cuatro guías declaran controles por paso, tomados de sus propias instrucciones. Al ejecutar de nuevo el instalador, cada guía pública que siga igual al catálogo recibe una versión nueva con los controles; las editadas, en borrador o retiradas no cambian. Las copias privadas se actualizan desde el editor. [Textos y procedimiento](../entregas/Controles_Obligatorios_Paso_2026-12-16.md).

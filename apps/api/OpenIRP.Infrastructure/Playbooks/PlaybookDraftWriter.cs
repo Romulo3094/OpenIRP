@@ -13,7 +13,8 @@ internal static class PlaybookDraftWriter
         version.Objective = Text(content.Objective); version.Instructions = Text(content.Instructions);
         var steps = content.Steps.Select(s => new PlaybookStep { VersionId = version.Id, Code = s.Code,
             Position = s.Position, Phase = Text(s.Phase), Instructions = Text(s.Instructions),
-            IsRequired = s.IsRequired, RequiresApproval = s.RequiresApproval, RequiresEvidence = s.RequiresEvidence }).ToList();
+            IsRequired = s.IsRequired, RequiresApproval = s.RequiresApproval, RequiresEvidence = s.RequiresEvidence,
+            ControlsJson = PlaybookStepControls.Serialize(s.Controls) }).ToList();
         db.PlaybookSteps.AddRange(steps);
         var ids = steps.ToDictionary(s => s.Code, s => s.Id, StringComparer.Ordinal);
         db.PlaybookStepDependencies.AddRange(content.Dependencies.Select(d => new PlaybookStepDependency

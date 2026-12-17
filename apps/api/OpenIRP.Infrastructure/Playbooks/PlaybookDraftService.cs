@@ -159,8 +159,9 @@ public sealed partial class PlaybookDraftService(OpenIrpDbContext db, AuditRecor
         var query = db.PlaybookVersions.AsNoTracking().Where(v => v.PlaybookId == entity.Id);
         var version = versionId is not null ? await query.SingleAsync(v => v.Id == versionId, ct)
             : await query.OrderByDescending(v => v.VersionNumber).FirstAsync(ct);
-        var steps = await db.PlaybookSteps.AsNoTracking().Where(s => s.VersionId == version.Id).OrderBy(s => s.Position)
-            .Select(s => new PlaybookStepItem(s.Id, s.Code, s.Position, s.Phase, s.Instructions, s.IsRequired, s.RequiresApproval, s.RequiresEvidence)).ToListAsync(ct);
+        var steps = (await db.PlaybookSteps.AsNoTracking().Where(s => s.VersionId == version.Id).OrderBy(s => s.Position).ToListAsync(ct))
+            .Select(s => new PlaybookStepItem(s.Id, s.Code, s.Position, s.Phase, s.Instructions, s.IsRequired, s.RequiresApproval, s.RequiresEvidence,
+                PlaybookStepControls.Parse(s.ControlsJson) ?? [])).ToList();
         var dependencies = await db.PlaybookStepDependencies.AsNoTracking().Where(d => d.VersionId == version.Id).OrderBy(d => d.Id)
             .Select(d => new PlaybookDependencyItem(d.Id, d.PredecessorId, d.SuccessorId)).ToListAsync(ct);
         var requirements = await db.PlaybookCapabilityRequirements.AsNoTracking().Where(r => r.VersionId == version.Id).OrderBy(r => r.Id)

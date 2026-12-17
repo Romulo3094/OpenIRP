@@ -190,7 +190,7 @@ public sealed partial class IdentityAdministrationTests
     [Fact, Trait("Feature", "StepApprovals")]
     public async Task ApprovalMigrationUpgradesExistingExecutionAndPreventsHistoryLoss()
     {
-        var f = await ExecutionSeed(approvals: true); var e = await BeginExecution(f);
+        var f = await ExecutionSeed(approvals: true); var e = await BeginExecution(f); await ForgetStepControls();
         await InScope(async (_, db) => { await db.GetService<IMigrator>().MigrateAsync("20261024034804_InitialPlaybookExecutions"); return true; });
         await InScope(async (_, db) => { await db.Database.MigrateAsync(); return true; });
         e = await AssignTask(f, e, e.Tasks[0].Id); e = await AskStep(f, e);

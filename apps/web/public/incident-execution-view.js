@@ -29,6 +29,7 @@ export class IncidentExecutionView {
     });
     $('execution-refresh').addEventListener('click', () => void controller.openExecutions());
     $('execution-choose').addEventListener('click', () => void controller.beginExecutionSelection());
+    $('execution-recommend').addEventListener('click', () => void controller.executionRecommendations());
     $('execution-prev').addEventListener('click', () => void controller.executionPageAt(view.state.executionSkip - 50));
     $('execution-next').addEventListener('click', () => void controller.executionPageAt(view.state.executionPage.nextSkip));
     $('execution-scope').addEventListener('change', () => {
@@ -104,7 +105,7 @@ export class IncidentExecutionView {
     const source = visible ? s.executionSource ?? null : null;
     if (this.source !== source) $('execution-reason').value = '';
     this.source = source;
-    for (const id of ['execution-rows', 'execution-source-rows', 'execution-preview', 'execution-tasks', 'execution-dependencies']) $(id).replaceChildren();
+    for (const id of ['execution-rows', 'execution-source-rows', 'execution-recommend-rows', 'execution-preview', 'execution-tasks', 'execution-dependencies']) $(id).replaceChildren();
     if (!visible) {
       this.renderTask({}, false);
       this.controls.render({}, false);
@@ -136,6 +137,22 @@ export class IncidentExecutionView {
       }
     }
     $('execution-selector').hidden = !selecting;
+    $('execution-recommend').disabled = locked;
+    const recommendations = s.executionRecommendations;
+    text('execution-recommend-status', selecting && recommendations
+      ? `${recommendations.items.length} recomendaciones. Primero se ordenan por menos requisitos obligatorios no disponibles y luego desconocidos; el título e identificador resuelven empates.` : '');
+    const coverageLabels = { DeclaredAvailable: 'disponible declarado', Unavailable: 'no disponible', Unknown: 'desconocido', InactiveCatalog: 'catálogo inactivo' };
+    for (const row of selecting ? recommendations?.items ?? [] : []) {
+      const li = this.button(`${row.rank}. ${row.title} · versión ${row.versionNumber}`, () => {
+        if (this.confirmLeave()) void this.view.controller.chooseRecommendedSource(row.playbookId);
+      }, locked);
+      const detail = document.createElement('p');
+      detail.textContent = row.requirements.length ? row.requirements.map(req =>
+        `${req.code}: ${coverageLabels[req.coverage]} (${req.level === 'Required' ? 'obligatorio' : 'recomendado'}; ${req.stepId === null ? 'general' : 'de un paso'})`).join(' · ')
+        : 'Sin requisitos de capacidades declarados en esta versión.';
+      li.append(detail);
+      $('execution-recommend-rows').append(li);
+    }
     $('execution-scope').value = s.executionScope ?? 'private';
     $('execution-scope').disabled = locked;
     $('execution-source-prev').disabled = locked || !s.executionSourceSkip;

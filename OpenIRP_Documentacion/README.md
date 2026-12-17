@@ -1,8 +1,21 @@
 # Documentación de OpenIRP
 
+
+Tercer contraste: [ADAPT v4 con las 132 configuraciones restantes](entregas/Tercer_Contraste_ADAPT_v4_2026-12-16.md).
+
+Lineamientos para la IA: [controles obligatorios por paso y cómo definirlos en un playbook nuevo](entregas/Controles_Obligatorios_Paso_2026-12-16.md).
+
+ADAPT v3: [corrección y segundo contraste con 48 casos sorteados](entregas/ADAPT_v3_Segundo_Contraste_2026-12-16.md).
+
+Evaluación de la hipótesis: [contraste con 24 casos nuevos, resultados y límites](entregas/Contraste_Hipotesis_2026-12-16.md).
+
+Entrega de asistencia: [ADAPT v2, réplica de doce escenarios y límites de sus resultados](entregas/IA_Contextual_Replica_2026-12-16.md).
+
 Índice de la documentación del proyecto. Si vas a retomar el trabajo, empieza por el [estado del proyecto](Estado_Proyecto.md).
 
 ## Documentos vivos (raíz)
+
+Entrega de selección y evaluación: [selector contextual y comparación técnica de doce escenarios](entregas/Selector_Contextual_Comparacion_Tecnica_2026-12-15.md).
 
 Se actualizan en cada entrega y los usan los agentes y hooks del repositorio, por eso permanecen en la raíz.
 

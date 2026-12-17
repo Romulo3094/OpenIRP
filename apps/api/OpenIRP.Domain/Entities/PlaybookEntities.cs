@@ -42,6 +42,8 @@ public sealed class PlaybookStep
     public bool IsRequired { get; set; }
     public bool RequiresApproval { get; set; }
     public bool RequiresEvidence { get; set; }
+    // Lista ordenada e inmutable con el paso; se lee y escribe siempre completa.
+    public string ControlsJson { get; set; } = "[]";
 }
 
 public sealed class PlaybookStepDependency

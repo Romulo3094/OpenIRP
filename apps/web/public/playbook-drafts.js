@@ -1,4 +1,5 @@
 import { isUuid } from './home.js';
+import { checkStepControls } from './playbook-controls.js';
 import { validatePlaybookSummary, validateVersionGraph } from './playbooks.js';
 
 export const limits = Object.freeze({ steps: 100, dependencies: 500, requirements: 300 });
@@ -39,8 +40,8 @@ export function draftContent(item) {
   return {
     title: item.playbook.title, categoryId: item.playbook.categoryId,
     objective: item.objective, instructions: item.instructions,
-    steps: item.steps.map(({ code, position, phase, instructions, isRequired, requiresApproval, requiresEvidence }) =>
-      ({ code, position, phase, instructions, isRequired, requiresApproval, requiresEvidence })),
+    steps: item.steps.map(({ code, position, phase, instructions, isRequired, requiresApproval, requiresEvidence, controls }) =>
+      ({ code, position, phase, instructions, isRequired, requiresApproval, requiresEvidence, controls: (controls ?? []).map(({ text, beforeAction, source, terms }) => ({ text, beforeAction, source, terms })) })),
     dependencies: item.dependencies.map(edge => ({
       predecessorCode: codes.get(edge.predecessorId.toLowerCase()),
       successorCode: codes.get(edge.successorId.toLowerCase())
@@ -86,9 +87,11 @@ export function validateDraftContent(content) {
     step.phase = checkedText(step.phase, `La fase de ${step.code}`, 60);
     field = 'instructions';
     step.instructions = checkedText(step.instructions, `Las instrucciones de ${step.code}`, 8000);
+    field = 'controls';
+    step.controls = checkStepControls(step.controls ?? [], step.code);
     outgoing.set(step.code, new Set());
     positions.add(step.position);
-    } catch(error) { throw Object.assign(error, { section:'steps', rowIndex, field }); }
+    } catch(error) { throw Object.assign(error, { section:'steps', rowIndex, field: error.field ?? field }); }
   }
 
   const incoming = new Map([...outgoing.keys()].map(code => [code, 0]));
@@ -132,7 +135,7 @@ function comparable(content) {
   return JSON.stringify({
     ...content,
     categoryId: content.categoryId.toLowerCase(),
-    steps: sorted(content.steps),
+    steps: sorted(content.steps.map(step => ({ ...step, controls: step.controls ?? [] }))),
     dependencies: sorted(content.dependencies),
     requirements: sorted(content.requirements.map(row => ({ ...row, capabilityId: row.capabilityId.toLowerCase() })))
   });

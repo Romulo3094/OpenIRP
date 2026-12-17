@@ -161,7 +161,8 @@ if (args.Contains("--install-public-playbooks"))
     {
         var installer = new OpenIRP.Infrastructure.Playbooks.PublicPlaybookCatalogInstaller(
             scope.ServiceProvider.GetRequiredService<OpenIrpDbContext>(),
-            scope.ServiceProvider.GetRequiredService<OpenIRP.Application.Playbooks.IPlaybookDraftService>());
+            scope.ServiceProvider.GetRequiredService<OpenIRP.Application.Playbooks.IPlaybookDraftService>(),
+            scope.ServiceProvider.GetRequiredService<OpenIRP.Application.Inventory.IInventoryService>());
         var results = await installer.InstallAsync(actor,
             Environment.GetEnvironmentVariable("OPENIRP_CATALOG_PUBLICATION_JUSTIFICATION") ?? "");
         Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(results));

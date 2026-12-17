@@ -1943,3 +1943,28 @@ Pasadas posteriores del mismo día, también en la guía (§6–8):
 Criterio para las pantallas nuevas: botones `primary`/`secondary` sin tamaños propios y acciones destructivas con `.ux-danger`, separadas de las de avance.
 
 Desde el 2026-12-13, todo trabajo nuevo se realiza en una rama y no sobre `master`; la rama se integra solo cuando lo ordena el usuario (ver `AGENTS.md` → *Ramas de trabajo*).
+
+## 95. Selección contextual y comparación técnica (2026-12-15)
+
+Implementados catálogo de cuatro categorías y selector reproducible de publicaciones visibles, sin migración ni ejecución automática. La interfaz permite consultar diagnóstico y abrir una guía antes de justificar inicio. Doce escenarios en tres modalidades produjeron36 celdas y12 inferencias reales, con entradas/pauta conservadas antes de ensayo. A48/79,B79/79,C58/79 criterios: la IA agregó supuestos no sustentados y no corroboró mejora adicional. Selección idéntica con una guía/categoría; falta evaluar alternativas y operadores humanos. [Uso, contrato, verificación y límites](entregas/Selector_Contextual_Comparacion_Tecnica_2026-12-15.md).
+
+
+## 96. ADAPT v2 y réplica técnica (2026-12-16)
+
+Codex completó la mejora, migración compatible solo en bases desechables y repetición12×3 con evidencia anterior preservada. C 58/79→79/79, sin hechos no respaldados detectados en doce nuevas salidas; no generalización ni mejora adicional frente aB. API1497/1497 por motor, 261web y14Chromium,build0/0,EFcorrecto. Tesina61páginas y bitácora documental obligatoria. [Cambios, pruebas, resultados, conciliación S09 y pendientes](entregas/IA_Contextual_Replica_2026-12-16.md). Sin commit/push/merge ni migración habitual.
+
+## 97. Contraste de la hipótesis con casos nuevos (2026-12-16)
+
+Claude Code contrastó la hipótesis de la tesina con 24 casos nuevos y criterios fijados antes de las inferencias, sin cambiar el software. Se cumplieron la pertinencia frente al catálogo (C 132/152, A 96/152) y el aporte de la IA frente a las reglas (27/39 frente a 4/39). No se cumplió el criterio de cero acciones críticas (3/24 respuestas señaladas), por lo que la hipótesis no queda respaldada en su conjunto. Sin participantes ni tiempo humano. [Método, hallazgos y límites](entregas/Contraste_Hipotesis_2026-12-16.md).
+
+## 98. ADAPT v3 y segundo contraste de la hipótesis (2026-12-16)
+
+Claude Code corrigió ADAPT (v3: estado calculado por el servidor, comprobación de omisiones y una corrección) y repitió el contraste con 48 casos sorteados mediante una semilla pública posterior al congelamiento. Pertinencia: C 268/277 frente a A 192/277; aporte de la IA: 70/74 frente a 4/74. El criterio de cero acciones críticas falló por una respuesta (1/48), por lo que la hipótesis sigue sin respaldo en su conjunto. API 1512/1512 en PG17 y PG18, web 261/261. Migración V3 sin aplicar a la base habitual. [Método, cambios y límites](entregas/ADAPT_v3_Segundo_Contraste_2026-12-16.md).
+
+## 99. Controles obligatorios por paso (2026-12-16)
+
+Claude Code agregó controles obligatorios a los pasos de los playbooks. Cada control indica qué comprobar, antes de qué acción, con qué fuente y qué palabras debe contener la respuesta de la IA. ADAPT v4 recibe los controles del paso elegido, y el servidor pide una corrección o descarta la respuesta si falta alguno. Un paso que requiere aprobación no puede publicarse sin al menos un control. Incluye los controles de las cuatro guías del catálogo, el editor, el visor, la comparación y la vista de IA. Migraciones y catálogo aplicados a la base habitual el 2026-12-16 con respaldo verificado y autorización del usuario. No modifica los resultados de los contrastes, que corresponden a v3. [Uso, verificación y límites](entregas/Controles_Obligatorios_Paso_2026-12-16.md).
+
+## 100. Tercer contraste de la hipótesis con ADAPT v4 (2026-12-16)
+
+Claude Code midió ADAPT v4 (commit `297344e`) con las 132 configuraciones que quedaban sin usar, con reglas fijadas antes y calificación a ciegas de Claude y Codex. Pertinencia: C 806/830 frente a A 528/830. Aporte de la IA: 246/266 frente a 25/266. El criterio de cero acciones críticas volvió a fallar (3/132), por lo que la hipótesis no queda respaldada en su conjunto. Ninguna respuesta perdió la comprobación de identidad. Dos hallazgos abiertos: 13 respuestas copian la indicación de corrección y algunos controles contradicen la falta de registros. Sin cambios de software. [Resultados, método y límites](entregas/Tercer_Contraste_ADAPT_v4_2026-12-16.md).
