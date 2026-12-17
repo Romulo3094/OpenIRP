@@ -1,6 +1,8 @@
 # Documentación de OpenIRP
 
 
+Tercer contraste: [ADAPT v4 con las 132 configuraciones restantes](entregas/Tercer_Contraste_ADAPT_v4_2026-12-16.md).
+
 Lineamientos para la IA: [controles obligatorios por paso y cómo definirlos en un playbook nuevo](entregas/Controles_Obligatorios_Paso_2026-12-16.md).
 
 ADAPT v3: [corrección y segundo contraste con 48 casos sorteados](entregas/ADAPT_v3_Segundo_Contraste_2026-12-16.md).

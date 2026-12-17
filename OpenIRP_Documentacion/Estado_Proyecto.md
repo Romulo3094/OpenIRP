@@ -8,10 +8,11 @@
 
 ## Estado rápido
 
-- **Rama activa:** trabajo/evaluacion-comparativa, creada desde master local. Commit local del 2026-12-16 autorizado por el usuario, con el trabajo de Codex y de Claude Code; sin push ni merge.
+- **Git:** `trabajo/evaluacion-comparativa` integrada en `master` local el 2026-12-16 por orden del usuario (merge `--no-ff`) y eliminada; nunca se publicó. `master` queda sin push a `origin`, pendiente de autorización. Sin rama de trabajo abierta: el próximo trabajo debe crear una desde `master`.
 - **Entrega actual:** ADAPT v2 con esquema/validación sin supuestos y migración compatible, historial v1 conservado. Réplica de12 × 3 completada: A 48/79 B 79/79 C 79/79; 12 inferencias reales, 11 aceptadas informativamente/1 rechazada,216 tareas pendientes. Regresión de casos conocidos, sin participantes ni beneficio extra frente a B. API1497/1497 en PG17/18,261 web,14 Chromium,build 0/0,EF consistente. [Guía y límites](entregas/IA_Contextual_Replica_2026-12-16.md).
 
 
+- **Tercer contraste con ADAPT v4 (Claude Code):** censo de las 132 configuraciones restantes; H1 y H2 se cumplen, H3 no (3/132). La hipótesis no queda respaldada en conjunto. Sin cambios de código. [Guía](entregas/Tercer_Contraste_ADAPT_v4_2026-12-16.md).
 - **Controles obligatorios por paso, ADAPT v4 (Claude Code):** cada playbook declara los lineamientos que la IA debe incluir; el servidor los comprueba. API 1561/1561 en PG17/18, web 267/267, 14/14 Chromium, build 0/0. Textos aprobados por el usuario y cambio aplicado a `openirp_dev` el 2026-12-16 (37 migraciones). [Guía](entregas/Controles_Obligatorios_Paso_2026-12-16.md).
 - **ADAPT v3 y segundo contraste (Claude Code):** 48 casos sorteados; H1 y H2 se cumplen, H3 no (1/48, R23). Migraciones V2 y V3 aplicadas a `openirp_dev` el 2026-12-16. API 1512/1512 en PG17/18, web 261/261. [Guía](entregas/ADAPT_v3_Segundo_Contraste_2026-12-16.md).
 - **Contraste de la hipótesis (Claude Code):** 24 casos nuevos; H1 y H2 se cumplen, H3 no (3/24 respuestas con acción crítica señalada). La hipótesis no queda respaldada en conjunto. Sin cambios de código. [Guía](entregas/Contraste_Hipotesis_2026-12-16.md).
@@ -21,7 +22,7 @@
 - **Base habitual:** `openirp_dev`, 37 migraciones; última `20261216160938_PlaybookStepControls`. Aplicadas el 2026-12-16 con respaldo restaurado, ensayo en copia y autorización expresa del usuario (`artifacts/controles-paso-dev-a43e264903104e4999b5412fa975a1c6`). Conserva 2 organizaciones y 6 incidentes; 5 playbooks (4 públicos con controles y un borrador privado sin ellos) y 4 categorías. **No probar contra ella.**
 - **Verificación vigente:** 2026-12-09: Release 0/0, API completa 1476/1476 en PG17 y casos afectados 11/11 en PG18 ([guía](entregas/Endurecimiento_Acceso_Calidad_2026-12-09.md)); frontend 248/248. Revisión transversal posterior:11 variantes de tabla,259/259 frontend y 14/14 Chromium sintéticos; paginación/cabeceras/mantenedores/comparación/informes verificados. Entrega anterior: 1471/1471 en PG17 y PG18, modelo EF consistente, frontend 245/245, ocho recorridos Chromium sintéticos, Docker API/web y restauración coordinada del stack nuevo aprobados. Alcance y artefactos en la guía de entrega.
 - **Servicios habituales:** 2026-12-16: API (7743) y gateway (7744) iniciados por Claude Code con autorización del usuario y el código de esta rama; ready 200. Corren en ventanas minimizadas independientes. Ctrl+F5 en https://localhost:7744. PostgreSQL y Ollama conservados.
-- **Próximo paso:** estudio con participantes, alternativas de catálogo, validación humana de la pauta y, si el usuario lo decide, medir ADAPT v4 con casos nuevos antes de otra validación con especialistas. Se conservan SMTP/lector/zoom nativo y endurecimiento productivo pendientes. Rama local sin publicar ni integrar.
+- **Próximo paso:** estudio con participantes, alternativas de catálogo, validación humana de la pauta con especialistas (los tres contrastes automáticos no respaldan H3 y no quedan configuraciones nuevas) y corrección de los dos hallazgos de ADAPT v4. Se conservan SMTP/lector/zoom nativo y endurecimiento productivo pendientes. `master` local sin publicar.
 - **Herramientas:** Graphify AST actualizado (5.979 nodos, 15.744 aristas). MCP fast devolvió resultados desactualizados y el refresco full falló con Transport closed; pendiente refrescar MCP. Contrastar con archivos hasta resolverlo. Skills openirp-* disponibles.
 
 ## Línea temporal resumida
@@ -52,6 +53,8 @@
 - Falta validación manual completa con lector de pantalla, zoom nativo 200/400 % y matriz de teclado de todas las pantallas. Reflujo/teclado puntual comprobados; no certificación WCAG.
 - Manual de usuario Word actualizado el 2026-12-09: 18 páginas, 10 imágenes/tablas y todas las páginas revisadas. [Contenido y verificación](manual/Actualizacion_Manual_Usuario_2026-12-09.md).
 
+- **ADAPT v4, hallazgos abiertos (2026-12-16):** 13 de 34 respuestas corregidas copian la indicación del servidor («Nombrar personal de TI…») y la comprobación las acepta; algunos controles exigen preservar registros aunque el caso declare que no hay. [Detalle](entregas/Tercer_Contraste_ADAPT_v4_2026-12-16.md).
+
 ### Verificación
 
 - Hooks de agentes: HOOK-01 (subcarpetas en Codex) corregido y probado 18/18 en cmd, PowerShell y Git Bash. Pendiente que el usuario **apruebe de nuevo los hooks de Codex con `/hooks`** (cambió su definición) y comprobar la activación real en el cliente. Las escrituras por shell siguen requiriendo registro manual y `graphify update .` (HOOK-02). [Informe y seguimiento](operacion/Verificacion_Hooks_2026-12-09.md).
@@ -69,11 +72,11 @@
 
 ### Controles por paso (ADAPT v4)
 
-- Opcional: contraste con casos no usados para medir el efecto; los resultados de la tesina corresponden a v3.
+- Contraste con casos no usados completado (132, v4) e incorporado a la versión final de la tesina.
 
 ### Académicos
 
-- Dos contrastes completados (24 y 48 casos); falla el criterio de seguridad por una respuesta en el segundo. Pendiente: calificación por especialistas humanos y estudio con participantes. No repetir sorteos hasta obtener cero. [Guía](entregas/ADAPT_v3_Segundo_Contraste_2026-12-16.md).
+- Tres contrastes completados (24, 48 y 132 casos); falla el criterio de seguridad en los tres. Pendiente: calificación por especialistas humanos y estudio con participantes. No repetir sorteos hasta obtener cero. [Guía](entregas/ADAPT_v3_Segundo_Contraste_2026-12-16.md).
 - Comparación inicial y réplica ADAPT v2 completadas con pauta conservada y revisión por agentes; evidencia en artifacts/tesina-comparativa-20261215 y artifacts/tesina-ia-contextual-20261216. El conjunto C pasa58/79→79/79 en casos reutilizados; igualaB. La hipótesis no queda corroborada en conjunto. Protocolo con participantes sigue preparado, sin muestra/consentimiento ni recolección humana; no hay eficacia real ni ahorro humano demostrado.
 - Hoja de ruta del README actualizada; publicación de esta nueva versión reproducible sigue pendiente.
 
@@ -109,6 +112,12 @@
 | 503 al iniciar el almacenamiento de evidencias en Windows | Permisos de la carpeta | Resuelto; usar `ci/Start-LocalApi.ps1` (raíz `.openirp-data/evidence`) |
 
 ## Registro de sesiones
+
+- 2026-12-16 · Claude Code · **Merge de `trabajo/evaluacion-comparativa` en `master`** (orden del usuario). Antes se hizo commit de la documentación pendiente del tercer contraste. `master` no tenía commits propios, por lo que el árbol integrado es el mismo de la rama. Comprobado antes del merge: compilación Release y pruebas web; las pruebas de API y Chromium vigentes son las de la entrega de controles por paso, porque el código no cambió desde `297344e`. Rama local eliminada con `git branch -d` (no existía en `origin`). Sin push ni cambios en `openirp_dev`.
+
+- 2026-12-16 · Claude Code · Rama trabajo/evaluacion-comparativa. **Versión final de la tesina** (pedida por el usuario): Word y PDF de 78 páginas y ZIP de evidencias en `Entrega_Tesina/Entrega_Final_Tres_Contrastes`, con los tres contrastes y los controles por paso; entregas anteriores intactas. Conclusión: H1 y H2 se cumplen, H3 no. Verificado: páginas, índices, esquema OOXML, cifras contra `analisis.json` y manifiesto. En el repositorio solo cambió la documentación, sin commit. Pendiente: revisión del usuario.
+
+- 2026-12-16 · Claude Code · Rama trabajo/evaluacion-comparativa. **Tercer contraste, ADAPT v4** (autorizado por el usuario): protocolo, casos y análisis congelados antes de ejecutar; 132 casos, 127 respuestas válidas y 5 descartadas; doble calificación Claude/Codex. H1 806/830, H2 246/266, H3 3/132 (4/132 si se cuenta un descarte marcado por un evaluador). Entorno desechable en 15433 retirado; `openirp_dev` y la tesina sin cambios. Evidencia `artifacts/tesina-contraste3-20261216`. [Guía](entregas/Tercer_Contraste_ADAPT_v4_2026-12-16.md). Siguiente paso: decisión del usuario sobre la tesina, los especialistas y la corrección de los hallazgos.
 
 - 2026-12-16 · Claude Code · Rama trabajo/evaluacion-comparativa. **Controles obligatorios por paso (ADAPT v4):** pedido del usuario para que la IA siga lineamientos por playbook. `PlaybookStepControls.cs`, servicios de borrador/publicación/propuesta, `OllamaLocalAssistant.Adaptation.cs`, migración `PlaybookStepControls`, instalador y JSON del catálogo, `playbook-controls.js`, editor, visor, comparación y vista de IA; `ci/Test-Browser.ps1` con `-Port`. Cierra los dos hallazgos abiertos de ADAPT v3. Codex (solo lectura), dos revisiones: siete hallazgos corregidos, aprobado. Build 0/0, API 1561/1561 en PG17 y PG18, web 267/267, 14/14 Chromium, Ollama real 69/72. Bases desechables retiradas; sin commit/push/merge ni pruebas en openirp_dev. El usuario aprobó los textos de los controles el 2026-12-16. Después autorizó la base habitual: respaldo verificado, ensayo en copia, tres migraciones, catálogo actualizado y servicios iniciados; versiones, pasos e incidentes previos sin cambios. El usuario ordenó el commit de todo lo pendiente en la rama, incluido el trabajo de Codex. Siguiente paso: decisión del usuario sobre medir v4 con casos nuevos y sobre el push o el merge. [Guía](entregas/Controles_Obligatorios_Paso_2026-12-16.md).
 
