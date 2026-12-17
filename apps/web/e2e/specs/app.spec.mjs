@@ -78,6 +78,14 @@ test('playbook versions show instruction and approval differences without editin
  await expect(page.locator('.comparison-table')).toContainText('Requiere aprobación');await expect(page.locator('.comparison-table')).toContainText('Instrucción original');await expect(page.locator('.comparison-table')).toContainText('Instrucción revisada');
 });
 
+test('invitations opened while the maintenance table loads are shown when it finishes',async({page})=>{
+ await login(page);const match=url=>url.pathname===`/api/organizations/${fixture.organization}/assets`;
+ let release;const gate=new Promise(r=>release=r);await page.route(match,async route=>{await gate;await route.continue();});
+ await page.getByRole('button',{name:'Mantenedores',exact:true}).click();await page.getByText('Invitaciones por correo',{exact:true}).click();
+ const panel=page.locator('.invitation-panel');await expect(panel).toContainText('Consultando invitaciones…');release();
+ await expect(panel.getByRole('heading',{name:'invited@openirp.example.test',exact:true})).toBeVisible();await page.unroute(match);
+});
+
 test('revoking an invitation refreshes its state and releases administrative navigation',async({page})=>{
  await login(page);await page.getByRole('button',{name:'Mantenedores',exact:true}).click();await page.getByText('Invitaciones por correo',{exact:true}).click();
  const row=page.locator('.invitation-panel section').filter({has:page.getByRole('heading',{name:'invited@openirp.example.test',exact:true})});

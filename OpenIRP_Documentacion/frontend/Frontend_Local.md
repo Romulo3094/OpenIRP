@@ -678,3 +678,7 @@ Revisadas11 variantes. Listado Incidentes, los cuatro mantenedores y comparació
 ## Controles obligatorios por paso (2026-12-16)
 
 El editor de playbooks permite declarar hasta tres controles por paso, con validación en el campo afectado. El visor, la vista previa de revisión, la comparación de versiones y la asistencia de IA los muestran. Módulo nuevo: `playbook-controls.js`, registrado en `server.mjs` y en `check`. Requiere la API con la migración PlaybookStepControls. [Guía e inventario de pantallas](../entregas/Controles_Obligatorios_Paso_2026-12-16.md).
+
+## Panel de invitaciones (2026-12-16)
+
+Si se abre mientras carga la tabla de Mantenedores, el panel muestra «Consultando invitaciones…» y completa la consulta al terminar; antes quedaba vacío. [Guía e inventario](../entregas/Panel_Invitaciones_Prueba_Navegador_2026-12-16.md).

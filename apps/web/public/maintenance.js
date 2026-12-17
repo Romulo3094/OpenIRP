@@ -57,7 +57,7 @@ export class MaintenanceView{
   if(kind==='accounts'){this.edit(null);return;}
   this.feedback.textContent='Consultando registros…';this.busy=true;this.changed();
   try{const path=maintenancePath(kind,this.org);const extra=this.platform&&kind.endsWith('catalog')||this.platform&&kind==='incident-categories'?'&includeInactive=true':'';const page=validateMaintenancePage(await this.api.request(path+'?skip='+skip+'&limit='+this.pageLimit+extra),kind,this.org,skip,this.pageLimit);if(generation!==this.generation)return;this.rows=page.items;this.nextSkip=page.nextSkip;this.feedback.textContent=tablePageSummary(skip,this.pageLimit,this.rows.length)+'. Búsqueda limitada a esta página.';this.renderRows();}
-  catch(error){if(generation===this.generation){this.failure(error);this.commands.append(button('Reintentar listado',()=>void this.open(this.kind,this.skip)));}}finally{if(generation===this.generation){this.busy=false;this.changed();}}
+  catch(error){if(generation===this.generation){this.failure(error);this.commands.append(button('Reintentar listado',()=>void this.open(this.kind,this.skip)));}}finally{if(generation===this.generation){this.busy=false;this.changed();this.invitationPanel?.resume();}}
  }
  renderRows(){
   this.content.replaceChildren();this.commands.replaceChildren();
@@ -112,7 +112,7 @@ export class MaintenanceView{
   const generation=this.generation;this.busy=true;this.changed();for(const el of this.form.elements)el.disabled=true;this.feedback.textContent='Guardando…';
   try{const result=await this.api.jsonCommand(path,method,body,()=>generation===this.generation);if(generation!==this.generation)return;confirmMaintenanceReceipt(result,this.kind,body,row,this.org);this.dirty=false;this.form.hidden=true;this.busy=false;if(this.kind!=='accounts')await this.open(this.kind,this.skip);this.feedback.textContent='Cambios guardados y confirmados.';this.feedback.focus();}
   catch(error){if(generation===this.generation)this.failure(error);}
-  finally{if(generation===this.generation){this.busy=false;for(const el of this.form.elements)el.disabled=false;const submit=this.form.querySelector('[type=submit]');if(submit)submit.disabled=this.frozen;this.changed();}}
+  finally{if(generation===this.generation){this.busy=false;for(const el of this.form.elements)el.disabled=false;const submit=this.form.querySelector('[type=submit]');if(submit)submit.disabled=this.frozen;this.changed();this.invitationPanel?.resume();}}
  }
  failure(error){this.frozen=error.status!==400;this.feedback.textContent=error.status===409?'El registro cambió o la operación está bloqueada por una regla de negocio. Actualiza y revisa antes de guardar; se conservan los campos.':error.status===403?'No tienes permiso para esta operación.':error.status===400?'Revisa los datos y el código del catálogo.':'No se pudo confirmar la operación. Actualiza antes de reenviarla.';if(error.status===401)this.expired();}
 }
