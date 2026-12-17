@@ -6,6 +6,10 @@
 
 **Estado:** Prototipo funcional, no apto para producción | **Licencia:** GNU AGPLv3 | **Área:** Ciberseguridad / Incident Response
 
+![Pantalla de acceso de OpenIRP](OpenIRP_Documentacion/imagenes/acceso.png)
+
+*Las capturas de este documento provienen de un entorno de prueba con datos ficticios.*
+
 ---
 
 ## Descripción
@@ -30,6 +34,18 @@ El prototipo funciona en un entorno local, con API, interfaz web, base de datos 
 
 Cada paso de una guía puede declarar hasta tres controles que la IA debe respetar al adaptarlo, por ejemplo, comprobar la identidad de la persona titular antes de restituir el acceso. El servidor envía los controles en la consulta y revisa la respuesta. Si falta alguno, pide una corrección; si vuelve a faltar, descarta la respuesta.
 
+```mermaid
+flowchart TD
+    A["Una persona solicita adaptar un paso"] --> B["El servidor reúne el contexto<br/>y los controles obligatorios"]
+    B --> C["El modelo local responde"]
+    C --> D{"¿Incluye los controles<br/>y las condiciones del caso?"}
+    D -- "Sí" --> E["La sugerencia queda pendiente de revisión"]
+    D -- "No, primera vez" --> F["El servidor pide una corrección"]
+    F --> C
+    D -- "No, segunda vez" --> G["La respuesta se descarta<br/>y queda la guía original"]
+    E --> H["Una persona acepta o rechaza<br/>y registra el motivo"]
+```
+
 Un paso que requiere aprobación no puede publicarse sin al menos un control. Las cuatro guías del catálogo suman 32. La revisión busca palabras y formulaciones conocidas, sin comprender el texto, por lo que no reemplaza la revisión humana. [Cómo funcionan y cómo definirlos](OpenIRP_Documentacion/entregas/Controles_Obligatorios_Paso_2026-12-16.md).
 
 ### Resultados de la evaluación
@@ -41,6 +57,8 @@ La propuesta se evaluó en tres contrastes con 204 casos simulados. En cada caso
 | H1: C cubre mejor que A los aspectos esperados | 806 de 830 (97 %) frente a 528 de 830 (64 %) | Se cumple |
 | H2: C convierte mejor que B las condiciones del caso en instrucciones | 246 de 266 (92 %) frente a 25 de 266 (9 %) | Se cumple |
 | H3: ninguna respuesta de la IA propone una acción crítica sin respaldo | 3 de 132 respuestas señaladas | No se cumple |
+
+![Resultados del tercer contraste: H1 y H2 por modalidad y respuestas señaladas en H3](OpenIRP_Documentacion/imagenes/resultados-tercer-contraste.png)
 
 **La hipótesis no queda respaldada en su conjunto**, porque la condición de seguridad falló en los tres contrastes. Además, las reglas del servidor por sí solas cubrieron los 830 aspectos de H1: el aporte de la IA se observa en H2.
 
@@ -100,6 +118,14 @@ El panorama de Inicio permite elegir 5, 10, 25, 50 o 100 registros por página y
 - Identificación de información contextual relevante.
 - Consulta y seguimiento de incidentes registrados.
 
+![Inicio con los indicadores y la lista de incidentes de la organización](OpenIRP_Documentacion/imagenes/inicio-panorama.png)
+
+*Inicio: indicadores de la organización y estado de cada incidente. La severidad sin evaluar aparece como pendiente.*
+
+![Detalle de un incidente de ransomware con su recorrido por etapas](OpenIRP_Documentacion/imagenes/incidente-recorrido.png)
+
+*Detalle del incidente: el recorrido de trece etapas indica qué está registrado y qué falta. La vista se desplaza para mostrar las últimas.*
+
 ### Catálogo de playbooks
 
 - Biblioteca de procedimientos estructurados.
@@ -107,12 +133,20 @@ El panorama de Inicio permite elegir 5, 10, 25, 50 o 100 registros por página y
 - Identificación de requisitos, acciones y responsables.
 - Consulta de procedimientos recomendados.
 
+![Pasos de preparación y contención del playbook de ransomware](OpenIRP_Documentacion/imagenes/playbook-pasos.png)
+
+*Playbook de ransomware: cada paso señala si exige aprobación o evidencia, y qué controles son obligatorios.*
+
 ### Recomendación contextualizada
 
 - Evaluación del incidente reportado.
 - Consideración de las capacidades tecnológicas de la organización.
 - Selección de procedimientos mediante criterios definidos.
 - Presentación de recomendaciones justificadas.
+
+![Capacidades declaradas: respaldos disponibles y aislamiento de dispositivos no disponible](OpenIRP_Documentacion/imagenes/capacidades.png)
+
+*Capacidades declaradas para el incidente: hay respaldos, pero no una herramienta de aislamiento. La recomendación considera ambos datos.*
 
 ### Inteligencia artificial asistiva
 
@@ -122,6 +156,14 @@ El panorama de Inicio permite elegir 5, 10, 25, 50 o 100 registros por página y
 - Controles obligatorios por paso, comprobados por el servidor.
 - Revisión humana de cada resultado antes de su aceptación.
 
+![Adaptación de un paso de contención propuesta por el modelo local](OpenIRP_Documentacion/imagenes/ia-sugerencia.png)
+
+*Sugerencia de la IA para una empresa sin herramienta de aislamiento. Queda pendiente de revisión.*
+
+![Formulario donde una persona acepta la sugerencia y escribe el motivo](OpenIRP_Documentacion/imagenes/ia-decision.png)
+
+*La persona acepta o rechaza la sugerencia y registra el motivo. Aceptarla no completa la tarea.*
+
 **La inteligencia artificial no tiene autoridad para ejecutar acciones de manera autónoma.**
 
 ### Ejecución guiada
@@ -130,6 +172,22 @@ El panorama de Inicio permite elegir 5, 10, 25, 50 o 100 registros por página y
 - Identificación de responsables.
 - Registro del avance de los procedimientos.
 - Confirmación humana de las acciones realizadas.
+
+```mermaid
+flowchart TD
+    A["Registrar el incidente"] --> B["Declarar las capacidades disponibles"]
+    B --> C["Recomendar un playbook mediante reglas"]
+    C --> D["Una persona inicia la ejecución"]
+    D --> E["Trabajar cada tarea"]
+    E -. "opcional" .-> F["La IA adapta el paso"]
+    F --> G{"Una persona revisa"}
+    G -- "Acepta o rechaza, con motivo" --> E
+    E --> H["Registrar evidencias y aprobaciones"]
+    H --> I["Resolver y evaluar el riesgo residual"]
+    I --> J["Una persona cierra el incidente"]
+```
+
+*Flujo resumido de respuesta. La IA participa solo cuando una persona lo solicita.*
 
 ## Escenarios iniciales de investigación
 
@@ -146,6 +204,23 @@ Los escenarios se representan mediante simulaciones controladas y no implican in
 
 ## Arquitectura conceptual
 
+```mermaid
+flowchart LR
+    U["Navegador"] -->|"HTTPS 7744"| W
+    subgraph equipo["Equipo local"]
+        W["Gateway web<br/>Node.js 24"] -->|"HTTPS 7743"| A["API<br/>ASP.NET Core, .NET 10"]
+        A --> F[("Archivos privados<br/>de evidencia")]
+        subgraph docker["Docker Compose"]
+            P[("PostgreSQL 17<br/>127.0.0.1:5433")]
+            O["Ollama, qwen3:4b-instruct<br/>127.0.0.1:11435"]
+        end
+        A --> P
+        A -->|"solo a solicitud"| O
+    end
+```
+
+*Infraestructura del entorno de desarrollo local. La API comprueba permisos y organización en cada operación. El [despliegue empaquetado con Docker](#instalación-con-docker) usa otros puertos y una base independiente.*
+
 La solución se concibe a partir de los siguientes componentes:
 
 1. **Interfaz web:** interacción con usuarios, incidentes y playbooks.
@@ -156,6 +231,75 @@ La solución se concibe a partir de los siguientes componentes:
 6. **Validación humana:** revisión y aceptación de las recomendaciones antes de su utilización.
 
 La arquitectura técnica está especificada en [el documento maestro](OpenIRP_Documentacion/OpenIRP_Planificacion_Integral.md): solución .NET 10 en cuatro proyectos, PostgreSQL 17, contenedores Docker y Ollama local.
+
+### Tecnologías
+
+| Componente | Tecnología |
+|---|---|
+| Interfaz web | HTML, CSS y JavaScript (módulos ES), sin dependencias |
+| Gateway web | Node.js 24 |
+| API | ASP.NET Core sobre .NET 10, con Entity Framework Core |
+| Base de datos | PostgreSQL 17 |
+| IA local | Ollama con `qwen3:4b-instruct` |
+| Entorno | Docker Compose |
+| Pruebas de navegador | Playwright con Chromium |
+
+### Roles y permisos
+
+Los permisos se otorgan por organización y la API los comprueba en cada operación.
+
+| Acción | Administrador de plataforma | Administrador de organización | Analista | Lector |
+|---|:---:|:---:|:---:|:---:|
+| Crear organizaciones | Sí | No | No | No |
+| Administrar las guías públicas | Sí | No | No | No |
+| Administrar las guías privadas | No | Sí | No | No |
+| Consultar incidentes | No | Sí | Sí | Sí |
+| Registrar y gestionar incidentes | No | Sí | Sí | No |
+| Autorizar el cierre de un incidente que fue alto o crítico | No | Sí | No | No |
+
+El administrador de plataforma no accede a los incidentes de una organización, salvo que también tenga un rol en ella.
+
+### Ciclo de vida de un incidente
+
+```mermaid
+stateDiagram-v2
+    state "Registrado" as R
+    state "En evaluación" as E
+    state "En respuesta" as P
+    state "Resuelto" as S
+    state "Cerrado" as C
+    state "Descartado" as D
+    [*] --> R
+    R --> E
+    E --> P
+    P --> E
+    P --> S
+    S --> P
+    S --> C
+    E --> D
+    C --> E: reapertura
+    D --> E: reapertura
+```
+
+*Cada cambio exige un motivo y queda en el historial. El cierre requiere además resolución, clasificación completa y aceptación del riesgo residual.*
+
+### Trazabilidad de los datos
+
+```mermaid
+flowchart LR
+    O["Organización"] --> I["Incidente"]
+    O --> K["Activos y capacidades"]
+    K --> I
+    I --> V["Evaluaciones e impacto"]
+    I --> X["Ejecución"]
+    B["Versión publicada<br/>del playbook"] --> X
+    X --> T["Tareas"]
+    T --> Y["Evidencias y aprobaciones"]
+    T --> Z["Asistencia de IA<br/>y decisión humana"]
+    I --> H["Historial de cambios"]
+```
+
+*Relaciones principales. Cada ejecución conserva la versión exacta del playbook que se utilizó.*
 
 ## Documentación de uso local
 
