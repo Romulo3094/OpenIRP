@@ -8,7 +8,7 @@
 
 ## Estado rápido
 
-- **Git:** `trabajo/evaluacion-comparativa` integrada en `master` local el 2026-12-16 por orden del usuario (merge `--no-ff`) y eliminada; la rama nunca se publicó. `master` publicada en `origin` el mismo día con autorización del usuario (`ed8c63b`). Rama de trabajo abierta: `trabajo/actualizar-readme` (solo documentación), pendiente de merge y push.
+- **Git:** `trabajo/evaluacion-comparativa` integrada en `master` local el 2026-12-16 por orden del usuario (merge `--no-ff`) y eliminada; la rama nunca se publicó. `master` publicada en `origin` el mismo día con autorización del usuario (`ed8c63b`). `trabajo/actualizar-readme` (solo documentación) integrada, publicada en `origin/master` y eliminada el mismo día por orden del usuario. Sin rama de trabajo abierta: el próximo trabajo debe crear una desde `master`.
 - **Entrega actual:** ADAPT v2 con esquema/validación sin supuestos y migración compatible, historial v1 conservado. Réplica de12 × 3 completada: A 48/79 B 79/79 C 79/79; 12 inferencias reales, 11 aceptadas informativamente/1 rechazada,216 tareas pendientes. Regresión de casos conocidos, sin participantes ni beneficio extra frente a B. API1497/1497 en PG17/18,261 web,14 Chromium,build 0/0,EF consistente. [Guía y límites](entregas/IA_Contextual_Replica_2026-12-16.md).
 
 
@@ -114,7 +114,7 @@
 
 ## Registro de sesiones
 
-- 2026-12-16 · Claude Code · **README actualizado** a pedido del usuario, rama `trabajo/actualizar-readme`. Agrega estado actual, controles por paso, resultados del tercer contraste con sus límites y cifras vigentes (API 1561, web 267, Chromium 14). Reúne las entregas anteriores bajo *Historial de iteraciones*, con el aviso de que sus cifras son de ese momento, y corrige el puerto HTTPS (7743), la licencia y la hoja de ruta. Verificación: cifras contrastadas con `analisis.json` y las guías, enlaces locales existentes y sin datos personales. Sin cambios de código.
+- 2026-12-16 · Claude Code · **README actualizado** a pedido del usuario, rama `trabajo/actualizar-readme`. Agrega estado actual, controles por paso, resultados del tercer contraste con sus límites y cifras vigentes (API 1561, web 267, Chromium 14). Reúne las entregas anteriores bajo *Historial de iteraciones*, con el aviso de que sus cifras son de ese momento, y corrige el puerto HTTPS (7743), la licencia y la hoja de ruta. Verificación: cifras contrastadas con `analisis.json` y las guías, enlaces locales existentes y sin datos personales. Sin cambios de código. Merge `--no-ff` a `master`, push y eliminación de la rama autorizados por el usuario.
 
 - 2026-12-16 · Claude Code · **PDF para LinkedIn** (pedido del usuario): 12 páginas con capturas reales y la URL del repositorio, en `Publicacion_LinkedIn` de la carpeta del Proyecto de Título. Capturas tomadas en PG17 desechable (puertos 15433, 8644 y 8645) con datos ficticios y una inferencia real; entorno retirado. Fuentes en `artifacts/linkedin-20261216`. Sin cambios de código, de `openirp_dev` ni commit; esta entrada queda local para la próxima rama. Pendiente: revisión del usuario.
 
