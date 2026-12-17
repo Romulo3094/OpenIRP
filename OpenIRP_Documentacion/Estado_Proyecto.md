@@ -8,7 +8,7 @@
 
 ## Estado rápido
 
-- **Git:** `trabajo/evaluacion-comparativa` integrada en `master` local el 2026-12-16 por orden del usuario (merge `--no-ff`) y eliminada; nunca se publicó. `master` queda sin push a `origin`, pendiente de autorización. Sin rama de trabajo abierta: el próximo trabajo debe crear una desde `master`.
+- **Git:** `trabajo/evaluacion-comparativa` integrada en `master` local el 2026-12-16 por orden del usuario (merge `--no-ff`) y eliminada; la rama nunca se publicó. `master` publicada en `origin` el mismo día con autorización del usuario (`ed8c63b`). `trabajo/actualizar-readme` (solo documentación) integrada, publicada en `origin/master` y eliminada el mismo día por orden del usuario. Sin rama de trabajo abierta: el próximo trabajo debe crear una desde `master`.
 - **Entrega actual:** ADAPT v2 con esquema/validación sin supuestos y migración compatible, historial v1 conservado. Réplica de12 × 3 completada: A 48/79 B 79/79 C 79/79; 12 inferencias reales, 11 aceptadas informativamente/1 rechazada,216 tareas pendientes. Regresión de casos conocidos, sin participantes ni beneficio extra frente a B. API1497/1497 en PG17/18,261 web,14 Chromium,build 0/0,EF consistente. [Guía y límites](entregas/IA_Contextual_Replica_2026-12-16.md).
 
 
@@ -22,7 +22,7 @@
 - **Base habitual:** `openirp_dev`, 37 migraciones; última `20261216160938_PlaybookStepControls`. Aplicadas el 2026-12-16 con respaldo restaurado, ensayo en copia y autorización expresa del usuario (`artifacts/controles-paso-dev-a43e264903104e4999b5412fa975a1c6`). Conserva 2 organizaciones y 6 incidentes; 5 playbooks (4 públicos con controles y un borrador privado sin ellos) y 4 categorías. **No probar contra ella.**
 - **Verificación vigente:** 2026-12-09: Release 0/0, API completa 1476/1476 en PG17 y casos afectados 11/11 en PG18 ([guía](entregas/Endurecimiento_Acceso_Calidad_2026-12-09.md)); frontend 248/248. Revisión transversal posterior:11 variantes de tabla,259/259 frontend y 14/14 Chromium sintéticos; paginación/cabeceras/mantenedores/comparación/informes verificados. Entrega anterior: 1471/1471 en PG17 y PG18, modelo EF consistente, frontend 245/245, ocho recorridos Chromium sintéticos, Docker API/web y restauración coordinada del stack nuevo aprobados. Alcance y artefactos en la guía de entrega.
 - **Servicios habituales:** 2026-12-16: API (7743) y gateway (7744) iniciados por Claude Code con autorización del usuario y el código de esta rama; ready 200. Corren en ventanas minimizadas independientes. Ctrl+F5 en https://localhost:7744. PostgreSQL y Ollama conservados.
-- **Próximo paso:** estudio con participantes, alternativas de catálogo, validación humana de la pauta con especialistas (los tres contrastes automáticos no respaldan H3 y no quedan configuraciones nuevas) y corrección de los dos hallazgos de ADAPT v4. Se conservan SMTP/lector/zoom nativo y endurecimiento productivo pendientes. `master` local sin publicar.
+- **Próximo paso:** estudio con participantes, alternativas de catálogo, validación humana de la pauta con especialistas (los tres contrastes automáticos no respaldan H3 y no quedan configuraciones nuevas) y corrección de los dos hallazgos de ADAPT v4. Se conservan SMTP/lector/zoom nativo y endurecimiento productivo pendientes. `master` publicada.
 - **Herramientas:** Graphify AST actualizado (5.979 nodos, 15.744 aristas). MCP fast devolvió resultados desactualizados y el refresco full falló con Transport closed; pendiente refrescar MCP. Contrastar con archivos hasta resolverlo. Skills openirp-* disponibles.
 
 ## Línea temporal resumida
@@ -88,6 +88,7 @@
 
 | Síntoma | Causa | Solución |
 | --- | --- | --- |
+| GitHub Actions, workflow Frontend: falla «Browser journey on disposable PostgreSQL» en `ed8c63b` ([ejecución](https://github.com/Romulo3094/OpenIRP/actions/runs/49942257970)) | Sin diagnosticar; en local pasó 14/14 | Pendiente de autorización del usuario para investigarlo |
 | Publicar o enviar a revisión responde 409 `playbook_approval_step_requires_control` | Un paso con aprobación no declara controles obligatorios | Agregar al menos un control al paso en el editor. Los datos de prueba nuevos deben incluirlo (`StepControl()`) |
 | `ci/Test-Browser.ps1`: «Puerto de pruebas 55437 ocupado» sin proceso dueño | Windows reserva ese rango | Usar `-Port 15437` |
 | PostgreSQL de pruebas no arranca en el puerto 55433 | Windows reserva ese rango (puertos excluidos) | Usar otro puerto libre con `-Port`, por ejemplo 15434 |
@@ -112,6 +113,12 @@
 | 503 al iniciar el almacenamiento de evidencias en Windows | Permisos de la carpeta | Resuelto; usar `ci/Start-LocalApi.ps1` (raíz `.openirp-data/evidence`) |
 
 ## Registro de sesiones
+
+- 2026-12-16 · Claude Code · **README actualizado** a pedido del usuario, rama `trabajo/actualizar-readme`. Agrega estado actual, controles por paso, resultados del tercer contraste con sus límites y cifras vigentes (API 1561, web 267, Chromium 14). Reúne las entregas anteriores bajo *Historial de iteraciones*, con el aviso de que sus cifras son de ese momento, y corrige el puerto HTTPS (7743), la licencia y la hoja de ruta. Verificación: cifras contrastadas con `analisis.json` y las guías, enlaces locales existentes y sin datos personales. Sin cambios de código. Merge `--no-ff` a `master`, push y eliminación de la rama autorizados por el usuario.
+
+- 2026-12-16 · Claude Code · **PDF para LinkedIn** (pedido del usuario): 12 páginas con capturas reales y la URL del repositorio, en `Publicacion_LinkedIn` de la carpeta del Proyecto de Título. Capturas tomadas en PG17 desechable (puertos 15433, 8644 y 8645) con datos ficticios y una inferencia real; entorno retirado. Fuentes en `artifacts/linkedin-20261216`. Sin cambios de código, de `openirp_dev` ni commit; esta entrada queda local para la próxima rama. Pendiente: revisión del usuario.
+
+- 2026-12-16 · Claude Code · **Push de `master`** autorizado por el usuario: `294f3d1..ed8c63b` a `origin/master`, sin forzar. Antes se revisaron los 3 commits, sin secretos ni archivos privados. Resultado en GitHub: .NET Build, pruebas web y PostgreSQL Identity correctos; falla el recorrido de navegador del workflow Frontend (ver *Errores conocidos*).
 
 - 2026-12-16 · Claude Code · **Merge de `trabajo/evaluacion-comparativa` en `master`** (orden del usuario). Antes se hizo commit de la documentación pendiente del tercer contraste. `master` no tenía commits propios, por lo que el árbol integrado es el mismo de la rama. Comprobado antes del merge: compilación Release y pruebas web; las pruebas de API y Chromium vigentes son las de la entrega de controles por paso, porque el código no cambió desde `297344e`. Rama local eliminada con `git branch -d` (no existía en `origin`). Sin push ni cambios en `openirp_dev`.
 

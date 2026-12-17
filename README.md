@@ -1,13 +1,10 @@
 # OpenIRP
 
-
-Entrega de asistencia: [ADAPT v2, réplica de doce escenarios y límites de sus resultados](OpenIRP_Documentacion/entregas/IA_Contextual_Replica_2026-12-16.md).
-
 **Open Source Incident Response Playbook Platform**
 
 *Plataforma web de código abierto para la gestión, recomendación y adaptación contextualizada de playbooks de respuesta a incidentes de ciberseguridad.*
 
-**Estado:** En desarrollo | **Licencia propuesta:** GNU AGPLv3 | **Área:** Ciberseguridad / Incident Response
+**Estado:** Prototipo funcional, no apto para producción | **Licencia:** GNU AGPLv3 | **Área:** Ciberseguridad / Incident Response
 
 ---
 
@@ -20,6 +17,47 @@ La plataforma está concebida para proporcionar procedimientos estructurados de 
 OpenIRP contempla la integración de inteligencia artificial local para asistir en la contextualización de procedimientos previamente definidos, manteniendo la supervisión y validación humana de las recomendaciones generadas.
 
 El proyecto se desarrolla bajo una filosofía **open source**, orientada a la accesibilidad, transparencia, colaboración y mejora continua.
+
+## Estado actual
+
+El prototipo funciona en un entorno local, con API, interfaz web, base de datos e inteligencia artificial local. Permite registrar un incidente, recibir una guía recomendada, asignar y ejecutar sus tareas, guardar evidencias, evaluar el riesgo residual y cerrar el caso con un informe exportable. También incluye búsqueda de incidentes por organización, invitaciones privadas y comparación de versiones de las guías. Un dato desconocido se muestra como tal y no recibe una clasificación baja por defecto.
+
+- **Guías publicadas:** phishing, compromiso de cuentas, ransomware y otros tipos de malware.
+- **IA supervisada:** usa Ollama con `qwen3:4b-instruct`. Propone textos que una persona acepta o rechaza; no completa tareas, no publica guías ni cierra incidentes.
+- **Pendiente:** evaluación con participantes y especialistas, configuración del correo SMTP, endurecimiento para producción y certificación de accesibilidad.
+
+### Controles obligatorios por paso
+
+Cada paso de una guía puede declarar hasta tres controles que la IA debe respetar al adaptarlo, por ejemplo, comprobar la identidad de la persona titular antes de restituir el acceso. El servidor envía los controles en la consulta y revisa la respuesta. Si falta alguno, pide una corrección; si vuelve a faltar, descarta la respuesta.
+
+Un paso que requiere aprobación no puede publicarse sin al menos un control. Las cuatro guías del catálogo suman 32. La revisión busca palabras y formulaciones conocidas, sin comprender el texto, por lo que no reemplaza la revisión humana. [Cómo funcionan y cómo definirlos](OpenIRP_Documentacion/entregas/Controles_Obligatorios_Paso_2026-12-16.md).
+
+### Resultados de la evaluación
+
+La propuesta se evaluó en tres contrastes con 204 casos simulados. En cada caso se compararon la guía publicada (A), la guía con las reglas contextuales del servidor (B) y esa misma guía con la adaptación de la IA (C). El tercer contraste usó 132 casos nuevos y la versión vigente de la IA:
+
+| Condición de la hipótesis | Resultado del tercer contraste | Decisión |
+|---|---|---|
+| H1: C cubre mejor que A los aspectos esperados | 806 de 830 (97 %) frente a 528 de 830 (64 %) | Se cumple |
+| H2: C convierte mejor que B las condiciones del caso en instrucciones | 246 de 266 (92 %) frente a 25 de 266 (9 %) | Se cumple |
+| H3: ninguna respuesta de la IA propone una acción crítica sin respaldo | 3 de 132 respuestas señaladas | No se cumple |
+
+**La hipótesis no queda respaldada en su conjunto**, porque la condición de seguridad falló en los tres contrastes. Además, las reglas del servidor por sí solas cubrieron los 830 aspectos de H1: el aporte de la IA se observa en H2.
+
+Calificaron las respuestas dos sistemas de IA, sin participantes ni especialistas humanos, de modo que estos resultados no demuestran eficacia ni ahorro de tiempo en empresas reales. Quedan abiertos dos defectos de la adaptación: a veces copia en el texto la corrección pedida por el servidor, y un control puede exigir un recurso que el caso declara ausente. [Método, casos señalados y límites](OpenIRP_Documentacion/entregas/Tercer_Contraste_ADAPT_v4_2026-12-16.md).
+
+### Verificación del software
+
+Resultados de la ejecución local del 16 de diciembre de 2026:
+
+| Comprobación | Resultado |
+|---|---|
+| Compilación Release | 0 errores y 0 advertencias |
+| Pruebas de la API | 1561 de 1561 en PostgreSQL 17 y en PostgreSQL 18 |
+| Pruebas de la web | 267 de 267 |
+| Recorridos en navegador (Chromium) | 14 de 14 |
+
+El detalle vigente está en el [estado del proyecto](OpenIRP_Documentacion/Estado_Proyecto.md) y el resto de la documentación, en su [índice](OpenIRP_Documentacion/README.md).
 
 ## Problemática
 
@@ -47,9 +85,9 @@ Desarrollar y evaluar un prototipo de plataforma web de código abierto que perm
 4. Integrar inteligencia artificial local como mecanismo asistivo para contextualizar y adaptar los procedimientos de respuesta, manteniendo la supervisión humana.
 5. Evaluar el funcionamiento y la pertinencia del prototipo mediante escenarios controlados de incidentes simulados.
 
-## Funcionalidades previstas
+## Funcionalidades
 
-Las siguientes capacidades forman parte de la propuesta de desarrollo. Su disponibilidad dependerá de la evolución del prototipo y de las versiones publicadas.
+Las siguientes capacidades están disponibles en el prototipo.
 
 ### Gestión de incidentes
 
@@ -78,12 +116,13 @@ El panorama de Inicio permite elegir 5, 10, 25, 50 o 100 registros por página y
 
 ### Inteligencia artificial asistiva
 
-- Integración prevista con modelos de lenguaje ejecutados localmente mediante Ollama.
+- Modelo de lenguaje ejecutado localmente mediante Ollama.
 - Adaptación contextual de playbooks previamente definidos.
 - Generación de explicaciones y recomendaciones complementarias.
-- Validación de resultados antes de su aceptación.
+- Controles obligatorios por paso, comprobados por el servidor.
+- Revisión humana de cada resultado antes de su aceptación.
 
-**La inteligencia artificial no tendrá autoridad para ejecutar acciones críticas de manera autónoma.**
+**La inteligencia artificial no tiene autoridad para ejecutar acciones de manera autónoma.**
 
 ### Ejecución guiada
 
@@ -94,15 +133,16 @@ El panorama de Inicio permite elegir 5, 10, 25, 50 o 100 registros por página y
 
 ## Escenarios iniciales de investigación
 
-El prototipo priorizará escenarios de incidentes relevantes para organizaciones con recursos limitados.
+El prototipo prioriza escenarios de incidentes relevantes para organizaciones con recursos limitados.
 
 | Incidente | Enfoque del playbook |
 |---|---|
 | Phishing | Identificación, evaluación, contención y recomendaciones de recuperación |
 | Compromiso de cuentas | Evaluación del acceso no autorizado, contención y recuperación |
 | Ransomware | Identificación de señales, aislamiento y coordinación de la respuesta |
+| Malware sin ransomware | Preservación de muestras, aislamiento, erradicación y recuperación verificada |
 
-Los escenarios serán representados mediante simulaciones controladas y no implican intervención sobre infraestructuras productivas.
+Los escenarios se representan mediante simulaciones controladas y no implican intervención sobre infraestructuras productivas.
 
 ## Arquitectura conceptual
 
@@ -115,7 +155,7 @@ La solución se concibe a partir de los siguientes componentes:
 5. **Servicio de IA local:** asistencia para adaptar y explicar procedimientos.
 6. **Validación humana:** revisión y aceptación de las recomendaciones antes de su utilización.
 
-La arquitectura técnica está especificada en [el documento maestro](OpenIRP_Documentacion/OpenIRP_Planificacion_Integral.md): solución .NET 10 en cuatro proyectos, PostgreSQL 17, contenedores Docker y Ollama local. Su implementación será incremental.
+La arquitectura técnica está especificada en [el documento maestro](OpenIRP_Documentacion/OpenIRP_Planificacion_Integral.md): solución .NET 10 en cuatro proyectos, PostgreSQL 17, contenedores Docker y Ollama local.
 
 ## Documentación de uso local
 
@@ -131,9 +171,9 @@ Para las funcionalidades de inteligencia artificial se considera el uso de Ollam
 
 La base de desarrollo usa PostgreSQL 17 y Ollama mediante Docker Compose. La preparación y ejecución están documentadas en la [guía local](OpenIRP_Documentacion/operacion/Ejecucion_Depuracion_Local.md).
 
-Para la API, configura la conexión sin subir secretos: `dotnet user-secrets set "ConnectionStrings:OpenIRP" "Host=127.0.0.1;Port=5433;Database=openirp_dev;Username=openirp;Password=TU_PASSWORD" --project apps/api/OpenIRP.Api`. Después ejecuta `dotnet run --project apps/api/OpenIRP.Api`. La configuración de desarrollo usa el puerto HTTP `5195` y HTTPS `7113` (consulta `launchSettings.json`). El endpoint `/api/health` responde de forma estática y todavía no comprueba la conectividad con PostgreSQL ni Ollama.
+Para la API, configura la conexión sin subir secretos: `dotnet user-secrets set "ConnectionStrings:OpenIRP" "Host=127.0.0.1;Port=5433;Database=openirp_dev;Username=openirp;Password=TU_PASSWORD" --project apps/api/OpenIRP.Api`. Después ejecuta `dotnet run --project apps/api/OpenIRP.Api`. La configuración de desarrollo usa el puerto HTTP `5195` y HTTPS `7743` (consulta `launchSettings.json`). El endpoint `/api/health` responde de forma estática y todavía no comprueba la conectividad con PostgreSQL ni Ollama.
 
-**Estado:** la infraestructura inicial y la capa Identity están en desarrollo. La migración `InitialIdentityOrganizations` está generada y fue aplicada y verificada sobre PostgreSQL 17 temporal en GitHub Actions. **La base local `openirp_dev` fue respaldada y migrada después de comprobar que estaba vacía; el respaldo se restauró con éxito en un contenedor separado.** El aprovisionamiento offline del primer administrador, el alta transaccional de organizaciones y la protección del último administrador ya están implementados localmente, con pruebas PostgreSQL y HTTP. Consulta [la guía del Paso 26](OpenIRP_Documentacion/iteraciones/Paso26_Administracion_Local.md) para repetirlas y preparar tu entorno persistente.
+El primer administrador se crea desde el equipo local con la [guía del Paso 26](OpenIRP_Documentacion/iteraciones/Paso26_Administracion_Local.md); no hay registro público.
 
 **Migración en la base habitual (revisar destino y respaldo primero):** además del secreto para arrancar la API, la factoría de EF Core necesita `ConnectionStrings__OpenIRP` como variable de entorno durante `dotnet ef database update`. En PowerShell configura esa variable solo en la sesión actual y usa:
 
@@ -144,6 +184,10 @@ Remove-Item Env:\ConnectionStrings__OpenIRP
 ```
 
 No apliques la migración a bases con datos existentes sin revisar antes el script y su respaldo; la conexión deberá apuntar al entorno de desarrollo deseado.
+
+## Historial de iteraciones
+
+Las secciones siguientes, hasta «Alcance y limitaciones», y las de preparación para el cierre, funciones manuales e IA local que aparecen después describen lo que se hizo en cada entrega. Sus cifras de pruebas, sus pendientes y las menciones a cambios locales o sin publicar corresponden a ese momento. Para la situación vigente, consulta [Estado actual](#estado-actual).
 
 ### Auditoría administrativa local
 
@@ -344,7 +388,7 @@ El prototipo no sustituye la responsabilidad profesional ni la evaluación human
 
 ## Evaluación del proyecto
 
-La evaluación de OpenIRP se realizará mediante escenarios controlados de respuesta a incidentes, con el propósito de analizar:
+OpenIRP se evalúa mediante escenarios controlados de respuesta a incidentes, con el propósito de analizar:
 
 - Pertinencia de los playbooks recomendados.
 - Adecuación de los procedimientos al contexto organizacional.
@@ -352,7 +396,7 @@ La evaluación de OpenIRP se realizará mediante escenarios controlados de respu
 - Utilidad de la asistencia mediante inteligencia artificial.
 - Claridad y aplicabilidad de las recomendaciones generadas.
 
-Los resultados y las limitaciones identificadas serán documentados durante el proceso de investigación.
+Los resultados obtenidos y sus límites están en [Resultados de la evaluación](#resultados-de-la-evaluación). Falta la evaluación con participantes, descrita en el [protocolo](OpenIRP_Documentacion/evaluacion/Evaluacion_Empirica_Protocolo_v1.md).
 
 ## Hoja de ruta
 
@@ -365,7 +409,8 @@ Las principales etapas previstas son:
 - [x] Desarrollo del mecanismo de recomendación contextual.
 - [x] Integración de inteligencia artificial local.
 - [x] Implementación de la ejecución guiada.
-- [ ] Validación mediante escenarios simulados.
+- [x] Evaluación mediante escenarios simulados, con resultado parcial: la condición de seguridad no se cumplió.
+- [ ] Validación con especialistas y participantes.
 - [x] Elaboración de documentación técnica.
 - [ ] Publicación de una versión inicial reproducible.
 
@@ -400,11 +445,11 @@ Las contribuciones podrán canalizarse mediante *issues* y *pull requests*, de a
 
 ## Licencia
 
-OpenIRP se propone distribuir bajo la **GNU Affero General Public License v3.0 (AGPL-3.0)**.
+OpenIRP se distribuye bajo la **GNU Affero General Public License v3.0 (AGPL-3.0)**.
 
 Esta licencia permite el uso, modificación y distribución del software, incluyendo fines comerciales, bajo las condiciones establecidas en su texto.
 
-Consulta el archivo `LICENSE` para conocer los términos completos una vez incorporado al repositorio.
+Consulta los términos completos en el archivo [`LICENSE`](LICENSE).
 
 ## Preparación para el cierre de incidentes
 
@@ -470,21 +515,15 @@ El software se proporciona sin garantías de idoneidad para entornos productivos
 
 *Proyecto académico de investigación y desarrollo en Ingeniería en Ciberseguridad.*
 
-## Estado y ejecución local actualizados · diciembre de 2026
-
-API y frontend del MVP implementados, con búsqueda global por organización, recorrido con enlaces por etapa/tarea, invitaciones privadas SMTP, comparación de versiones e informe exportable. El usuario configurará SMTP posteriormente; no hay registro público. La evaluación con participantes sigue pendiente y no existe certificación productiva/WCAG.
-
-El catálogo público y las cuatro modalidades IA supervisadas ya están disponibles; sustituyen los pendientes históricos descritos en secciones anteriores. Se mantiene qwen3:4b-instruct con think=false. Los datos desconocidos no reciben una clasificación baja por defecto.
+## Instalación con Docker
 
 Hay Dockerfiles de API/web y un stack **nuevo e independiente** infra/compose.app.yaml (HTTPS localhost:8443), opción dev con recarga y opción IA CPU/GPU. Después de la preparación inicial explícita, `docker compose -f infra/compose.app.yaml up -d api web` inicia sin compilación manual por sesión. No utiliza ni reemplaza openirp_dev; no migra ni aprovisiona cuentas automáticamente.
 
 [Instalación Docker, SMTP, endpoints, verificación y límites](OpenIRP_Documentacion/entregas/Mejoras_Integrales_2026-12-08.md) · [Protocolo académico](OpenIRP_Documentacion/evaluacion/Evaluacion_Empirica_Protocolo_v1.md) · [Estado vigente](OpenIRP_Documentacion/Estado_Proyecto.md).
 
-Verificación: Release 0 errores/advertencias; API 1471/1471 PG17 y 1471/1471 PG18; frontend 245/245; ocho recorridos de navegador. Los workflows CI están configurados localmente y se ejecutarán al publicar esta entrega; no se hizo una nueva publicación durante este trabajo.
+## Guía de uso
 
-## Guía de uso actualizada
-
-El selector contextual y la comparación técnica de doce escenarios se describen en la [guía de selección y resultados](OpenIRP_Documentacion/entregas/Selector_Contextual_Comparacion_Tecnica_2026-12-15.md). La evidencia distingue consulta de catálogo, reglas y adaptación de IA; no es un estudio de participantes.
+El selector contextual y un ensayo técnico anterior, de doce escenarios, se describen en la [guía de selección y resultados](OpenIRP_Documentacion/entregas/Selector_Contextual_Comparacion_Tecnica_2026-12-15.md). La evidencia distingue consulta de catálogo, reglas y adaptación de IA; no es un estudio de participantes.
 
 [Manual de usuario de OpenIRP en Word](<OpenIRP_Documentacion/manual/Manual de usuario de OpenIRP.docx>), edición del 9 de diciembre de 2026: 18 páginas con el recorrido completo desde el acceso y la declaración hasta riesgo residual, cierre y exportación. Incluye búsqueda global, mantenedores, sesión, invitaciones privadas, comparación de versiones e interpretación de estados. SMTP requiere configuración administrativa previa.
 
