@@ -49,9 +49,13 @@ export function mountAccountAccess(api){
 
 export class InvitationPanel{
  constructor(api,maintenance){this.api=api;this.maintenance=maintenance;this.generation=0;this.root=el('details');this.root.className='invitation-panel';this.root.hidden=true;this.root.append(el('summary','Invitaciones por correo'));this.content=el('div');this.root.append(this.content);maintenance.root.append(this.root);this.root.addEventListener('toggle',()=>{if(this.root.open)void this.load();});}
- sync(context,org){const key=context?.organizationRoles?.[org]==='OrgAdmin'?org:null;if(this.org===key)return;this.org=key;this.generation++;this.root.hidden=!key;this.root.open=false;this.content.replaceChildren();}
+ sync(context,org){const key=context?.organizationRoles?.[org]==='OrgAdmin'?org:null;if(this.org===key)return;this.org=key;this.generation++;this.pending=false;this.root.hidden=!key;this.root.open=false;this.content.replaceChildren();}
+ // El mantenedor avisa al terminar: abrir el panel durante su carga no debe dejarlo vacío.
+ resume(){if(this.pending&&this.root.open)void this.load();}
  async load(skip=0){
-  if(!this.org||this.maintenance.busy)return;const org=this.org,g=++this.generation;this.content.replaceChildren(el('p','Consultando invitaciones…'));
+  if(!this.org)return;
+  if(this.maintenance.busy){if(!this.content.childElementCount){this.pending=true;this.content.replaceChildren(el('p','Consultando invitaciones…'));}return;}
+  this.pending=false;const org=this.org,g=++this.generation;this.content.replaceChildren(el('p','Consultando invitaciones…'));
   try{
    const page=await this.api.request(`/api/organizations/${org}/invitations?skip=${skip}&limit=50`);if(g!==this.generation)return;
    if(!Array.isArray(page.items)||page.items.length>50||!(page.nextSkip===null||page.nextSkip===skip+50)||page.items.some(i=>i.organizationId!==org||!isUuid(i.id)||!Number.isSafeInteger(i.revision)||!['PENDING','ACCEPTED','REVOKED'].includes(i.status)||typeof i.email!=='string'))throw new Error('Listado inválido.');

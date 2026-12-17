@@ -73,7 +73,7 @@ Resultados de la ejecución local del 16 de diciembre de 2026:
 | Compilación Release | 0 errores y 0 advertencias |
 | Pruebas de la API | 1561 de 1561 en PostgreSQL 17 y en PostgreSQL 18 |
 | Pruebas de la web | 267 de 267 |
-| Recorridos en navegador (Chromium) | 14 de 14 |
+| Recorridos en navegador (Chromium) | 15 de 15 |
 
 El detalle vigente está en el [estado del proyecto](OpenIRP_Documentacion/Estado_Proyecto.md) y el resto de la documentación, en su [índice](OpenIRP_Documentacion/README.md).
 

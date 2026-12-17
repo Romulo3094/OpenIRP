@@ -1241,3 +1241,7 @@ Claude Code agregó controles obligatorios a los pasos de los playbooks. Cada co
 ## 91. Tercer contraste de la hipótesis con ADAPT v4 (2026-12-16)
 
 Claude Code midió ADAPT v4 (commit `297344e`) con las 132 configuraciones que quedaban sin usar, con reglas fijadas antes y calificación a ciegas de Claude y Codex. Pertinencia: C 806/830 frente a A 528/830. Aporte de la IA: 246/266 frente a 25/266. El criterio de cero acciones críticas volvió a fallar (3/132), por lo que la hipótesis no queda respaldada en su conjunto. Ninguna respuesta perdió la comprobación de identidad. Dos hallazgos abiertos: 13 respuestas copian la indicación de corrección y algunos controles contradicen la falta de registros. Sin cambios de software. [Resultados, método y límites](entregas/Tercer_Contraste_ADAPT_v4_2026-12-16.md).
+
+## 92. Panel de invitaciones y prueba de navegador (2026-12-16)
+
+Claude Code investigó la falla intermitente del recorrido de navegador en GitHub Actions. Encontró y corrigió un defecto: el panel de invitaciones quedaba vacío si se abría mientras cargaba la tabla de Mantenedores. Agregó una prueba de regresión y anotaciones de fallos en GitHub. Chromium 15/15, también con respuestas lentas; web 267/267. No está confirmado que explique la ejecución de `ed8c63b`. [Guía](entregas/Panel_Invitaciones_Prueba_Navegador_2026-12-16.md).

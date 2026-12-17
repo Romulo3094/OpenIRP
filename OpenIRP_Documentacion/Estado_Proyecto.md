@@ -8,7 +8,7 @@
 
 ## Estado rápido
 
-- **Git:** `trabajo/evaluacion-comparativa` integrada en `master` local el 2026-12-16 por orden del usuario (merge `--no-ff`) y eliminada; la rama nunca se publicó. `master` publicada en `origin` el mismo día con autorización del usuario (`ed8c63b`). `trabajo/actualizar-readme` (solo documentación) integrada, publicada en `origin/master` y eliminada el mismo día por orden del usuario. Sin rama de trabajo abierta: el próximo trabajo debe crear una desde `master`.
+- **Git:** `trabajo/evaluacion-comparativa` integrada en `master` local el 2026-12-16 por orden del usuario (merge `--no-ff`) y eliminada; la rama nunca se publicó. `master` publicada en `origin` el mismo día con autorización del usuario (`ed8c63b`). `trabajo/actualizar-readme` (solo documentación) integrada, publicada en `origin/master` y eliminada el mismo día por orden del usuario. `trabajo/prueba-navegador-ci` integrada en `master`, publicada y eliminada por orden del usuario, sin esperar la revisión cruzada de Codex, que sigue pendiente. Sin rama de trabajo abierta: el próximo trabajo debe crear una desde `master`.
 - **Entrega actual:** ADAPT v2 con esquema/validación sin supuestos y migración compatible, historial v1 conservado. Réplica de12 × 3 completada: A 48/79 B 79/79 C 79/79; 12 inferencias reales, 11 aceptadas informativamente/1 rechazada,216 tareas pendientes. Regresión de casos conocidos, sin participantes ni beneficio extra frente a B. API1497/1497 en PG17/18,261 web,14 Chromium,build 0/0,EF consistente. [Guía y límites](entregas/IA_Contextual_Replica_2026-12-16.md).
 
 
@@ -88,7 +88,7 @@
 
 | Síntoma | Causa | Solución |
 | --- | --- | --- |
-| GitHub Actions, workflow Frontend: falla «Browser journey on disposable PostgreSQL» en `ed8c63b` ([ejecución](https://github.com/Romulo3094/OpenIRP/actions/runs/49942257970)) | Sin diagnosticar; en local pasó 14/14 | Pendiente de autorización del usuario para investigarlo |
+| GitHub Actions, workflow Frontend: falla «Browser journey on disposable PostgreSQL» en `ed8c63b` ([ejecución](https://github.com/Romulo3094/OpenIRP/actions/runs/49942257970)) | Falla intermitente. Causa confirmada en local: panel de invitaciones vacío si se abre durante la carga. Sin confirmar para esta ejecución, que fue más breve | Corregido en `trabajo/prueba-navegador-ci` ([guía](entregas/Panel_Invitaciones_Prueba_Navegador_2026-12-16.md)); si se repite, revisar la anotación de la prueba fallida |
 | Publicar o enviar a revisión responde 409 `playbook_approval_step_requires_control` | Un paso con aprobación no declara controles obligatorios | Agregar al menos un control al paso en el editor. Los datos de prueba nuevos deben incluirlo (`StepControl()`) |
 | `ci/Test-Browser.ps1`: «Puerto de pruebas 55437 ocupado» sin proceso dueño | Windows reserva ese rango | Usar `-Port 15437` |
 | PostgreSQL de pruebas no arranca en el puerto 55433 | Windows reserva ese rango (puertos excluidos) | Usar otro puerto libre con `-Port`, por ejemplo 15434 |
@@ -113,6 +113,8 @@
 | 503 al iniciar el almacenamiento de evidencias en Windows | Permisos de la carpeta | Resuelto; usar `ci/Start-LocalApi.ps1` (raíz `.openirp-data/evidence`) |
 
 ## Registro de sesiones
+
+- 2026-12-16 · Claude Code · **Panel de invitaciones y prueba de navegador**, rama `trabajo/prueba-navegador-ci`, por orden del usuario. El panel quedaba vacío si se abría mientras cargaba Mantenedores; ahora retoma la consulta. Prueba de regresión nueva y anotaciones de fallos en GitHub Actions. Chromium 15/15 (y 15/15 tres veces con respuestas lentas), web 267/267. Sin cambios en la API ni en `openirp_dev`. Integrada en `master` y publicada por orden del usuario. Pendiente: revisión cruzada por Codex. [Guía](entregas/Panel_Invitaciones_Prueba_Navegador_2026-12-16.md).
 
 - 2026-12-16 · Claude Code · **Imágenes, diagramas y tablas en el README** a pedido del usuario, rama `agente/claude-readme-imagenes` en un worktree separado, porque otra sesión usaba `trabajo/prueba-navegador-ci`. Agrega siete capturas con datos ficticios, un gráfico del tercer contraste, cinco diagramas Mermaid (infraestructura, flujo de respuesta, control de la IA, ciclo de vida y trazabilidad) y dos tablas (tecnologías, y roles y permisos). El texto anterior se conserva. Imágenes en `OpenIRP_Documentacion/imagenes/`; fuentes en `artifacts/readme-20261216` y `artifacts/linkedin-20261216`. Verificación: ciclo de vida contrastado con `IncidentWorkflow.cs`, roles con la planificación, infraestructura con `infra/compose.yaml`, enlaces locales existentes y vista previa renderizada. Sin cambios de código ni pruebas ejecutadas. Merge `--no-ff` a `master` y push autorizados por el usuario.
 
